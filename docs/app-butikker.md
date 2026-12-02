@@ -21,6 +21,14 @@ Butiks-screenshots i `assets/store/screenshots/` viser den gamle app og skal tag
 - **iOS:** `ios.yml` kører på `mahope-mac`. Builds fra master signeres med Apple Distribution-certifikatet (team P7698GU4AV, Bitwarden "Apple Distribution-certifikat Mads Holst Jensen") og uploades til App Store Connect med `scripts/store/ios-release.sh` (secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_B64`, `IOS_DIST_P12_B64`, `IOS_DIST_P12_PASSWORD`). Build-nummer er 1000 + kørselsnummer (over den håndlavede build 300). Apps uden app-post i App Store Connect springes over.
 - Selve app-posterne oprettes én gang i hånden. Indsendelse til review sker stadig med vilje (Apple: `asc review submit`, Play: Udgivelsesoversigt).
 
+## Google Play: ny app dk.mahoje.snakkespil (2/12-2026)
+
+Den gamle Play-app `dk.snakkespil.app` (Play-id 4972270857359594126) blev overført fra den personlige Mahope-konto til Mahoje-organisationskontoen, men beholdt kravet om en lukket test med mindst 12 testere i 14 dage, før produktion kan søges. Konsollen viser "Apply for access to production" (0 testere tilmeldt), og Play-API'et svarer 400 FAILED_PRECONDITION på `tracks.update` for production og beta (alpha virker). Apps, der er oprettet direkte på Mahoje (Natsnak, Sussli), har ikke kravet.
+
+Derfor er Android-appen en ny Play-app: pakkenavn `dk.mahoje.snakkespil` (Play-id 4976425745649696286), titel Snakkespil, standardsprog da-DK, kategori Spil. `android.yml` bygger det pakkenavn; iOS bevarer bundle-id'et `dk.snakkespil.app`. Den gamle app står urørt i lukket alpha og bruges ikke mere. Pakkenavnet kan ikke ændres, når appen først findes.
+
+Tjek, når den nye app er godkendt og live: `src/locales/da/site.ts` peger stadig på `play.google.com/store/apps/details?id=dk.snakkespil.app`, og `STORES_LIVE` for Android er `false`. Ret begge, når Google har udgivet den nye app (ellers viser hjemmesiden et dødt link).
+
 ## Fælles
 
 - **Navn:** Snakkespil

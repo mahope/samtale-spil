@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 // Snakkespil speaks Danish and English (src/lib/appLang.ts). The 18+ app is built from this project too.
-def appId = System.getenv("APP_ID") ?: "dk.snakkespil.app"
+def appId = System.getenv("APP_ID") ?: "dk.mahoje.snakkespil"
 
 android {
     namespace = "dk.snakkespil.app"
@@ -23,8 +23,10 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // On an English phone dk.snakkespil.app is called Goodtalk (values-en); the 18+ app keeps its one name
-    if (appId == "dk.snakkespil.app") {
+    // On an English phone the app is called Goodtalk (values-en), Pratspel on a Swedish one ... The Play app is
+    // dk.mahoje.snakkespil (dk.snakkespil.app is a transferred Play app that cannot go to production, see
+    // docs/app-butikker.md); dk.snakkespil.app is the iOS bundle id and still builds the same way. The 18+ app keeps its one name.
+    if (appId == "dk.mahoje.snakkespil" || appId == "dk.snakkespil.app") {
         sourceSets.main.res.srcDirs += "src/sprog/res"
     }
     signingConfigs {
@@ -43,7 +45,10 @@ android {
             if (System.getenv("ANDROID_KEYSTORE_PATH")) {
                 signingConfig signingConfigs.release
             }
-            minifyEnabled false
+            // R8 shrinks the AndroidX and Kotlin code (classes.dex was 7.2 MB in 2.1.2); Capacitor and its plugins are kept whole
+            // in proguard-rules.pro because they are found by reflection
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }

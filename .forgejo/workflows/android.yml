@@ -32,7 +32,10 @@ jobs:
   build:
     strategy:
       fail-fast: false
-      # Snakkespil, one app with every app language (Goodtalk is its English half). Goodtalk is no
+      # Snakkespil, one app with every app language (Goodtalk is its English half). The Play app is
+      # dk.mahoje.snakkespil: dk.snakkespil.app was transferred from the personal Play account and keeps the
+      # 12-testers-for-14-days rule for production, which a new app on the Mahoje organisation account does not have.
+      # The iOS bundle id stays dk.snakkespil.app. Goodtalk is no
       # app of its own any more: Apple rejected it under 4.3, so com.goodtalkcards.app is not built.
       # Snakkespil 18+ (dk.snakkespil.voksen, issue #57) is replaced by Natsnak and is no longer
       # built or uploaded; the APP_VARIANT=voksen code paths stay for local builds.
@@ -40,7 +43,7 @@ jobs:
         include:
           - site: da
             variant: ""
-            app_id: dk.snakkespil.app
+            app_id: dk.mahoje.snakkespil
             app_name: Snakkespil
             artifact: snakkespil
     runs-on: ubuntu-latest
@@ -158,7 +161,8 @@ jobs:
           if [ -n "${ANDROID_KEYSTORE_PATH:-}" ]; then
             bash ./gradlew --no-daemon bundleRelease assembleRelease
           else
-            bash ./gradlew --no-daemon assembleDebug
+            # no upload key on pull requests: an unsigned release build still runs R8 and resource shrinking
+            bash ./gradlew --no-daemon assembleRelease
           fi
           find app/build/outputs -name "*.aab" -o -name "*.apk" | xargs ls -la
           # the package id in the built app must be the one for this site
@@ -170,7 +174,7 @@ jobs:
           grep -q "application-label:'$APP_NAME'" <<< "$badging" || { echo "forkert app-navn i $apk:"; grep -E "^application-label" <<< "$badging"; exit 1; }
           # Snakkespil has its name in every app language (src/sprog/res/values-<code>: Goodtalk in
           # English, Pratspel in Swedish ...); the 18+ app has one name
-          if [ "$APP_ID" = dk.snakkespil.app ]; then
+          if [ "$APP_ID" = dk.mahoje.snakkespil ] || [ "$APP_ID" = dk.snakkespil.app ]; then
             for dir in app/src/sprog/res/values-*; do
               lang=${dir##*/values-}
               name=$(sed -n 's/.*<string name="app_name">\(.*\)<\/string>.*/\1/p' "$dir/strings.xml")

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <!-- dk.snakkespil.app on a French phone: the app's French language is called Goodtalk, as in English
-     (src/locales/appLocales.ts). Only added for dk.snakkespil.app, see build.gradle. -->
+     (src/locales/appLocales.ts). Only added for the main app (dk.mahoje.snakkespil, dk.snakkespil.app), see build.gradle. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ExtraTranslation">
     <string name="app_name">Goodtalk</string>
     <string name="title_activity_main">Goodtalk</string>
