@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 // Snakkespil speaks Danish and English (src/lib/appLang.ts). The 18+ app is built from this project too.
-def appId = System.getenv("APP_ID") ?: "dk.snakkespil.app"
+def appId = System.getenv("APP_ID") ?: "dk.mahoje.snakkespil"
 
 android {
     namespace = "dk.snakkespil.app"

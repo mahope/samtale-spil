@@ -161,7 +161,8 @@ jobs:
           if [ -n "${ANDROID_KEYSTORE_PATH:-}" ]; then
             bash ./gradlew --no-daemon bundleRelease assembleRelease
           else
-            bash ./gradlew --no-daemon assembleDebug
+            # no upload key on pull requests: an unsigned release build still runs R8 and resource shrinking
+            bash ./gradlew --no-daemon assembleRelease
           fi
           find app/build/outputs -name "*.aab" -o -name "*.apk" | xargs ls -la
           # the package id in the built app must be the one for this site
