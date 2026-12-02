@@ -19,3 +19,17 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Capacitor finds plugins and their @PluginMethod methods by reflection and calls the bridge from JavaScript
+# (@JavascriptInterface), so the core and every plugin package stay as they are. Only AndroidX and Kotlin are shrunk.
+-keep class com.getcapacitor.** { *; }
+-keep class com.capacitorjs.plugins.** { *; }
+-keep class dk.snakkespil.app.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
+# Keep the line numbers in crash reports from Play (the mapping file is uploaded with the bundle)
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

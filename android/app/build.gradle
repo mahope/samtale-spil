@@ -45,7 +45,10 @@ android {
             if (System.getenv("ANDROID_KEYSTORE_PATH")) {
                 signingConfig signingConfigs.release
             }
-            minifyEnabled false
+            // R8 shrinks the AndroidX and Kotlin code (classes.dex was 7.2 MB in 2.1.2); Capacitor and its plugins are kept whole
+            // in proguard-rules.pro because they are found by reflection
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
