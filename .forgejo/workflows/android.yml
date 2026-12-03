@@ -201,8 +201,11 @@ jobs:
 
       # Master builds go to the closed test track in Google Play (scripts/store/play-upload.py).
       # Apps that do not exist in Play Console yet are skipped.
+      # Set the repository variable PLAY_UPLOAD_PAUSE to 1 while a first production review is running: with managed
+      # publishing off, every upload here commits an edit that cancels the submission in review and sends a new one.
+      # Delete the variable once the app has been approved.
       - name: Upload to Google Play (closed testing)
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && vars.PLAY_UPLOAD_PAUSE != '1'
         env:
           PLAY_SERVICE_ACCOUNT_JSON_B64: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON_B64 }}
         run: |
