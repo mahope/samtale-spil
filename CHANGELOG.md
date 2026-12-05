@@ -5,9 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.2.0] - 2026-10-21
+## [2.2.0] - 2026-12-05
+
+The apps get a free core and one one-time purchase, "Alle bunker" (RevenueCat, `snakkespil_alle`). The websites stay free and unchanged.
 
 ### Added
+- The apps: 13 decks (about 1,160 cards), every game mode, favourites, streak, reminders, sharing, "Dagens spørgsmål" and all eight languages stay free. The other 21 decks (about 1,530 cards) open with a one-time purchase; there is no subscription
+- Purchase window, "Gendan køb" and "Lås op" on the More tab, a lock mark on paid decks, and a short explanation when a paid deck is opened by a link or reminder
+- Everyone who had 2.1.x installed keeps every deck for good (grandfathering, see README)
+- Privacy texts and store answers for the purchase (RevenueCat as data processor)
+
+The decks, game modes and pages below shipped with the 2.1.x apps and the website before the purchase.
+
+### Added (earlier)
 - Ten audience decks (new parents, parents again, student life, upper secondary, boarding school, three school levels, scouts, Gilwell) and Følelseskort for children; 30 more first-date cards
 - Decks grouped by audience on the chooser, the home page and /spoergsmaal/
 - Card types (task, point-at with a 3-2-1 countdown, never-have-I-ever, joker) and a "family friendly" filter
