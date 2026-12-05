@@ -70,6 +70,20 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
           <p>The app sells one one-time purchase, All decks. Payment goes through the App Store or Google Play, and we never see your card details. To remember your purchase, the app uses RevenueCat, our data processor. When the app starts, it sends RevenueCat an anonymous app user ID, your purchase, and the device type and system version, and RevenueCat sees your IP address. There is no account, and the ID can&rsquo;t be traced back to you. The data is only used to know whether you have bought, and to restore the purchase on a new phone.</p>
         </>
       )}
+      {!app && (
+        <>
+          <h2>The purchase in the app</h2>
+          <p>
+            The website has no purchases and sends nothing to RevenueCat. The app is free to use and has one optional
+            one-time purchase, All decks. Payment goes through the App Store or Google Play, and we never see your card
+            details. To remember your purchase, the app uses RevenueCat, our data processor. When the app starts, it
+            sends RevenueCat a random, anonymous app user ID, your purchase, and the device type and system version, and
+            RevenueCat sees your IP address. There is no account and no name or email, and the ID can&rsquo;t be traced
+            back to you. The data is only used to know whether you have bought, and to restore the purchase on a new
+            phone, not for tracking or ads.
+          </p>
+        </>
+      )}
       <h2>Who is responsible</h2>
       <p>Mahope, Denmark. Questions about privacy: mads@mahoje.dk.</p>
     </>

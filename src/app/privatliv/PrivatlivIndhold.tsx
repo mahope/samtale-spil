@@ -54,17 +54,27 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
           </p>
         </>
       )}
+      {!app && (
+        <>
+          <h2>Køb i appen</h2>
+          <p>
+            Hjemmesiden har ingen køb og sender intet til RevenueCat. Appen er gratis at bruge og har ét valgfrit
+            engangskøb, Alle bunker. Betalingen går gennem App Store eller Google Play, og vi ser aldrig dine
+            kortoplysninger. For at huske dit køb bruger appen RevenueCat, som er vores databehandler. Når appen starter,
+            sender den et tilfældigt, anonymt app-id, dit køb samt enhedstype og styresystem til RevenueCat, og
+            RevenueCat ser din IP-adresse. Der er ingen konto og intet navn eller mail, og id&rsquo;et kan ikke føres
+            tilbage til dig. Oplysningerne bruges kun til at vide, om du har købt, og til at gendanne købet på en ny
+            telefon, ikke til sporing eller reklamer.
+          </p>
+        </>
+      )}
 
       <h2>Hvem står bag</h2>
       <p>
         Snakkespil er lavet af Mahope ved Mads Holst Jensen. Har du spørgsmål om privatliv, så skriv til{" "}
         <a href="mailto:mads@mahoje.dk">mads@mahoje.dk</a>.
       </p>
-      {app ? (
-        <p className="text-sm text-blaek-2">Opdateret 5. december 2026.</p>
-      ) : (
-        <p className="text-sm text-blaek-2">Opdateret 20. oktober 2026.</p>
-      )}
+      <p className="text-sm text-blaek-2">Opdateret 5. december 2026.</p>
     </>
   );
 }
