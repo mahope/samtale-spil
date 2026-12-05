@@ -6,12 +6,12 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
  * The app (*.intlapp.tsx) wraps them in AppTextScreen; "app" swaps links to pages the app does not have.
  */
 
-export function AboutText() {
+export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
       <p>
         Die Idee kommt von der Schachtel mit Gesprächskarten, die viele in einer Schublade liegen haben: Fragen, die Menschen dazu bringen,
-        Dinge zu erzählen, die sie sonst nicht sagen würden. Plauderspiel macht dasselbe auf dem Handy, ganz kostenlos.
+        Dinge zu erzählen, die sie sonst nicht sagen würden. Plauderspiel macht dasselbe auf dem Handy, {app ? "mit kostenlosem Kern und einem Einmalkauf." : "ganz kostenlos."}
       </p>
       <p>
         Es gibt {INTL_CARD_COUNT.toLocaleString("de-DE")} Fragen in {intlDecks.length} Kartenstapeln. Jede Frage ist als leicht, mittel
@@ -24,7 +24,7 @@ export function AboutText() {
         <a href="https://goodtalkcards.com" hrefLang="en">Goodtalk</a> und auf Schwedisch als Pratspel.
       </p>
       <h2>Kein Konto, keine Werbung</h2>
-      <p>Nichts, was du hier tust, wird mit dir verknüpft. Es gibt keine Konten, keine Tracking-Cookies, und wir verkaufen oder teilen niemals Daten.</p>
+      <p>Nichts, was du hier tust, wird mit dir verknüpft. Es gibt keine Konten, keine Tracking-Cookies, {app ? "und wir verkaufen niemals Daten. Das Einzige, was dein Handy verlässt, ist dein anonymer Kauf, den RevenueCat verarbeitet (siehe Datenschutz)." : "und wir verkaufen oder teilen niemals Daten."}</p>
     </>
   );
 }

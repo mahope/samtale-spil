@@ -6,12 +6,12 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
  * The app (*.intlapp.tsx) wraps them in AppTextScreen; "app" swaps links to pages the app does not have.
  */
 
-export function AboutText() {
+export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
       <p>
         Het idee komt van het doosje met gesprekskaarten dat veel mensen in een la hebben liggen: vragen waardoor mensen dingen vertellen
-        die ze anders niet zo snel zouden zeggen. Praatspel doet hetzelfde op je telefoon, en helemaal gratis.
+        die ze anders niet zo snel zouden zeggen. Praatspel doet hetzelfde op je telefoon, {app ? "met een gratis kern en één eenmalige aankoop." : "en helemaal gratis."}
       </p>
       <p>
         Er zijn {INTL_CARD_COUNT.toLocaleString("nl-NL")} vragen in {intlDecks.length} stapels. Elke vraag is licht, midden of diep, zodat
@@ -24,7 +24,7 @@ export function AboutText() {
         <a href="https://goodtalkcards.com" hrefLang="en">Goodtalk</a>.
       </p>
       <h2>Geen account, geen reclame</h2>
-      <p>Niets wat je hier doet, wordt aan jou gekoppeld. Er zijn geen accounts en geen trackingcookies, en we verkopen of delen nooit gegevens.</p>
+      <p>Niets wat je hier doet, wordt aan jou gekoppeld. Er zijn geen accounts en geen trackingcookies, {app ? "en we verkopen nooit gegevens. Het enige wat je telefoon verlaat, is je anonieme aankoop, die RevenueCat verwerkt (zie privacy)." : "en we verkopen of delen nooit gegevens."}</p>
     </>
   );
 }

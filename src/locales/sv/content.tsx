@@ -6,12 +6,12 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
  * The app (*.intlapp.tsx) wraps them in AppTextScreen; "app" swaps links to pages the app does not have.
  */
 
-export function AboutText() {
+export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
       <p>
         Idén kommer från asken med samtalskort som många har liggande i en byrålåda: frågor som får människor att berätta sådant de
-        annars inte skulle ha sagt. Pratspel gör samma sak i telefonen, helt gratis.
+        annars inte skulle ha sagt. Pratspel gör samma sak i telefonen, {app ? "med en gratis kärna och ett engångsköp." : "helt gratis."}
       </p>
       <p>
         Det finns {INTL_CARD_COUNT.toLocaleString("sv-SE")} frågor i {intlDecks.length} kortlekar. Varje fråga är märkt som lätt, mellan
@@ -24,7 +24,7 @@ export function AboutText() {
         <a href="https://goodtalkcards.com" hrefLang="en">Goodtalk</a>.
       </p>
       <h2>Inget konto, ingen reklam</h2>
-      <p>Inget du gör här kopplas till dig. Det finns inga konton, inga spårningskakor, och vi säljer eller delar aldrig några uppgifter.</p>
+      <p>Inget du gör här kopplas till dig. Det finns inga konton, inga spårningskakor, {app ? "och vi säljer aldrig några uppgifter. Det enda som lämnar telefonen är ditt anonyma köp, som hanteras av RevenueCat (se integritetstexten)." : "och vi säljer eller delar aldrig några uppgifter."}</p>
     </>
   );
 }

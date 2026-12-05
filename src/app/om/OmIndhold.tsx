@@ -6,12 +6,12 @@ export const OM_LEAD =
   "Snakkespil er et kortspil uden kort. Du trækker et spørgsmål, læser det højt, og så snakker I.";
 
 /** The text of the page; the site wraps it in TextPage, the app in AppTextScreen */
-export function OmIndhold() {
+export function OmIndhold({ app = false }: { app?: boolean }) {
   return (
     <>
       <p>
         Idéen kommer fra de samtalekort, mange har liggende i en skuffe: en æske med spørgsmål, der får folk til at
-        fortælle noget, de ellers ikke ville have sagt. Snakkespil gør det samme, bare på telefonen, gratis og på dansk.
+        fortælle noget, de ellers ikke ville have sagt. Snakkespil gør det samme, bare på telefonen,{app ? " med en gratis kerne, ét engangskøb og på dansk." : " gratis og på dansk."}
       </p>
       <p>
         Der er {QUESTION_COUNT.toLocaleString("da-DK")} spørgsmål fordelt på {CATEGORY_COUNT} spil{adultQuestions.length > 0 && " og et spil kun for voksne"}.
@@ -21,8 +21,9 @@ export function OmIndhold() {
       <h2>Hvem laver det</h2>
       <p>
         Snakkespil er lavet af Mads Holst Jensen, der driver det lille webbureau{" "}
-        <a href="https://mahoje.dk">Mahoje</a>. Spillet har ingen reklamer og samler ingen persondata, og sådan bliver
-        det ved med at være.
+        <a href="https://mahoje.dk">Mahoje</a>. {app
+          ? "Spillet har ingen reklamer og sælger aldrig dine data. Det eneste, der forlader telefonen, er dit anonyme køb, som RevenueCat håndterer (se Privatliv)."
+          : "Spillet har ingen reklamer og samler ingen persondata, og sådan bliver det ved med at være."}
       </p>
 
       <h2>Mangler du et spørgsmål?</h2>

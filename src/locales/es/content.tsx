@@ -6,12 +6,12 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
  * The app (*.intlapp.tsx) wraps them in AppTextScreen; "app" swaps links to pages the app does not have.
  */
 
-export function AboutText() {
+export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
       <p>
         La idea viene de esa caja de cartas de conversación que mucha gente guarda en un cajón: preguntas que hacen que las personas
-        cuenten cosas que, si no, nunca habrían dicho. Charlando hace lo mismo en el teléfono, totalmente gratis.
+        cuenten cosas que, si no, nunca habrían dicho. Charlando hace lo mismo en el teléfono, {app ? "con un contenido gratis y una compra única." : "totalmente gratis."}
       </p>
       <p>
         Hay {INTL_CARD_COUNT.toLocaleString("es-ES")} preguntas en {intlDecks.length} barajas. Cada pregunta está marcada como ligera,
@@ -24,7 +24,7 @@ export function AboutText() {
         <a href="https://goodtalkcards.com" hrefLang="en">Goodtalk</a>.
       </p>
       <h2>Sin cuenta y sin anuncios</h2>
-      <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos ni compartimos datos.</p>
+      <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, {app ? "y nunca vendemos datos. Lo único que sale de tu teléfono es tu compra anónima, que gestiona RevenueCat (consulta Privacidad)." : "y nunca vendemos ni compartimos datos."}</p>
     </>
   );
 }

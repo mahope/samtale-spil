@@ -7,7 +7,7 @@ export const metadata = { title: screens.pages.about };
 export default function AboutScreen() {
   return (
     <AppTextScreen title={screens.pages.about}>
-      <AboutText />
+      <AboutText app />
     </AppTextScreen>
   );
 }
