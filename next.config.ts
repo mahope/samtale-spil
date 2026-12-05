@@ -61,6 +61,9 @@ const localeAlias = {
   }),
 };
 
+// The websites never sell anything: the store SDK is swapped for an empty stand-in so it stays out of the web export
+const webStubAlias: Record<string, string> = isAppBuild ? {} : { '@revenuecat/purchases-capacitor': './src/purchases/sdk.web-stub.ts' };
+
 const nextConfig: NextConfig = {
   output: 'export',
   ...(basePath && { basePath }),
@@ -72,7 +75,7 @@ const nextConfig: NextConfig = {
   ...(variant === 'voksen' && { pageExtensions: ['voksen.tsx', 'voksen.ts'] }),
   ...(isAppShell && { pageExtensions: ['app.tsx', 'app.ts'] }),
   turbopack: {
-    resolveAlias: { ...localeAlias, ...(isAppBuild ? adultAlias : {}), ...(hasShell ? appShellAlias : {}), ...(isIntlApp ? intlAppAlias : {}) },
+    resolveAlias: { ...localeAlias, ...webStubAlias, ...(isAppBuild ? adultAlias : {}), ...(hasShell ? appShellAlias : {}), ...(isIntlApp ? intlAppAlias : {}) },
   },
   images: {
     unoptimized: true

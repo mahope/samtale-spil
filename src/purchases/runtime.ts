@@ -40,7 +40,9 @@ let store: PurchaseStore | null = null;
 
 /** The store, created on first use in the browser; null on the server and on websites */
 export function getPurchaseStore(): PurchaseStore | null {
-  if (!IS_APP_BUILD || typeof window === "undefined") return null;
+  // Written out so the bundler sees the constant: on websites everything below is dead code
+  if (process.env.APP_BUILD !== "1") return null;
+  if (typeof window === "undefined") return null;
   if (!store) {
     const platform = Capacitor.getPlatform();
     const native = Capacitor.isNativePlatform();

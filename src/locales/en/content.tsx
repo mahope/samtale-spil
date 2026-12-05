@@ -10,10 +10,17 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
 export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
-      <p>
+      {app ? (
+        <p>
         The idea comes from the box of conversation cards many people keep in a drawer: questions that get people to share things they
-        wouldn&rsquo;t otherwise say. Goodtalk does the same on your phone, {app ? "with a free core and one one-time purchase." : "for free."}
+        wouldn&rsquo;t otherwise say. Goodtalk does the same on your phone, with a free core and one one-time purchase.
       </p>
+      ) : (
+        <p>
+        The idea comes from the box of conversation cards many people keep in a drawer: questions that get people to share things they
+        wouldn&rsquo;t otherwise say. Goodtalk does the same on your phone, for free.
+      </p>
+      )}
       <p>
         There are {INTL_CARD_COUNT.toLocaleString("en-US")} questions in {intlDecks.length} decks. Every question is marked light, medium
         or deep, so you can choose how deep you want to go.
@@ -24,7 +31,11 @@ export function AboutText({ app = false }: { app?: boolean }) {
         in Danish as <a href="https://snakkespil.dk" hrefLang="da">Snakkespil</a>.
       </p>
       <h2>No account, no ads</h2>
-      <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, {app ? "and we never sell data. The only thing that leaves your phone is your anonymous purchase, handled by RevenueCat (see Privacy)." : "and we never sell or share data."}</p>
+      {app ? (
+        <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, and we never sell data. The only thing that leaves your phone is your anonymous purchase, handled by RevenueCat (see Privacy).</p>
+      ) : (
+        <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, and we never sell or share data.</p>
+      )}
     </>
   );
 }

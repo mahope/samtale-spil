@@ -9,10 +9,17 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
 export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
-      <p>
+      {app ? (
+        <p>
         L&rsquo;idée vient de la boîte de cartes de conversation que beaucoup gardent dans un tiroir : des questions qui poussent à
-        raconter ce qu&rsquo;on n&rsquo;aurait pas dit autrement. Goodtalk fait la même chose sur ton téléphone, {app ? "avec un contenu de base gratuit et un achat unique." : "gratuitement."}
+        raconter ce qu&rsquo;on n&rsquo;aurait pas dit autrement. Goodtalk fait la même chose sur ton téléphone, avec un contenu de base gratuit et un achat unique.
       </p>
+      ) : (
+        <p>
+        L&rsquo;idée vient de la boîte de cartes de conversation que beaucoup gardent dans un tiroir : des questions qui poussent à
+        raconter ce qu&rsquo;on n&rsquo;aurait pas dit autrement. Goodtalk fait la même chose sur ton téléphone, gratuitement.
+      </p>
+      )}
       <p>
         Il y a {INTL_CARD_COUNT.toLocaleString("fr-FR")} questions réparties en {intlDecks.length} jeux. Chaque question est marquée
         légère, moyenne ou profonde, pour que tu choisisses jusqu&rsquo;où tu veux aller.
@@ -24,7 +31,11 @@ export function AboutText({ app = false }: { app?: boolean }) {
         <a href="https://goodtalkcards.com" hrefLang="en">goodtalkcards.com</a>.
       </p>
       <h2>Sans compte, sans publicité</h2>
-      <p>Rien de ce que tu fais ici n&rsquo;est lié à toi. Pas de compte, pas de cookies de suivi, {app ? "et nous ne vendons jamais de données. La seule chose qui quitte ton téléphone, c’est ton achat anonyme, traité par RevenueCat (voir la page de confidentialité)." : "et nous ne vendons ni ne partageons jamais de données."}</p>
+      {app ? (
+        <p>Rien de ce que tu fais ici n&rsquo;est lié à toi. Pas de compte, pas de cookies de suivi, et nous ne vendons jamais de données. La seule chose qui quitte ton téléphone, c’est ton achat anonyme, traité par RevenueCat (voir la page de confidentialité).</p>
+      ) : (
+        <p>Rien de ce que tu fais ici n&rsquo;est lié à toi. Pas de compte, pas de cookies de suivi, et nous ne vendons ni ne partageons jamais de données.</p>
+      )}
     </>
   );
 }

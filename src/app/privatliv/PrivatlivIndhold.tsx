@@ -60,7 +60,11 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
         Snakkespil er lavet af Mahope ved Mads Holst Jensen. Har du spørgsmål om privatliv, så skriv til{" "}
         <a href="mailto:mads@mahoje.dk">mads@mahoje.dk</a>.
       </p>
-      <p className="text-sm text-blaek-2">Opdateret {app ? "5. december 2026" : "20. oktober 2026"}.</p>
+      {app ? (
+        <p className="text-sm text-blaek-2">Opdateret 5. december 2026.</p>
+      ) : (
+        <p className="text-sm text-blaek-2">Opdateret 20. oktober 2026.</p>
+      )}
     </>
   );
 }

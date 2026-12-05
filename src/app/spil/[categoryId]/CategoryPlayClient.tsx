@@ -36,7 +36,8 @@ export default function CategoryPlayClient({ categoryId }: Props) {
   const isLocked = useIsDeckLocked();
   const [framed, setFramed] = useState(categoryId !== "svaere-samtaler");
   // A paid deck opened by a link or reminder without the purchase (the apps only; websites are never locked)
-  if (isLocked(categoryId)) return <LockedDeck deckName={getCategory(categoryId)?.name ?? ""} unlockHref="/laas-op/" backHref="/" />;
+  // (APP_BUILD is inlined, so the websites drop this branch and the LockedDeck code with it)
+  if (process.env.APP_BUILD === "1" && isLocked(categoryId)) return <LockedDeck deckName={getCategory(categoryId)?.name ?? ""} unlockHref="/laas-op/" backHref="/" />;
   if (!framed) return <HardTalkFrame onStart={() => setFramed(true)} />;
   return <CategoryPlay key={question} categoryId={categoryId} />;
 }

@@ -9,10 +9,17 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
 export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
-      <p>
+      {app ? (
+        <p>
         Idén kommer från asken med samtalskort som många har liggande i en byrålåda: frågor som får människor att berätta sådant de
-        annars inte skulle ha sagt. Pratspel gör samma sak i telefonen, {app ? "med en gratis kärna och ett engångsköp." : "helt gratis."}
+        annars inte skulle ha sagt. Pratspel gör samma sak i telefonen, med en gratis kärna och ett engångsköp.
       </p>
+      ) : (
+        <p>
+        Idén kommer från asken med samtalskort som många har liggande i en byrålåda: frågor som får människor att berätta sådant de
+        annars inte skulle ha sagt. Pratspel gör samma sak i telefonen, helt gratis.
+      </p>
+      )}
       <p>
         Det finns {INTL_CARD_COUNT.toLocaleString("sv-SE")} frågor i {intlDecks.length} kortlekar. Varje fråga är märkt som lätt, mellan
         eller djup, så att du kan välja hur djupt du vill gå.
@@ -24,7 +31,11 @@ export function AboutText({ app = false }: { app?: boolean }) {
         <a href="https://goodtalkcards.com" hrefLang="en">Goodtalk</a>.
       </p>
       <h2>Inget konto, ingen reklam</h2>
-      <p>Inget du gör här kopplas till dig. Det finns inga konton, inga spårningskakor, {app ? "och vi säljer aldrig några uppgifter. Det enda som lämnar telefonen är ditt anonyma köp, som hanteras av RevenueCat (se integritetstexten)." : "och vi säljer eller delar aldrig några uppgifter."}</p>
+      {app ? (
+        <p>Inget du gör här kopplas till dig. Det finns inga konton, inga spårningskakor, och vi säljer aldrig några uppgifter. Det enda som lämnar telefonen är ditt anonyma köp, som hanteras av RevenueCat (se integritetstexten).</p>
+      ) : (
+        <p>Inget du gör här kopplas till dig. Det finns inga konton, inga spårningskakor, och vi säljer eller delar aldrig några uppgifter.</p>
+      )}
     </>
   );
 }

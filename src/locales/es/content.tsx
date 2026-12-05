@@ -9,10 +9,17 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
 export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
-      <p>
+      {app ? (
+        <p>
         La idea viene de esa caja de cartas de conversación que mucha gente guarda en un cajón: preguntas que hacen que las personas
-        cuenten cosas que, si no, nunca habrían dicho. Charlando hace lo mismo en el teléfono, {app ? "con un contenido gratis y una compra única." : "totalmente gratis."}
+        cuenten cosas que, si no, nunca habrían dicho. Charlando hace lo mismo en el teléfono, con un contenido gratis y una compra única.
       </p>
+      ) : (
+        <p>
+        La idea viene de esa caja de cartas de conversación que mucha gente guarda en un cajón: preguntas que hacen que las personas
+        cuenten cosas que, si no, nunca habrían dicho. Charlando hace lo mismo en el teléfono, totalmente gratis.
+      </p>
+      )}
       <p>
         Hay {INTL_CARD_COUNT.toLocaleString("es-ES")} preguntas en {intlDecks.length} barajas. Cada pregunta está marcada como ligera,
         media o profunda, para que elijas hasta dónde quieres llegar.
@@ -24,7 +31,11 @@ export function AboutText({ app = false }: { app?: boolean }) {
         <a href="https://goodtalkcards.com" hrefLang="en">Goodtalk</a>.
       </p>
       <h2>Sin cuenta y sin anuncios</h2>
-      <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, {app ? "y nunca vendemos datos. Lo único que sale de tu teléfono es tu compra anónima, que gestiona RevenueCat (consulta Privacidad)." : "y nunca vendemos ni compartimos datos."}</p>
+      {app ? (
+        <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos datos. Lo único que sale de tu teléfono es tu compra anónima, que gestiona RevenueCat (consulta Privacidad).</p>
+      ) : (
+        <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos ni compartimos datos.</p>
+      )}
     </>
   );
 }

@@ -35,7 +35,8 @@ interface PlayDeckProps {
 export function PlayDeck(props: PlayDeckProps) {
   const isLocked = useIsDeckLocked();
   // A paid deck opened by a link or reminder without the purchase (the apps only; websites are never locked)
-  if (isLocked(props.deckId)) return <LockedDeck deckName={props.name} unlockHref="/unlock/" backHref="/" />;
+  // (APP_BUILD is inlined, so the websites drop this branch and the LockedDeck code with it)
+  if (process.env.APP_BUILD === "1" && isLocked(props.deckId)) return <LockedDeck deckName={props.name} unlockHref="/unlock/" backHref="/" />;
   return <PlayDeckCards {...props} />;
 }
 
