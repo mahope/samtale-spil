@@ -72,11 +72,18 @@ for dst in ('~/Library/MobileDevice/Provisioning Profiles','~/Library/Developer/
 print(a['uuid'])" "$WORK/profiles.json" "$PROFILE_NAME")
 
 cd ios/App
+# Pin the provisioning profile to the App target only. As an xcodebuild argument it also reaches the SwiftPM
+# resource bundles (RevenueCat_RevenueCat), which refuse a manually specified profile ("does not support
+# provisioning profiles") and fail the archive.
+sed -i '' -E "s/(PRODUCT_BUNDLE_IDENTIFIER = [^;]*;)/\1 PROVISIONING_PROFILE_SPECIFIER = \"$UUID\";/" App.xcodeproj/project.pbxproj
+PINNED=$(grep -c "PROVISIONING_PROFILE_SPECIFIER = \"$UUID\"" App.xcodeproj/project.pbxproj || true)
+[ "$PINNED" -ge 1 ] || { echo "kunne ikke saette provisioning-profilen i project.pbxproj"; exit 1; }
+echo "provisioning profile pinned in $PINNED App-target configs"
 xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
   -destination 'generic/platform=iOS' -archivePath "$WORK/App.xcarchive" \
   PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE" APP_DISPLAY_NAME="$NAME" APP_DEV_REGION="$LOCALE" \
   CURRENT_PROJECT_VERSION="$BUILD" DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Manual \
-  CODE_SIGN_IDENTITY="$CERT_SHA" PROVISIONING_PROFILE_SPECIFIER="$UUID" OTHER_CODE_SIGN_FLAGS="--keychain $KC" \
+  CODE_SIGN_IDENTITY="$CERT_SHA" OTHER_CODE_SIGN_FLAGS="--keychain $KC" \
   archive > "$WORK/archive.log" 2>&1 || { tail -40 "$WORK/archive.log"; exit 1; }
 cat > "$WORK/ExportOptions.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
