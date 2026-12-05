@@ -53,6 +53,12 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         Vi får ikke navnet ditt, e-postadressen din eller IP-adressen din. For å holde spam unna bruker skjemaet Cloudflare Turnstile, som sjekker at du er
         et menneske. Cloudflare bruker IP-adressen din kortvarig til den sjekken og til å begrense hvor mange rapporter som kan komme fra én adresse.
       </p>
+      {app && (
+        <>
+          <h2>Kjøpet i appen</h2>
+          <p>Appen selger ett engangskjøp, Alle kortstokker. Betalingen går via App Store eller Google Play, og vi ser aldri kortopplysningene dine. For å huske kjøpet ditt bruker appen RevenueCat, som er databehandleren vår. Når appen starter, sender den en anonym app-ID, kjøpet ditt samt enhetstype og systemversjon til RevenueCat, og RevenueCat ser IP-adressen din. Det finnes ingen konto, og ID-en kan ikke spores tilbake til deg. Opplysningene brukes bare til å vite om du har kjøpt, og til å gjenopprette kjøpet på en ny telefon.</p>
+        </>
+      )}
       <h2>Hvem som er ansvarlig</h2>
       <p>Mahope, Danmark. Spørsmål om personvern: mads@mahoje.dk.</p>
     </>

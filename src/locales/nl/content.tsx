@@ -53,6 +53,12 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         We krijgen niet je naam, je e-mailadres of je IP-adres. Om spam tegen te houden gebruikt het formulier Cloudflare Turnstile, dat controleert of je een mens bent.
         Cloudflare gebruikt je IP-adres kort voor die controle en om te beperken hoeveel meldingen er van één adres kunnen komen.
       </p>
+      {app && (
+        <>
+          <h2>De aankoop in de app</h2>
+          <p>De app verkoopt één eenmalige aankoop, Alle stapels. De betaling loopt via de App Store of Google Play, en wij zien nooit je kaartgegevens. Om je aankoop te onthouden gebruikt de app RevenueCat, onze verwerker. Bij het starten stuurt de app een anoniem app-gebruikers-id, je aankoop en het apparaattype en de systeemversie naar RevenueCat, en RevenueCat ziet je IP-adres. Er is geen account en het id is niet naar jou te herleiden. De gegevens dienen alleen om te weten of je hebt gekocht en om de aankoop op een nieuwe telefoon te herstellen.</p>
+        </>
+      )}
       <h2>Wie is verantwoordelijk</h2>
       <p>Mahope, Denemarken. Vragen over privacy: mads@mahoje.dk.</p>
     </>
