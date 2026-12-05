@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CardFace } from "@/components/deck/DeckParts";
 import { dagensKortForDato, danishDateKey, tidligereDatoer } from "@/lib/dagensKort";
 import { ShareButton } from "@/components/ShareButton";
+import { useUnlocks } from "@/purchases/access";
 
 const noSubscribe = () => () => {};
 
@@ -17,7 +18,8 @@ const datoTekst = (key: string) =>
  */
 export function DagensKortVisning({ buildKey, app = false }: { buildKey: string; app?: boolean }) {
   const key = useSyncExternalStore(noSubscribe, () => danishDateKey(new Date()), () => buildKey);
-  const { q, c } = dagensKortForDato(key);
+  const unlocks = useUnlocks();
+  const { q, c } = dagensKortForDato(key, unlocks);
   return (
     <>
       <section aria-label="Dagens kort" className="mt-8">
@@ -40,7 +42,7 @@ export function DagensKortVisning({ buildKey, app = false }: { buildKey: string;
       <h2 className="mt-14 text-2xl font-bold sm:text-3xl">De seneste dage</h2>
       <ol className="mt-5 divide-y divide-streg border-y border-streg">
         {tidligereDatoer(key, 7).map((dag) => {
-          const tidligere = dagensKortForDato(dag);
+          const tidligere = dagensKortForDato(dag, unlocks);
           return (
             <li key={dag} data-kort className="flex flex-col gap-1 py-3.5 sm:flex-row sm:gap-6">
               <span className="w-44 shrink-0 text-sm font-semibold text-blaek-2 first-letter:uppercase">{datoTekst(dag)}</span>

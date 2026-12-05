@@ -5,5 +5,5 @@ import { dailyPool } from "@/intl/daily";
 export const dynamic = "force-static";
 
 export function GET() {
-  return Response.json(dailyPool.map(({ q }) => ({ id: q.id, text: q.text })));
+  return Response.json(dailyPool.map(({ q }) => ({ id: q.id, text: q.text, deck: q.categoryId })));
 }

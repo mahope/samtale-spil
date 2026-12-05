@@ -11,20 +11,30 @@ import { danishDateKey, vaelgForDato } from "@/lib/dagDato";
 import type { Reminder } from "@/lib/reminder";
 import { cancelReminders, scheduleReminders, type ReminderCard } from "@/lib/reminderSchedule";
 import { screens } from "@/locale/screens";
+import { isDeckLocked, type Unlocks } from "@/purchases/entitlements";
+import { currentUnlocks } from "@/purchases/runtime";
 
 export interface ReminderPoolCard {
   id: string;
   text: string;
+  /** The deck the card is from; without the purchase, cards of paid decks are not drawn */
+  deck?: string;
 }
 
 /**
  * The notification for a day: the card of that day, opening Today on that very card (?card=),
  * so a notification opened the next morning still shows the card it carried
  */
-export function englishReminderCard(at: Date, frequency: Reminder["frequency"], pool: ReminderPoolCard[]): ReminderCard {
+export function englishReminderCard(
+  at: Date,
+  frequency: Reminder["frequency"],
+  pool: ReminderPoolCard[],
+  unlocks: Unlocks = currentUnlocks()
+): ReminderCard {
+  const open = pool.filter((c) => !c.deck || !isDeckLocked(c.deck, unlocks));
   const { q } = vaelgForDato(
     danishDateKey(at),
-    pool.map((q) => ({ q }))
+    open.map((q) => ({ q }))
   );
   return {
     title: frequency === "uge" ? screens.reminders.weekly : screens.reminders.daily,
