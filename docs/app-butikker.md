@@ -39,14 +39,14 @@ Tjek, når den nye app er godkendt og live: `src/locales/da/site.ts` peger stadi
 - **Marketing-URL:** https://snakkespil.dk/
 - **Kontakt:** mads@mahoje.dk
 - **Copyright:** 2026 Mahoje (Mads' brandbeslutning 2/11-2026: Mahoje udadtil, ikke Mahope)
-- **Pris:** gratis, ingen køb i appen, ingen reklamer
+- **Pris:** gratis at hente. Fra 2.2.0 **indeholder appen køb**: ét engangskøb, »Alle bunker« (`snakkespil_alle`), prisen sættes i butikkerne (ikke i koden, ikke i butikstekster). Ingen reklamer. Alt om købet står i `docs/iap.md`.
 
 ## App Store
 
 **Undertitel** (max 30): `Samtalekort til de gode snakke`
 
 **Reklametekst** (max 170):
-`Træk et kort, læs spørgsmålet højt, og lad snakken gå. Over 2.600 spørgsmål til kæresten, familien, klassen og vennerne. Nu også på engelsk. Gratis og uden reklamer.`
+`Træk et kort, læs spørgsmålet højt, og lad snakken gå. Over 2.600 spørgsmål til kæresten, familien, klassen og vennerne. Nu også på engelsk. Gratis at spille.`
 
 **Søgeord** (max 100, kommasepareret, uden mellemrum efter komma):
 `samtalekort,samtalespil,spørgsmål,par,kæreste,familie,venner,date,dybe spørgsmål,hvad vil du helst`
@@ -56,7 +56,7 @@ Tjek, når den nye app er godkendt og live: `src/locales/da/site.ts` peger stadi
 ## Google Play
 
 **Kort beskrivelse** (max 80):
-`Gratis samtalekort til par, familie, venner og kolleger. Også på engelsk.`
+`Samtalekort til par, familie, venner og kolleger. Gratis at spille.`
 
 ## Beskrivelse (begge butikker, max 4.000)
 
@@ -94,10 +94,20 @@ Og så:
 • Findes også på engelsk. Vælg sprog under Mere
 • Virker uden internet
 • Ingen konto, ingen reklamer, ingen cookies. Det, du gemmer, bliver på telefonen
+• Gratis kerne med 13 bunker og alle spil. Ét engangskøb åbner de øvrige bunker, intet abonnement
 
 Snakkespil er et samtalespil til hygge og nærvær. Det er ikke terapi.
 Lavet i Danmark af Mahoje.
 ```
+
+## Alle bunker, engangskøbet (2.2.0, 5/12-2026)
+
+Fra 2.2.0 er appen gratis med en brugbar kerne og ét billigt engangskøb, »Alle bunker« (ikke abonnement). Websitet snakkespil.dk er uændret og gratis. Produkt-id'er, visningsnavne på alle 8 sprog, reviewnoter, App Privacy-/Data safety-svar og klik-listen til butikkerne og RevenueCat står i **`docs/iap.md`**. Kort:
+
+- **Gratis:** 13 bunker (ca. 1.160 kort), alle spiltilstande, favoritter, streak, påmindelser, deling, Rapportér, alle 8 sprog, »Når det bliver svært« og Dagens spørgsmål/Ugens kort (kun fra gratis bunker uden køb).
+- **Betalt:** de andre 21 bunker (ca. 1.534 kort).
+- **Behold det du har:** alle med 2.1.x installeret får alle bunker for evigt.
+- Butikstekster nævner **ingen pris**; prisen sættes i App Store Connect og Play Console.
 
 ## Aldersmærkning
 
@@ -112,17 +122,20 @@ Appen indeholder ingen voksenkort. Et par kort i de almindelige bunker nævner d
 
 **Google Play (IARC):** vold nej, seksuelt indhold nej (ingen beskrivelser), groft sprog nej, omtale af alkohol **ja** (tekst, ingen opfordring), gambling nej, brugerinteraktion nej (en anonym rapport om et kort er ikke kommunikation mellem brugere). Forventet resultat: **PEGI 12 / USK 12**.
 
+**Køb og aldersmærkning (2.2.0):** appen indeholder nu et køb. I App Store Connect skal »In-App Purchases« være tilføjet, og aldersmærkningen ændres ikke af det. I Play: »Indeholder køb i appen« = ja.
+
 **Målgruppe i Play Console:** 13 år og opefter. Bunkerne til børn og skoleklasser er skrevet til, at en voksen læser højt, og appen er ikke lavet primært til børn. Bliver det udfordret af Google, er planen at fjerne alkoholkortene fra app-buildet og vælge Familiepolitikken.
 
 ## Datasikkerhed (Google Play) og privatlivsoplysninger (App Store)
 
 - **Indsamlede data:** App-aktivitet: anonym brugsstatistik (hvilke bunker der spilles, antal kort) via selvhostet Plausible (analytics.holstjensen.eu) og selvhostet Umami (stats.mahoje.dk), begge uden cookies. Ikke koblet til brugeren, ikke brugt til sporing, ikke delt med tredjeparter til reklame.
 - **Rapportér-knappen:** sender kortets id, en årsag og en valgfri kommentar til egen server (`/api`, Worker), beskyttet af Cloudflare Turnstile. Ingen navne, mails eller enheds-id'er. Findes i alle tre apps.
-- **Ikke indsamlet:** navn, mail, telefon, lokation, kontakter, fotos, enheds-id, reklame-id.
+- **Købet (fra 2.2.0):** RevenueCat er databehandler. Appen sender ved opstart et anonymt app-bruger-id, købet (købshistorik) og enhedstype/OS til RevenueCat, som også ser IP-adressen. Ikke koblet til en person (ingen konto), ikke brugt til sporing, formål App-funktionalitet. Fuldt svar til begge butikker: `docs/iap.md`.
+- **Ikke indsamlet:** navn, mail, telefon, lokation, kontakter, fotos, reklame-id. (Fra 2.2.0 er enheds-id'et, der er RevenueCats anonyme app-bruger-id, indsamlet til købet.)
 - **Kryptering under overførsel:** ja (HTTPS).
 - **Sletning:** ingen konto og ingen data hos os at slette; lokale data slettes ved at afinstallere appen.
-- App Store "Data Not Linked to You": Usage Data (Product Interaction, formål Analytics) og User Content (Other User Content, formål App Functionality, for rapportkommentaren). Ikke "Tracking", så ingen ATT-prompt.
-- Google Play Datasikkerhed: App-aktivitet (Interaktioner med appen, Analyse) og App-aktivitet (Andet brugergenereret indhold, App-funktionalitet, valgfrit). Ingen data deles.
+- App Store "Data Not Linked to You": Usage Data (Product Interaction, formål Analytics), User Content (Other User Content, formål App Functionality, for rapportkommentaren) og fra 2.2.0 **Purchases (Purchase History)** og **Identifiers (Device ID)**, begge formål App Functionality. Ikke "Tracking", så ingen ATT-prompt. Det er IKKE længere »Data Not Collected«. Appen har `ios/App/App/PrivacyInfo.xcprivacy` med de to typer.
+- Google Play Datasikkerhed: App-aktivitet (Interaktioner med appen, Analyse), App-aktivitet (Andet brugergenereret indhold, App-funktionalitet, valgfrit) og fra 2.2.0 Økonomiske oplysninger (Købshistorik) og Enheds- eller andre id'er, begge App-funktionalitet, ikke delt (RevenueCat er databehandler), krypteret under overførsel. Se `docs/iap.md`.
 
 ## Screenshots
 
@@ -180,6 +193,7 @@ And:
 • Also in Danish as Snakkespil. Switch language under More
 • Works offline
 • No account, no ads, no cookies. What you save stays on your phone
+• A free core with 13 decks and every game. One one-time purchase opens the rest, no subscription
 
 Goodtalk is a conversation game for fun and closeness. It is not therapy.
 Made in Denmark by Mahoje.
@@ -247,13 +261,13 @@ Pratspel har samme 2.624 kort i 33 bunker som Goodtalk (alle undtagen Efterskole
 **Undertitel** (App Store, max 30): `Kort för bättre samtal` (22)
 
 **Reklametekst** (max 170):
-`Dra ett kort, läs frågan högt och låt samtalet flyta. Över 2 600 frågor för par, familjen, klassen och vännerna. Gratis och utan reklam.` (136)
+`Dra ett kort, läs frågan högt och låt samtalet flyta. Över 2 600 frågor för par, familjen, klassen och vännerna. Gratis att spela, utan reklam.` (143)
 
 **Søgeord** (max 100):
 `samtalskort,frågor,par,dejt,familj,vänner,djupa frågor,skulle du hellre,isbrytare,samtalsspel` (93)
 
 **Kort beskrivelse** (Google Play, max 80):
-`Gratis samtalskort för par, familj, vänner och kollegor.` (56)
+`Samtalskort för par, familj, vänner och kollegor. Gratis att spela.` (67)
 
 **Beskrivelse** (max 4.000):
 
@@ -284,6 +298,7 @@ Och:
 • Finns också på danska, engelska, norska, tyska, nederländska, franska och spanska. Byt språk under Mer
 • Fungerar utan internet
 • Inget konto, ingen reklam, inga kakor. Det du sparar stannar i telefonen
+• Gratis kärna med 13 kortlekar och alla spel. Ett engångsköp öppnar resten, ingen prenumeration
 
 Pratspel är ett samtalsspel för skoj och närhet. Det är inte terapi.
 Gjort i Danmark av Mahoje.
@@ -307,13 +322,13 @@ Norsk skriver mange af de ord, testen bruger til at finde danske rester (hvordan
 **Undertitel** (App Store, max 30): `Kort for bedre samtaler` (23)
 
 **Reklametekst** (max 170):
-`Trekk et kort, les spørsmålet høyt og la praten gå. Over 2 600 spørsmål for par, familien, klassen og vennene. Gratis og uten reklame.` (134)
+`Trekk et kort, les spørsmålet høyt og la praten gå. Over 2 600 spørsmål for par, familien, klassen og vennene. Gratis å spille, uten reklame.` (141)
 
 **Søgeord** (max 100):
 `samtalekort,spørsmål,par,date,familie,venner,dype spørsmål,vil du heller,isbryter,samtalespill` (94)
 
 **Kort beskrivelse** (Google Play, max 80):
-`Gratis samtalekort for par, familie, venner og kolleger.` (56)
+`Samtalekort for par, familie, venner og kolleger. Gratis å spille.` (66)
 
 **Beskrivelse** (max 4.000, 1308 tegn):
 
@@ -344,6 +359,7 @@ Og:
 • Finnes også på dansk, engelsk, svensk, tysk, nederlandsk, fransk og spansk. Bytt språk under Mer
 • Virker uten internett
 • Ingen konto, ingen reklame, ingen informasjonskapsler. Det du lagrer, blir på telefonen
+• Gratis kjerne med 13 kortstokker og alle spill. Ett engangskjøp åpner resten, ikke noe abonnement
 
 Pratespill er et samtalespill for moro og nærhet. Det er ikke terapi.
 Laget i Danmark av Mahoje.
@@ -365,13 +381,13 @@ Plauderspiel har samme 2.624 kort i 33 bunker som Goodtalk og Pratspel, de samme
 **Undertitel** (App Store, max 30): `Karten für bessere Gespräche` (28)
 
 **Reklametekst** (max 170):
-`Zieh eine Karte, lies die Frage laut vor und lass das Gespräch fließen. Über 2.600 Fragen für Paare, Familie, Klasse und Freunde. Kostenlos und ohne Werbung.` (157)
+`Zieh eine Karte, lies die Frage laut vor und lass das Gespräch fließen. Über 2.600 Fragen für Paare, Familie, Klasse und Freunde. Kostenlos spielbar, ohne Werbung.` (163)
 
 **Søgeord** (max 100; »Gesprächskarten« står allerede i navnet, som App Store også søger i):
 `fragen,paare,date,familie,freunde,tiefe fragen,würdest du lieber,eisbrecher,kennenlernen` (88)
 
 **Kort beskrivelse** (Google Play, max 80):
-`Kostenlose Gesprächskarten für Paare, Familie, Freunde und Kollegen.` (68)
+`Gesprächskarten für Paare, Familie, Freunde und Kollegen. Kostenlos spielbar.` (77)
 
 **Beskrivelse** (max 4.000; 1.517 tegn):
 
@@ -402,6 +418,7 @@ Außerdem:
 • Auch auf Dänisch, Englisch, Schwedisch, Norwegisch, Niederländisch, Französisch und Spanisch. Die Sprache wechselst du unter Mehr
 • Funktioniert ohne Internet
 • Kein Konto, keine Werbung, keine Cookies. Was du speicherst, bleibt auf deinem Handy
+• Kostenloser Kern mit 13 Kartenstapeln und allen Spielen. Ein Einmalkauf öffnet den Rest, kein Abo
 
 Plauderspiel ist ein Gesprächsspiel für Spaß und Nähe. Es ist keine Therapie.
 Gemacht in Dänemark von Mahoje.
@@ -423,13 +440,13 @@ Praatspel har samme 2.624 kort i 33 bunker som Goodtalk (alle undtagen Efterskol
 **Undertitel** (App Store, max 30): `Kaarten voor betere gesprekken` (30)
 
 **Reklametekst** (max 170):
-`Trek een kaart, lees de vraag hardop voor en laat het gesprek vanzelf gaan. Ruim 2.600 vragen voor stellen, het gezin, de klas en vrienden. Gratis en zonder reclame.` (165)
+`Trek een kaart, lees de vraag hardop voor en laat het gesprek vanzelf gaan. Ruim 2.600 vragen voor stellen, het gezin, de klas en vrienden. Gratis te spelen.` (157)
 
 **Søgeord** (max 100):
 `gesprekskaarten,vragen,stel,date,gezin,vrienden,diepe vragen,wat zou je liever,ijsbreker,praatspel` (98)
 
 **Kort beskrivelse** (Google Play, max 80):
-`Gratis gesprekskaarten voor stellen, gezinnen, vrienden en collega's.` (69)
+`Gesprekskaarten voor stellen, gezinnen, vrienden, collega's. Gratis te spelen.` (78)
 
 **Beskrivelse** (max 4.000, her 1.435):
 
@@ -460,6 +477,7 @@ En verder:
 • Ook in het Deens, Engels, Zweeds, Noors, Duits, Frans en Spaans. Wissel van taal onder Meer
 • Werkt zonder internet
 • Geen account, geen reclame, geen cookies. Wat je bewaart, blijft op je telefoon
+• Gratis kern met 13 stapels en alle spellen. Eén eenmalige aankoop opent de rest, geen abonnement
 
 Praatspel is een gespreksspel voor plezier en verbondenheid. Het is geen therapie.
 Gemaakt in Denemarken door Mahoje.
@@ -494,7 +512,7 @@ Fransk har samme 2.624 kort i 33 bunker som Goodtalk, de samme 9 sider med lege 
 `cartes questions,couple,rendez-vous,famille,amis,tu préfères,brise-glace,discussion,jeu de société` (98)
 
 **Kort beskrivelse** (Google Play, max 80):
-`Cartes de conversation gratuites pour couples, familles, amis et collègues.` (75)
+`Cartes de conversation pour couples, familles, amis. Gratuit pour jouer.` (72)
 
 **Beskrivelse** (max 4.000, 1619 tegn):
 
@@ -525,6 +543,7 @@ Et aussi :
 • Existe aussi en danois, anglais, suédois, norvégien, allemand, néerlandais et espagnol. Change de langue dans Plus
 • Fonctionne sans internet
 • Pas de compte, pas de pub, pas de cookies. Ce que tu enregistres reste dans ton téléphone
+• Un noyau gratuit avec 13 jeux et toutes les parties. Un achat unique ouvre le reste, sans abonnement
 
 Goodtalk est un jeu de conversation, pour le plaisir et pour se rapprocher. Ce n'est pas une thérapie.
 Créé au Danemark par Mahoje.
@@ -546,13 +565,13 @@ Charlando har samme 2.624 kort i 33 bunker som Goodtalk, de samme 9 sider med le
 **Undertitel** (App Store, max 30): `Preguntas para conversar mejor` (30)
 
 **Reklametekst** (max 170):
-`Saca una carta, lee la pregunta en voz alta y deja que la charla fluya. Más de 2600 preguntas para parejas, familia, clase y amigos. Gratis y sin anuncios.` (155)
+`Saca una carta, lee la pregunta en voz alta y deja que la charla fluya. Más de 2600 preguntas para parejas, familia, clase y amigos. Gratis para jugar, sin anuncios.` (165)
 
 **Søgeord** (max 100):
 `preguntas,pareja,cita,familia,amigos,preguntas profundas,qué prefieres,rompehielos,conversación` (95)
 
 **Kort beskrivelse** (Google Play, max 80):
-`Cartas de conversación gratis para parejas, familia, amigos y colegas.` (70)
+`Cartas de conversación para parejas, familia, amigos. Gratis para jugar.` (72)
 
 **Beskrivelse** (max 4.000, her 1397):
 
@@ -583,6 +602,7 @@ Y además:
 • También en danés, inglés, sueco, noruego, alemán, neerlandés y francés. Cambia de idioma en Más
 • Funciona sin internet
 • Sin cuenta, sin anuncios, sin cookies. Lo que guardas se queda en el teléfono
+• Un núcleo gratis con 13 barajas y todos los juegos. Una compra única abre el resto, sin suscripción
 
 Charlando es un juego de conversación para pasarlo bien y sentirse cerca. No es una terapia.
 Hecho en Dinamarca por Mahoje.
