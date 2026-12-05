@@ -1,5 +1,6 @@
 "use client";
 
+import { startPurchases } from "@/purchases/access";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Capacitor } from "@capacitor/core";
@@ -30,6 +31,7 @@ export function NativeBoot() {
 
   useEffect(() => {
     if (!isNative()) return;
+    startPurchases();
     const html = document.documentElement;
     html.classList.add("native");
     // The root layout sets this before the first paint; this covers a bridge that loaded late

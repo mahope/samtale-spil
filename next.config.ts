@@ -48,6 +48,7 @@ const localeAlias = {
   '@/locale/site': `./src/locales/${locale}/site.ts`,
   '@/locale/decks': locale === 'da' ? './src/locales/da/decks.ts' : `./src/locales/${locale}/decks/index.ts`,
   '@/locale/marks': `./src/locales/${locale}/marks.ts`,
+  '@/locale/iap': `./src/locales/${locale}/iap.ts`,
   '@/locale/games': `./src/locales/${locale}/games.ts`,
   // The guides are website pages; app-only languages have none
   ...(isWebLocale && { '@/locale/guides': `./src/locales/${locale}/guides.ts` }),
@@ -63,8 +64,9 @@ const localeAlias = {
 const nextConfig: NextConfig = {
   output: 'export',
   ...(basePath && { basePath }),
-  // Read by src/lib/appLang.ts, which needs the base path outside the router (window.location)
-  env: { APP_BASE_PATH: basePath },
+  // APP_BASE_PATH: read by src/lib/appLang.ts, which needs the base path outside the router (window.location).
+  // APP_BUILD: inlined so the purchase code (src/purchases) is dead code on the websites.
+  env: { APP_BASE_PATH: basePath, APP_BUILD: isAppBuild ? "1" : "" },
   ...(isIntl && !isAppBuild && { pageExtensions: ['intl.tsx', 'intl.ts'] }),
   ...(isIntlApp && { pageExtensions: ['intlapp.tsx', 'intlapp.ts'] }),
   ...(variant === 'voksen' && { pageExtensions: ['voksen.tsx', 'voksen.ts'] }),
