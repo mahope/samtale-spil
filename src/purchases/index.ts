@@ -25,7 +25,7 @@ async function loadSdk(): Promise<RevenueCatSdk> {
   // Imported lazily so builds and tests without a store key never touch the native module.
   // The check is written out so the websites drop the import (and the SDK chunk) at build time.
   if (process.env.APP_BUILD !== "1") throw new Error("the store exists in the apps only");
-  return (await import("./sdk")).revenueCatSdk;
+  return (await import("@/purchases/sdk")).revenueCatSdk;
 }
 
 /**

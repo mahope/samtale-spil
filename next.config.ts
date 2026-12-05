@@ -61,8 +61,8 @@ const localeAlias = {
   }),
 };
 
-// The websites never sell anything: the store SDK is swapped for an empty stand-in so it stays out of the web export
-const webStubAlias: Record<string, string> = isAppBuild ? {} : { '@revenuecat/purchases-capacitor': './src/purchases/sdk.web-stub.ts' };
+// The websites never sell anything: the store SDK adapter is swapped for an empty stand-in so it stays out of the web export
+const webStubAlias: Record<string, string> = isAppBuild ? {} : { '@/purchases/sdk': './src/purchases/sdk.web-stub.ts' };
 
 const nextConfig: NextConfig = {
   output: 'export',
