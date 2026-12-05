@@ -1,6 +1,6 @@
 # Snakkespil
 
-Free Danish conversation cards for couples, families, friends and colleagues. Draw a card, read the question out loud, talk.
+Free Danish conversation cards for couples, families, friends and colleagues. Draw a card, read the question out loud, talk. The website is free; the apps have a free core and one optional one-time purchase (see "In-app purchase").
 
 Live at **https://snakkespil.dk**.
 
@@ -12,6 +12,7 @@ Live at **https://snakkespil.dk**.
 - Server-rendered pages for search: decks and curated pages under `/spoergsmaal/`, party games under `/lege/`, guides under `/guide/`, `/dagens-spoergsmaal/` and `/generator/`
 - Free print-yourself PDFs for every deck under `/print/`, built at export time (`src/lib/printPdf.ts`)
 - "Rapportér" on every card and a public stats page (`/statistik/samlet/`), served by the Cloudflare Worker in `worker/`
+- The iOS and Android apps are free to play with 13 decks and every game mode; one one-time purchase, "Alle bunker", opens the other 21 decks (see "In-app purchase")
 - No accounts and no cookies: favourites, progress and custom questions live in `localStorage`
 - Cookieless analytics with self-hosted Plausible and Umami side by side during a transition period (`src/utils/track.ts` sends every event to both)
 - Installable PWA and native iOS/Android apps (Capacitor) built from the same export; the Snakkespil app holds Danish and English (Goodtalk) in one build and leaves out the 18+ deck; `APP_VARIANT=voksen` builds the separate Snakkespil 18+ app (adult and couple decks only, behind an age check)
@@ -82,6 +83,18 @@ After deploy, check the live site directly: `/`, `/spil/`, `/spil/parforhold/`, 
 - `android/`: signed `.aab`/`.apk` from `.forgejo/workflows/android.yml` (upload key in repo secrets and in Bitwarden, "Snakkespil: Android upload-keystore"). Google Play App Signing holds the app key. The Play app is `dk.mahoje.snakkespil` (a new app on the Mahoje organisation account): the older `dk.snakkespil.app` was transferred from the personal Play account and keeps the closed-test rule (12 testers for 14 days) before production. The iOS bundle id is still `dk.snakkespil.app`. Master builds upload to the closed test track (`scripts/store/play-upload.py`); with managed publishing off each upload commit also cancels and resends a submission that is in review, so the repository variable `PLAY_UPLOAD_PAUSE=1` skips the upload during a first production review (delete it after approval).
 - `ios/`: Swift Package Manager project; `.forgejo/workflows/ios.yml` compiles it unsigned on the Mac runner. Signing and TestFlight need the Apple team's certificates.
 - After changing web code for the apps: `bun run cap:sync` (runs `scripts/build-app.sh` with `APP_BUILD=1`, which leaves out the 18+ deck so the app can carry a 13+ rating). Icons and splash screens: `bun run cap:assets`.
+
+## In-app purchase (apps only, 2.2.0)
+
+The apps are free with a real core and sell **one** non-consumable purchase, "Alle bunker" (no subscription; the price is set in the stores, never in code). The websites are free and unchanged: every lock is behind `APP_BUILD`/`isNative()` and is dead code in the web build.
+
+- **Free:** 13 decks (about 1,160 cards: parforhold, foerste-date, kend-din-partner, familie, boern, barndom, venner, sjove, dilemmaer, dybe, filosofiske, droemme, fremtid), every game mode, favourites, streak, reminders, sharing, Rapportér, all eight languages, "Når det bliver svært", and "Dagens spørgsmål"/"Ugens kort" (drawn from free decks only without the purchase).
+- **Paid:** the other 21 decks (about 1,534 cards; 20 outside Danish, `efterskolen` is Danish only). All cards are in the bundle, so the lock is UI only, on purpose.
+- **Where:** `src/purchases/` (`products.ts` ids, `entitlements.ts` the one list of free and paid decks and `isDeckLocked`, `grandfather.ts`, `store.ts` the state machine, `revenuecat.ts` + `sdk.ts` the adapter around `@revenuecat/purchases-capacitor`, `runtime.ts`/`access.ts` the store and its React hooks). Pools that mix decks go through `playableCategories()` (`src/data/categories.ts`); shelves, deep links and the purchase window are in `src/components/app/` (`AppShelves`, `Paywall`, `LockedDeck`, `AppPurchaseRows`) and the texts in `src/locales/<code>/iap.ts`.
+- **Setup:** product `snakkespil_alle`, entitlement `alle`, offering `default`, package `$rc_lifetime`. Public SDK keys are build variables `NEXT_PUBLIC_REVENUECAT_IOS_KEY` and `NEXT_PUBLIC_REVENUECAT_ANDROID_KEY` (repo secrets `REVENUECAT_IOS_KEY`, `REVENUECAT_ANDROID_KEY`). Without a key nothing is sold, everything is open and the offer is hidden; `android.yml` and `ios.yml` refuse a signed build without the key.
+- **Grandfathering ("behold det du har"):** everyone who had 2.1.x keeps every deck for good. Signals: any `samtale-spil-*` key in `localStorage` when 2.2.0 first starts (read before it writes anything), the result saved once in `localStorage` and `@capacitor/preferences` (never `false` over `true`), and on iOS RevenueCat's `originalApplicationVersion` (an integer <= `LAST_FREE_IOS_BUILD`, 1369). Known holes: someone who never drew a card has no data; Android has no store signal, so a reinstall before opening 2.2.0 loses it. Details in `docs/iap.md`.
+- **Testing:** sandbox testers on iOS and licence testers on Android (`docs/iap.md`); the logic is covered by `src/__tests__/purchases/`.
+- **Privacy:** RevenueCat receives an anonymous app user id, the purchase, device type/OS and the IP address (data processor). The privacy texts of the apps, `ios/App/App/PrivacyInfo.xcprivacy`, App Privacy and Data safety answers are in `docs/iap.md` and `docs/app-butikker.md`. The website's privacy page is unchanged.
 
 ## Licence
 
