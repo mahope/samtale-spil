@@ -6,13 +6,20 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
  * The app (*.intlapp.tsx) wraps them in AppTextScreen; "app" swaps links to pages the app does not have.
  */
 
-export function AboutText() {
+export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
-      <p>
+      {app ? (
+        <p>
+        Het idee komt van het doosje met gesprekskaarten dat veel mensen in een la hebben liggen: vragen waardoor mensen dingen vertellen
+        die ze anders niet zo snel zouden zeggen. Praatspel doet hetzelfde op je telefoon, met een gratis kern en één eenmalige aankoop.
+      </p>
+      ) : (
+        <p>
         Het idee komt van het doosje met gesprekskaarten dat veel mensen in een la hebben liggen: vragen waardoor mensen dingen vertellen
         die ze anders niet zo snel zouden zeggen. Praatspel doet hetzelfde op je telefoon, en helemaal gratis.
       </p>
+      )}
       <p>
         Er zijn {INTL_CARD_COUNT.toLocaleString("nl-NL")} vragen in {intlDecks.length} stapels. Elke vraag is licht, midden of diep, zodat
         je zelf kiest hoe diep je wilt gaan.
@@ -24,7 +31,11 @@ export function AboutText() {
         <a href="https://goodtalkcards.com" hrefLang="en">Goodtalk</a>.
       </p>
       <h2>Geen account, geen reclame</h2>
-      <p>Niets wat je hier doet, wordt aan jou gekoppeld. Er zijn geen accounts en geen trackingcookies, en we verkopen of delen nooit gegevens.</p>
+      {app ? (
+        <p>Niets wat je hier doet, wordt aan jou gekoppeld. Er zijn geen accounts en geen trackingcookies, en we verkopen nooit gegevens. Het enige wat je telefoon verlaat, is je anonieme aankoop, die RevenueCat verwerkt (zie privacy).</p>
+      ) : (
+        <p>Niets wat je hier doet, wordt aan jou gekoppeld. Er zijn geen accounts en geen trackingcookies, en we verkopen of delen nooit gegevens.</p>
+      )}
     </>
   );
 }
@@ -53,6 +64,12 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         We krijgen niet je naam, je e-mailadres of je IP-adres. Om spam tegen te houden gebruikt het formulier Cloudflare Turnstile, dat controleert of je een mens bent.
         Cloudflare gebruikt je IP-adres kort voor die controle en om te beperken hoeveel meldingen er van één adres kunnen komen.
       </p>
+      {app && (
+        <>
+          <h2>De aankoop in de app</h2>
+          <p>De app verkoopt één eenmalige aankoop, Alle stapels. De betaling loopt via de App Store of Google Play, en wij zien nooit je kaartgegevens. Om je aankoop te onthouden gebruikt de app RevenueCat, onze verwerker. Bij het starten stuurt de app een anoniem app-gebruikers-id, je aankoop en het apparaattype en de systeemversie naar RevenueCat, en RevenueCat ziet je IP-adres. Er is geen account en het id is niet naar jou te herleiden. De gegevens dienen alleen om te weten of je hebt gekocht en om de aankoop op een nieuwe telefoon te herstellen.</p>
+        </>
+      )}
       <h2>Wie is verantwoordelijk</h2>
       <p>Mahope, Denemarken. Vragen over privacy: mads@mahoje.dk.</p>
     </>

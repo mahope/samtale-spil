@@ -6,13 +6,20 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
  * The app (*.intlapp.tsx) wraps them in AppTextScreen; "app" swaps links to pages the app does not have.
  */
 
-export function AboutText() {
+export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
-      <p>
+      {app ? (
+        <p>
+        Die Idee kommt von der Schachtel mit Gesprächskarten, die viele in einer Schublade liegen haben: Fragen, die Menschen dazu bringen,
+        Dinge zu erzählen, die sie sonst nicht sagen würden. Plauderspiel macht dasselbe auf dem Handy, mit kostenlosem Kern und einem Einmalkauf.
+      </p>
+      ) : (
+        <p>
         Die Idee kommt von der Schachtel mit Gesprächskarten, die viele in einer Schublade liegen haben: Fragen, die Menschen dazu bringen,
         Dinge zu erzählen, die sie sonst nicht sagen würden. Plauderspiel macht dasselbe auf dem Handy, ganz kostenlos.
       </p>
+      )}
       <p>
         Es gibt {INTL_CARD_COUNT.toLocaleString("de-DE")} Fragen in {intlDecks.length} Kartenstapeln. Jede Frage ist als leicht, mittel
         oder tief markiert, damit du selbst wählen kannst, wie tief du gehen willst.
@@ -24,7 +31,11 @@ export function AboutText() {
         <a href="https://goodtalkcards.com" hrefLang="en">Goodtalk</a> und auf Schwedisch als Pratspel.
       </p>
       <h2>Kein Konto, keine Werbung</h2>
-      <p>Nichts, was du hier tust, wird mit dir verknüpft. Es gibt keine Konten, keine Tracking-Cookies, und wir verkaufen oder teilen niemals Daten.</p>
+      {app ? (
+        <p>Nichts, was du hier tust, wird mit dir verknüpft. Es gibt keine Konten, keine Tracking-Cookies, und wir verkaufen niemals Daten. Das Einzige, was dein Handy verlässt, ist dein anonymer Kauf, den RevenueCat verarbeitet (siehe Datenschutz).</p>
+      ) : (
+        <p>Nichts, was du hier tust, wird mit dir verknüpft. Es gibt keine Konten, keine Tracking-Cookies, und wir verkaufen oder teilen niemals Daten.</p>
+      )}
     </>
   );
 }
@@ -53,6 +64,12 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         Wir bekommen weder deinen Namen noch deine E-Mail-Adresse oder IP-Adresse. Um Spam fernzuhalten, nutzt das Formular Cloudflare Turnstile, das prüft, ob du
         ein Mensch bist. Cloudflare nutzt deine IP-Adresse kurz für diese Prüfung und um zu begrenzen, wie viele Meldungen von einer Adresse kommen können.
       </p>
+      {app && (
+        <>
+          <h2>Der Kauf in der App</h2>
+          <p>Die App verkauft einen Einmalkauf, Alle Kartenstapel. Die Zahlung läuft über den App Store oder Google Play, und wir sehen deine Kartendaten nie. Um sich deinen Kauf zu merken, nutzt die App RevenueCat, unseren Auftragsverarbeiter. Beim Start sendet die App an RevenueCat eine anonyme App-Nutzer-ID, deinen Kauf sowie Gerätetyp und Systemversion, und RevenueCat sieht deine IP-Adresse. Es gibt kein Konto, und die ID lässt sich nicht auf dich zurückführen. Die Daten dienen nur dazu, zu wissen, ob du gekauft hast, und den Kauf auf einem neuen Telefon wiederherzustellen.</p>
+        </>
+      )}
       <h2>Wer verantwortlich ist</h2>
       <p>Mahope, Dänemark. Fragen zum Datenschutz: mads@mahoje.dk.</p>
     </>

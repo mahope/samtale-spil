@@ -51,7 +51,7 @@ export const screens: Screens = {
     share: "Partager Goodtalk",
     shareText: "Goodtalk : des cartes de conversation gratuites pour les couples, les familles et les amis.",
     copied: "Lien copié",
-    free: "Gratuit, sans publicité et sans compte.",
+    free: "Gratuit pour jouer. Un achat unique ouvre tous les jeux. Sans publicité et sans compte.",
   },
   games: {
     title: "Jeux de groupe",

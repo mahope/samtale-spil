@@ -51,7 +51,7 @@ export const screens: Screens = {
     share: "Compartir Charlando",
     shareText: "Charlando: cartas de conversación gratis para parejas, familias y amigos.",
     copied: "Enlace copiado",
-    free: "Gratis, sin anuncios y sin cuenta.",
+    free: "Gratis para jugar. Una compra única abre todas las barajas. Sin anuncios y sin cuenta.",
   },
   games: {
     title: "Juegos de grupo",

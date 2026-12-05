@@ -2,6 +2,7 @@ import { AppScreen } from "@/components/app/AppScreen";
 import { AppRow, AppSection } from "@/components/app/AppList";
 import { AppShareRow, AppVersion } from "@/components/app/AppShareRow";
 import { AppLanguage } from "@/components/app/AppLanguage";
+import { AppPurchaseRows } from "@/components/app/AppPurchaseRows";
 import { IconBog, IconFest, IconInfo, IconLaas, IconTandhjul } from "@/components/app/icons";
 import { site } from "@/locale/site";
 import { screens } from "@/locale/screens";
@@ -20,6 +21,8 @@ export default function MoreTab() {
       <AppSection>
         <AppRow href="/settings/" label={t.settings} icon={<IconTandhjul className={icon} />} tone="#66756e" />
       </AppSection>
+
+      <AppPurchaseRows unlockHref="/unlock/" />
 
       <AppLanguage title={t.language} footer={t.languageFooter} />
 

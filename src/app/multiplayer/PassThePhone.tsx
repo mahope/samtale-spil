@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ui } from "@/locale/ui";
 import { AnimatePresence, motion } from "motion/react";
 import { categories } from "@/data/categories";
+import { useIsDeckLocked } from "@/purchases/access";
 import { legeSider, legeDeck, legeKortSomKort } from "@/data/lege";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useFavorites } from "@/hooks/useLocalStorage";
@@ -46,6 +47,8 @@ export function PassThePhone() {
   const [turn, setTurn] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const { isFavorite, toggleFavorite } = useFavorites();
+  // A paid deck without the purchase is neither offered nor mixed in
+  const isLocked = useIsDeckLocked();
   const [jokerOn] = useLocalStorage<boolean>(JOKER_KEY, true);
 
   const players = savedPlayers.length >= 2 ? savedPlayers : ["", ""];
@@ -65,7 +68,7 @@ export function PassThePhone() {
   const start = () => {
     const source =
       deckId === MIX
-        ? categories.flatMap((c) => c.questions)
+        ? categories.filter((c) => !isLocked(c.id)).flatMap((c) => c.questions)
         : categories.find((c) => c.id === deckId)?.questions ?? LEGE_DECKS.find((d) => d.id === deckId)?.cards ?? [];
     setPile(shuffle(source));
     setTurn(0);
@@ -140,7 +143,7 @@ export function PassThePhone() {
             <fieldset className="mt-8">
               <legend className="text-xl font-bold">Hvilke kort?</legend>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {[{ id: MIX, name: "Bland alle", colourDeck: MIX }, ...categories.map((c) => ({ ...c, colourDeck: c.id })), ...LEGE_DECKS].map((c) => (
+                {[{ id: MIX, name: "Bland alle", colourDeck: MIX }, ...categories.filter((c) => !isLocked(c.id)).map((c) => ({ ...c, colourDeck: c.id })), ...LEGE_DECKS].map((c) => (
                   <label
                     key={c.id}
                     className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl px-3 ring-1 ${

@@ -1,4 +1,6 @@
 import { Category, Question } from "@/types";
+import { isDeckLocked } from "@/purchases/entitlements";
+import { currentUnlocks } from "@/purchases/runtime";
 import { dilemmaCategory } from "@/data/questions/dilemmaer";
 import { researchCategories } from "@/data/questions/forskning";
 import { foraeldreCategories, foersteDateExtra } from "@/data/questions/foraeldre";
@@ -1566,6 +1568,16 @@ export function getCategory(id: string): Category | undefined {
   return categories.find((c) => c.id === id);
 }
 
+/**
+ * The decks a pool may draw from right now. In the apps, someone without "Alle bunker" gets the free
+ * decks only (src/purchases/entitlements.ts); on the websites, and for owners and grandfathered users,
+ * every deck. Every mixed pool (shuffle all, search, "Vælg for os", sequences, pass the phone) goes through here.
+ */
+export function playableCategories(): Category[] {
+  const unlocks = currentUnlocks();
+  return unlocks.selling ? categories.filter((c) => !isDeckLocked(c.id, unlocks)) : categories;
+}
+
 // Type for difficulty filter
 export type DifficultyFilter = "let" | "medium" | "dyb" | "alle";
 
@@ -1590,7 +1602,7 @@ export function getRandomQuestion(
 
 // Get all questions from all categories (for Shuffle All mode)
 export function getAllQuestions(difficultyFilter: DifficultyFilter = "alle") {
-  const allQuestions = categories.flatMap((c) => c.questions);
+  const allQuestions = playableCategories().flatMap((c) => c.questions);
   if (difficultyFilter === "alle") return allQuestions;
   return allQuestions.filter((q) => q.depth === difficultyFilter);
 }
@@ -1614,9 +1626,9 @@ export function getRandomQuestionFromAll(
 // Get total question count across all categories
 export function getTotalQuestionCount(difficultyFilter: DifficultyFilter = "alle") {
   if (difficultyFilter === "alle") {
-    return categories.reduce((sum, c) => sum + c.questions.length, 0);
+    return playableCategories().reduce((sum, c) => sum + c.questions.length, 0);
   }
-  return categories.reduce(
+  return playableCategories().reduce(
     (sum, c) => sum + c.questions.filter((q) => q.depth === difficultyFilter).length,
     0
   );

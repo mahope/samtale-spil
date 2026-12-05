@@ -4,6 +4,7 @@ import { IconBlyant, IconBog, IconFest, IconHaand, IconInfo, IconLaas, IconSoejl
 import { version } from "../../../package.json";
 import { AppShareRow, AppVersion } from "@/components/app/AppShareRow";
 import { AppLanguage } from "@/components/app/AppLanguage";
+import { AppPurchaseRows } from "@/components/app/AppPurchaseRows";
 import { SITE_URL } from "@/config/site";
 
 export const metadata = { title: "Mere" };
@@ -17,6 +18,8 @@ export default function MereTab() {
       <AppSection>
         <AppRow href="/indstillinger/" label="Indstillinger" icon={<IconTandhjul className={icon} />} tone="#66756e" />
       </AppSection>
+
+      <AppPurchaseRows unlockHref="/laas-op/" />
 
       <AppLanguage title="Sprog" footer="Favoritter, historik og indstillinger følger med, når du skifter sprog." />
 
@@ -45,7 +48,7 @@ export default function MereTab() {
       <p className="mt-8 text-center text-[13px] text-blaek-2">
         <AppVersion name="Snakkespil" fallback={version} />
         <br />
-        Gratis, uden reklamer og uden konto.
+        Gratis at spille. Ét engangskøb åbner alle bunker. Uden reklamer og uden konto.
       </p>
     </AppScreen>
   );

@@ -7,6 +7,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { danishDateKey, tidligereDatoer, vaelgForDato } from "@/lib/dagDato";
 import type { Question } from "@/types";
 import { screens } from "@/locale/screens";
+import { useIsDeckLocked } from "@/purchases/access";
 
 const t = screens.today;
 
@@ -26,7 +27,10 @@ const dayText = (key: string) =>
  * In the app (app) the past cards open their deck, because the app has no /questions/ pages,
  * and a reminder opens the card it carried (?card=, src/intl/app/reminders.ts) even on a later day.
  */
-export function DailyCard({ buildKey, pool, app = false }: { buildKey: string; pool: DailyPick[]; app?: boolean }) {
+export function DailyCard({ buildKey, pool: fullPool, app = false }: { buildKey: string; pool: DailyPick[]; app?: boolean }) {
+  // Without the purchase the card of the day is drawn from the free decks only (same rule as Snakkespil)
+  const isLocked = useIsDeckLocked();
+  const pool = fullPool.filter((p) => !isLocked(p.q.categoryId));
   const key = useSyncExternalStore(noSubscribe, () => danishDateKey(new Date()), () => buildKey);
   const cardId = useSyncExternalStore(noSubscribe, app ? cardParam : noCard, noCard);
   const { q, deck } = pool.find((p) => p.q.id === cardId) ?? vaelgForDato(key, pool);

@@ -7,13 +7,20 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
  * not have. Every international app language has a content.tsx with the same exports.
  */
 
-export function AboutText() {
+export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
-      <p>
+      {app ? (
+        <p>
+        The idea comes from the box of conversation cards many people keep in a drawer: questions that get people to share things they
+        wouldn&rsquo;t otherwise say. Goodtalk does the same on your phone, with a free core and one one-time purchase.
+      </p>
+      ) : (
+        <p>
         The idea comes from the box of conversation cards many people keep in a drawer: questions that get people to share things they
         wouldn&rsquo;t otherwise say. Goodtalk does the same on your phone, for free.
       </p>
+      )}
       <p>
         There are {INTL_CARD_COUNT.toLocaleString("en-US")} questions in {intlDecks.length} decks. Every question is marked light, medium
         or deep, so you can choose how deep you want to go.
@@ -24,7 +31,11 @@ export function AboutText() {
         in Danish as <a href="https://snakkespil.dk" hrefLang="da">Snakkespil</a>.
       </p>
       <h2>No account, no ads</h2>
-      <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, and we never sell or share data.</p>
+      {app ? (
+        <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, and we never sell data. The only thing that leaves your phone is your anonymous purchase, handled by RevenueCat (see Privacy).</p>
+      ) : (
+        <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, and we never sell or share data.</p>
+      )}
     </>
   );
 }
@@ -53,6 +64,12 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         We don&rsquo;t receive your name, email or IP address. To keep spam out, the form uses Cloudflare Turnstile, which checks that you&rsquo;re
         human; Cloudflare briefly uses your IP address for that check and to limit how many reports can come from one address.
       </p>
+      {app && (
+        <>
+          <h2>The purchase in the app</h2>
+          <p>The app sells one one-time purchase, All decks. Payment goes through the App Store or Google Play, and we never see your card details. To remember your purchase, the app uses RevenueCat, our data processor. When the app starts, it sends RevenueCat an anonymous app user ID, your purchase, and the device type and system version, and RevenueCat sees your IP address. There is no account, and the ID can&rsquo;t be traced back to you. The data is only used to know whether you have bought, and to restore the purchase on a new phone.</p>
+        </>
+      )}
       <h2>Who is responsible</h2>
       <p>Mahope, Denmark. Questions about privacy: mads@mahoje.dk.</p>
     </>

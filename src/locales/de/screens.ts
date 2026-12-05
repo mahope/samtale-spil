@@ -51,7 +51,7 @@ export const screens: Screens = {
     share: "Plauderspiel teilen",
     shareText: "Plauderspiel: kostenlose Gesprächskarten für Paare, Familien und Freunde.",
     copied: "Link kopiert",
-    free: "Kostenlos, ohne Werbung und ohne Konto.",
+    free: "Kostenlos spielbar. Ein Einmalkauf öffnet alle Kartenstapel. Ohne Werbung und ohne Konto.",
   },
   games: {
     title: "Partyspiele",

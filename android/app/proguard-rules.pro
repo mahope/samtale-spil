@@ -24,6 +24,9 @@
 # (@JavascriptInterface), so the core and every plugin package stay as they are. Only AndroidX and Kotlin are shrunk.
 -keep class com.getcapacitor.** { *; }
 -keep class com.capacitorjs.plugins.** { *; }
+# RevenueCat's Capacitor plugin (found by reflection like the plugins above) and its hybrid layer; the billing library ships its own consumer rules
+-keep class com.revenuecat.purchases.capacitor.** { *; }
+-keep class com.revenuecat.purchases.hybridcommon.** { *; }
 -keep class dk.snakkespil.app.** { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
 -keepclassmembers class * {

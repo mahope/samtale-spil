@@ -6,13 +6,20 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
  * The app (*.intlapp.tsx) wraps them in AppTextScreen; "app" swaps links to pages the app does not have.
  */
 
-export function AboutText() {
+export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
-      <p>
+      {app ? (
+        <p>
+        La idea viene de esa caja de cartas de conversación que mucha gente guarda en un cajón: preguntas que hacen que las personas
+        cuenten cosas que, si no, nunca habrían dicho. Charlando hace lo mismo en el teléfono, con un contenido gratis y una compra única.
+      </p>
+      ) : (
+        <p>
         La idea viene de esa caja de cartas de conversación que mucha gente guarda en un cajón: preguntas que hacen que las personas
         cuenten cosas que, si no, nunca habrían dicho. Charlando hace lo mismo en el teléfono, totalmente gratis.
       </p>
+      )}
       <p>
         Hay {INTL_CARD_COUNT.toLocaleString("es-ES")} preguntas en {intlDecks.length} barajas. Cada pregunta está marcada como ligera,
         media o profunda, para que elijas hasta dónde quieres llegar.
@@ -24,7 +31,11 @@ export function AboutText() {
         <a href="https://goodtalkcards.com" hrefLang="en">Goodtalk</a>.
       </p>
       <h2>Sin cuenta y sin anuncios</h2>
-      <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos ni compartimos datos.</p>
+      {app ? (
+        <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos datos. Lo único que sale de tu teléfono es tu compra anónima, que gestiona RevenueCat (consulta Privacidad).</p>
+      ) : (
+        <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos ni compartimos datos.</p>
+      )}
     </>
   );
 }
@@ -53,6 +64,12 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         No recibimos tu nombre, tu correo electrónico ni tu dirección IP. Para evitar el spam, el formulario usa Cloudflare Turnstile, que comprueba que eres una
         persona. Cloudflare usa tu dirección IP durante un momento para esa comprobación y para limitar cuántos avisos pueden llegar desde una misma dirección.
       </p>
+      {app && (
+        <>
+          <h2>La compra en la aplicación</h2>
+          <p>La aplicación vende una compra única, Todas las barajas. El pago se hace a través de App Store o Google Play, y nunca vemos los datos de tu tarjeta. Para recordar tu compra, la aplicación usa RevenueCat, nuestro encargado del tratamiento. Al arrancar, envía a RevenueCat un identificador anónimo de usuario, tu compra, el tipo de dispositivo y la versión del sistema, y RevenueCat ve tu dirección IP. No hay cuenta, y el identificador no puede vincularse contigo. Los datos solo sirven para saber si has comprado y para restaurar la compra en un teléfono nuevo.</p>
+        </>
+      )}
       <h2>Responsable</h2>
       <p>Mahope, Dinamarca. Preguntas sobre privacidad: mads@mahoje.dk.</p>
     </>

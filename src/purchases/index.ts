@@ -1,0 +1,46 @@
+import { createRevenueCatGateway, type RevenueCatSdk } from "./revenuecat";
+import { unavailableGateway, type PurchaseGateway } from "./gateway";
+
+export interface StoreKeys {
+  ios?: string;
+  android?: string;
+}
+
+/**
+ * RevenueCat's public SDK keys. Next inlines NEXT_PUBLIC_* only for literal `process.env.NAME`
+ * references, so each key is read by name. They are not in the source (docs/iap.md); the release
+ * workflows refuse a build without them. Websites never read them (APP_BUILD is empty there).
+ */
+export const ENV_KEYS: StoreKeys =
+  process.env.APP_BUILD === "1"
+    ? { ios: process.env.NEXT_PUBLIC_REVENUECAT_IOS_KEY, android: process.env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY }
+    : {};
+
+export function storeKeyFor(platform: string, keys: StoreKeys): string | null {
+  const key = platform === "ios" ? keys.ios : platform === "android" ? keys.android : undefined;
+  return key?.trim() ? key.trim() : null;
+}
+
+async function loadSdk(): Promise<RevenueCatSdk> {
+  // Imported lazily so builds and tests without a store key never touch the native module.
+  // The check is written out so the websites drop the import (and the SDK chunk) at build time.
+  if (process.env.APP_BUILD !== "1") throw new Error("the store exists in the apps only");
+  return (await import("@/purchases/sdk")).revenueCatSdk;
+}
+
+/**
+ * Picks the purchase backend: the real store (RevenueCat) when this platform has a key, otherwise no
+ * sales (everything open, offer hidden). A broken native module must not take the app down, so any
+ * failure ends in the no-store path.
+ */
+export async function createGateway(platform: string, keys: StoreKeys = ENV_KEYS, sdk: () => Promise<RevenueCatSdk> = loadSdk): Promise<PurchaseGateway> {
+  const key = storeKeyFor(platform, keys);
+  if (!key) return unavailableGateway;
+  try {
+    const loaded = await sdk();
+    await loaded.configure(key);
+    return createRevenueCatGateway(loaded);
+  } catch {
+    return unavailableGateway;
+  }
+}

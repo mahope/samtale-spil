@@ -54,7 +54,7 @@ export const screens = {
     share: "Share Goodtalk",
     shareText: "Goodtalk: free conversation cards for couples, families and friends.",
     copied: "Link copied",
-    free: "Free, with no ads and no account.",
+    free: "Free to play. A single purchase opens all decks. No ads and no account.",
   },
   games: {
     title: "Party games",

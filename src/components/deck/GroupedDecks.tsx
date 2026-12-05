@@ -50,6 +50,7 @@ export function GroupedDecks({ headingLevel = "h2", variant = "site" }: { headin
 function DeckShelves() {
   return (
     <AppShelves
+      unlockHref="/laas-op/"
       shelves={groupedCategories().map((g) => ({
         id: g.id,
         title: g.title,

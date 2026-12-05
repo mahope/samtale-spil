@@ -10,6 +10,8 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { JOKER_KEY, jokerAt, stepDeck, type DeckTurn } from "@/lib/joker";
 import type { Question } from "@/types";
 import { ui } from "@/locale/ui";
+import { LockedDeck } from "@/components/app/LockedDeck";
+import { useIsDeckLocked } from "@/purchases/access";
 
 function shuffle<T>(items: T[]): T[] {
   const a = [...items];
@@ -20,8 +22,25 @@ function shuffle<T>(items: T[]): T[] {
   return a;
 }
 
+interface PlayDeckProps {
+  deckId: string;
+  name: string;
+  sharePath: string;
+  backHref?: string;
+  questions: Question[];
+  jokers?: boolean;
+}
+
 /** One deck on an international site: shuffled once, played card by card. Browser only. */
-export function PlayDeck({ deckId, name, sharePath, backHref, questions, jokers = true }: { deckId: string; name: string; sharePath: string; backHref?: string; questions: Question[]; jokers?: boolean }) {
+export function PlayDeck(props: PlayDeckProps) {
+  const isLocked = useIsDeckLocked();
+  // A paid deck opened by a link or reminder without the purchase (the apps only; websites are never locked)
+  // (APP_BUILD is inlined, so the websites drop this branch and the LockedDeck code with it)
+  if (process.env.APP_BUILD === "1" && isLocked(props.deckId)) return <LockedDeck deckName={props.name} unlockHref="/unlock/" backHref="/" />;
+  return <PlayDeckCards {...props} />;
+}
+
+function PlayDeckCards({ deckId, name, sharePath, backHref, questions, jokers = true }: PlayDeckProps) {
   const [pile, setPile] = useState(() => shuffle(questions));
   const [at, setAt] = useState<DeckTurn>({ pos: 0, turn: 0 });
   const [isFlipped, setIsFlipped] = useState(false);

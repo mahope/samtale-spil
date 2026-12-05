@@ -6,13 +6,20 @@ import { intlDecks, INTL_CARD_COUNT } from "@/intl/data";
  * The app (*.intlapp.tsx) wraps them in AppTextScreen; "app" swaps links to pages the app does not have.
  */
 
-export function AboutText() {
+export function AboutText({ app = false }: { app?: boolean }) {
   return (
     <>
-      <p>
+      {app ? (
+        <p>
+        Idéen kommer fra esken med samtalekort som mange har liggende i en skuff: spørsmål som får folk til å fortelle ting de
+        ellers ikke ville ha sagt. Pratespill gjør det samme på telefonen, med en gratis kjerne og ett engangskjøp.
+      </p>
+      ) : (
+        <p>
         Idéen kommer fra esken med samtalekort som mange har liggende i en skuff: spørsmål som får folk til å fortelle ting de
         ellers ikke ville ha sagt. Pratespill gjør det samme på telefonen, helt gratis.
       </p>
+      )}
       <p>
         Det finnes {INTL_CARD_COUNT.toLocaleString("nb-NO")} spørsmål i {intlDecks.length} kortstokker. Hvert spørsmål er merket som lett, middels
         eller dypt, så du kan velge hvor dypt du vil gå.
@@ -24,7 +31,11 @@ export function AboutText() {
         <a href="https://goodtalkcards.com" hrefLang="en">Goodtalk</a>.
       </p>
       <h2>Ingen konto, ingen reklame</h2>
-      <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger eller deler aldri noen opplysninger.</p>
+      {app ? (
+        <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger aldri noen opplysninger. Det eneste som forlater telefonen, er det anonyme kjøpet ditt, som RevenueCat håndterer (se personvern).</p>
+      ) : (
+        <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger eller deler aldri noen opplysninger.</p>
+      )}
     </>
   );
 }
@@ -53,6 +64,12 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         Vi får ikke navnet ditt, e-postadressen din eller IP-adressen din. For å holde spam unna bruker skjemaet Cloudflare Turnstile, som sjekker at du er
         et menneske. Cloudflare bruker IP-adressen din kortvarig til den sjekken og til å begrense hvor mange rapporter som kan komme fra én adresse.
       </p>
+      {app && (
+        <>
+          <h2>Kjøpet i appen</h2>
+          <p>Appen selger ett engangskjøp, Alle kortstokker. Betalingen går via App Store eller Google Play, og vi ser aldri kortopplysningene dine. For å huske kjøpet ditt bruker appen RevenueCat, som er databehandleren vår. Når appen starter, sender den en anonym app-ID, kjøpet ditt samt enhetstype og systemversjon til RevenueCat, og RevenueCat ser IP-adressen din. Det finnes ingen konto, og ID-en kan ikke spores tilbake til deg. Opplysningene brukes bare til å vite om du har kjøpt, og til å gjenopprette kjøpet på en ny telefon.</p>
+        </>
+      )}
       <h2>Hvem som er ansvarlig</h2>
       <p>Mahope, Danmark. Spørsmål om personvern: mads@mahoje.dk.</p>
     </>
