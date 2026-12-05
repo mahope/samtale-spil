@@ -51,7 +51,19 @@ jobs:
           # it hangs until the job times out. The binary downloads in under a second.
           no-cache: true
       - run: bun install --frozen-lockfile
+      # The app sells "Alle bunker" through RevenueCat (src/purchases, docs/iap.md). The signed master build goes to App
+      # Store Connect, so it refuses to be built without the public iOS key. Manual simulator runs build without it.
+      - name: Require the RevenueCat key
+        if: github.event_name == 'push' && matrix.variant != 'voksen'
+        env:
+          NEXT_PUBLIC_REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$NEXT_PUBLIC_REVENUECAT_IOS_KEY" ] || { echo "REVENUECAT_IOS_KEY mangler i repo-secrets (docs/iap.md)"; exit 1; }
+          case "$NEXT_PUBLIC_REVENUECAT_IOS_KEY" in appl_*) ;; *) echo "REVENUECAT_IOS_KEY skal være iOS-nøglen (appl_...)"; exit 1 ;; esac
       - name: Build the web content
+        env:
+          NEXT_PUBLIC_REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
         run: |
           set -euo pipefail
           if [ "$APP_VARIANT" = voksen ]; then
@@ -69,6 +81,10 @@ jobs:
             done
             # The adult cards must not be anywhere in the regular app bundle, in any language (issue #54)
             if grep -rqE '"adult-[0-9]+"|"hot-[0-9]+"|et helt upassende sted' out/; then echo "Voksenkort fundet i app-buildet"; exit 1; fi
+            # The key must really be inside the build (Next inlines NEXT_PUBLIC_* at build time)
+            if [ "${{ github.event_name }}" = push ]; then
+              grep -rqF "$NEXT_PUBLIC_REVENUECAT_IOS_KEY" out/ || { echo "RevenueCat-nøglen er ikke bygget ind i appen"; exit 1; }
+            fi
           fi
       - run: bun x cap sync ios
       - name: Xcode build (simulator, unsigned)

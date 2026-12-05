@@ -119,7 +119,19 @@ jobs:
           packages: "platform-tools platforms;android-36 build-tools;36.0.0"
 
       - run: bun install --frozen-lockfile
+      # The app sells "Alle bunker" through RevenueCat (src/purchases, docs/iap.md). A signed build without the public
+      # Android key would ship with the store switched off, so master and manual runs refuse it. Pull requests build without it.
+      - name: Require the RevenueCat key
+        if: github.event_name != 'pull_request' && matrix.variant != 'voksen'
+        env:
+          NEXT_PUBLIC_REVENUECAT_ANDROID_KEY: ${{ secrets.REVENUECAT_ANDROID_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$NEXT_PUBLIC_REVENUECAT_ANDROID_KEY" ] || { echo "REVENUECAT_ANDROID_KEY mangler i repo-secrets (docs/iap.md)"; exit 1; }
+          case "$NEXT_PUBLIC_REVENUECAT_ANDROID_KEY" in goog_*) ;; *) echo "REVENUECAT_ANDROID_KEY skal være Android-nøglen (goog_...)"; exit 1 ;; esac
       - name: Build the web content
+        env:
+          NEXT_PUBLIC_REVENUECAT_ANDROID_KEY: ${{ secrets.REVENUECAT_ANDROID_KEY }}
         run: |
           set -euo pipefail
           if [ "$APP_VARIANT" = voksen ]; then
@@ -137,6 +149,10 @@ jobs:
             done
             # The adult cards must not be anywhere in the regular app bundle, in any language (issue #54)
             if grep -rqE '"adult-[0-9]+"|"hot-[0-9]+"|et helt upassende sted' out/; then echo "Voksenkort fundet i app-buildet"; exit 1; fi
+            # The key must really be inside the build (Next inlines NEXT_PUBLIC_* at build time)
+            if [ "${{ github.event_name }}" != pull_request ]; then
+              grep -rqF "$NEXT_PUBLIC_REVENUECAT_ANDROID_KEY" out/ || { echo "RevenueCat-nøglen er ikke bygget ind i appen"; exit 1; }
+            fi
           fi
       - run: bun x cap sync android
 
