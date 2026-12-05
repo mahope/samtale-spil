@@ -20,7 +20,7 @@ export default function SpilTab() {
               key={m.href}
               href={m.href}
               label={<span className="font-semibold">{m.title}</span>}
-              detail={m.text}
+              detail={m.href === "/spil/shuffle-all/" ? "Alle de bunker, du har åbnet, blandet i én bunke." : m.text}
               media={<DeckBack categoryId={m.deck} className="h-[52px] w-[38px] rounded-md ring-1 ring-black/10" />}
             />
           ))}

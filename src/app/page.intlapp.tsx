@@ -20,7 +20,7 @@ const modes = [
 export default function PlayTab() {
   return (
     <AppScreen title={t.title} route="forside">
-      <PickForUs slugs={intlDecks.map((d) => d.slug)} />
+      <PickForUs decks={intlDecks.map((d) => ({ id: d.id, slug: d.slug }))} />
       <div className="mt-6">
         <AppShelves
           unlockHref="/unlock/"

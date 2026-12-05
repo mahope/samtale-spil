@@ -4,10 +4,12 @@ import { useRouter } from "next/navigation";
 import { IconTerning } from "@/components/app/icons";
 import { tap } from "@/lib/platform";
 import { screens } from "@/locale/screens";
+import { useIsDeckLocked } from "@/purchases/access";
 
 /** The Play tab's quick choice: open a deck picked at random */
-export function PickForUs({ slugs }: { slugs: string[] }) {
+export function PickForUs({ decks }: { decks: { id: string; slug: string }[] }) {
   const router = useRouter();
+  const isLocked = useIsDeckLocked();
   return (
     <div className="px-4">
       <button
@@ -15,7 +17,9 @@ export function PickForUs({ slugs }: { slugs: string[] }) {
         data-ripple
         onClick={() => {
           tap();
-          router.push(`/play/${slugs[Math.floor(Math.random() * slugs.length)]}/`);
+          // Never a paid deck without the purchase
+          const open = decks.filter((d) => !isLocked(d.id));
+          router.push(`/play/${open[Math.floor(Math.random() * open.length)].slug}/`);
         }}
         className="app-press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-flade px-3.5 text-[15px] font-semibold ring-1 ring-streg android:min-h-8 android:rounded-lg android:bg-transparent android:px-3 android:text-sm android:font-medium android:ring-blaek-2/50"
       >
