@@ -25,11 +25,13 @@ interface Locale {
   followUps: string[];
   screens: Record<string, unknown>;
   ui: Record<string, unknown>;
+  /** The one-time purchase ("Alle bunker"), src/locales/<code>/iap.ts */
+  iap: Record<string, unknown>;
 }
 
 async function load(code: string): Promise<Locale> {
   const dir = `../locales/${code}`;
-  const [decks, games, marks, year, followUps, screens, ui] = await Promise.all([
+  const [decks, games, marks, year, followUps, screens, ui, iap] = await Promise.all([
     import(`${dir}/decks/index.ts`),
     import(`${dir}/games.ts`),
     import(`${dir}/marks.ts`),
@@ -37,6 +39,7 @@ async function load(code: string): Promise<Locale> {
     import(`${dir}/followUps.ts`),
     import(`${dir}/screens.ts`),
     import(`${dir}/ui.ts`),
+    import(`${dir}/iap.ts`),
   ]);
   return {
     decks: decks.localeDecks,
@@ -46,6 +49,7 @@ async function load(code: string): Promise<Locale> {
     followUps: followUps.followUps,
     screens: screens.screens,
     ui: ui.ui,
+    iap: iap.iap,
   };
 }
 
@@ -77,6 +81,7 @@ function texts(l: Locale): string[] {
     ...l.followUps,
     ...strings(l.screens),
     ...strings(l.ui),
+    ...strings(l.iap),
   ].filter((t) => !NOT_TEXT.test(t));
 }
 
@@ -204,7 +209,7 @@ describe("the list of app languages", () => {
   });
 
   it("has a folder with every file the app's international screens need", () => {
-    const files = ["ui.ts", "ui.app.ts", "site.ts", "site.app.ts", "screens.ts", "content.tsx", "aaret.ts", "followUps.ts", "marks.ts", "games.ts", "decks/index.ts"];
+    const files = ["ui.ts", "ui.app.ts", "site.ts", "site.app.ts", "screens.ts", "content.tsx", "aaret.ts", "followUps.ts", "marks.ts", "games.ts", "iap.ts", "decks/index.ts"];
     for (const l of INTL) for (const f of files) expect(existsSync(join(ROOT, "src/locales", l.code, f)), `${l.code}/${f}`).toBe(true);
   });
 });
@@ -288,6 +293,7 @@ describe.each(OTHERS.map((l) => l.code))("app language %s", (code) => {
     expect(l.followUps.length).toBe(en.followUps.length);
     expect(keys(l.screens).sort()).toEqual(keys(en.screens).sort());
     expect(keys(l.ui).sort()).toEqual(keys(daUi).sort());
+    expect(keys(l.iap).sort()).toEqual(keys(en.iap).sort());
     expect((l.screens.settings as { weekdays: string[] }).weekdays).toHaveLength(7);
     expect((l.screens.year as { rounds: string[] }).rounds).toHaveLength(4);
   });
