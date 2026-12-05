@@ -44,6 +44,8 @@ Fejl ved læsning: et tvivlsomt resultat gemmes ikke (næste opstart prøver ige
 - Android-brugere, der opdaterer uden at åbne appen før 2.2.0 har kørt én gang, er stadig dækket (data ligger i WebView'en indtil første kørsel).
 - iOS-brugeren, der har slettet appen og installerer 2.2.0 frisk, er dækket af StoreKit-signalet (build ≤ 1369). Det kræver forbindelse én gang.
 - `LAST_FREE_IOS_BUILD` skal være **højeste udgivne iOS-build** (se »Før udgivelse«). Er tallet for lavt, mister de nyeste 2.1.x-brugere deres gratis bunker på geninstallation; for højt giver nye brugere gratis adgang.
+- En helt ny bruger, der lukker appen i de første millisekunder efter at 2.2.0 har skrevet sin første `samtale-spil-*`-nøgle, men før flaget er gemt, regnes som legacy ved næste start. Det falder til brugerens fordel.
+- iOS-projektet er fælles, så `PrivacyInfo.xcprivacy` (Purchase History, Device ID) følger også med Snakkespil 18+, som ikke sælger noget. Appens App Privacy-svar skal derfor stå som for 18+ i butikken; en separat manifestfil pr. variant kan laves senere.
 - Skifter vi `ios.scheme` eller Androids hostname i `capacitor.config.ts`, nulstilles localStorage. Det må aldrig ske.
 
 ## Købsvinduet og indstillinger
@@ -131,7 +133,8 @@ Appens egen privatlivsskærm (`/privatliv/`, `/privacy/` på de andre sprog, kun
 3. **App Store Connect:** opret In-App Purchase `snakkespil_alle` (Non-Consumable), lokaliser navn og beskrivelse (tabellen ovenfor), sæt pris, tilføj et skærmbillede af købsvinduet til review, knyt produktet til version 2.2.0. Opdatér App Privacy og reviewnoten.
 4. **Google Play Console:** opret engangsproduktet `snakkespil_alle`, aktivér, sæt pris, opdatér Datasikkerhed. **Pausen `PLAY_UPLOAD_PAUSE` er urørt**: fjern den først, når Googles første produktionsreview er færdig.
 5. **Tjek `LAST_FREE_IOS_BUILD`** (1369) mod App Store Connect: højeste udgivne build for 2.1.x. Ret konstanten i `src/purchases/grandfather.ts`, hvis den afviger.
-6. Opret PR (titel i rapporten), læg ikke merge-tid før butikkerne er klar; websitet berøres ikke af PR'en, men merge udløser iOS/Android-builds, som kræver nøglerne.
+6. **Websitets privatlivsside:** butikkernes privatlivs-URL er snakkespil.dk/privatliv/ og goodtalkcards.com/privacy/, og de nævner endnu ikke købet eller RevenueCat. Lav en ændring, der viser afsnittet (det findes i `PrivatlivIndhold.tsx` og `PrivacyText`), og læg den live samtidig med, at appen udgives. Play kræver, at den linkede politik dækker indsamlingen.
+7. Opret PR (titel i rapporten), læg ikke merge-tid før butikkerne er klar; websitet berøres ikke af PR'en, men merge udløser iOS/Android-builds, som kræver nøglerne.
 
 ## Pakken `@revenuecat/purchases-capacitor`
 

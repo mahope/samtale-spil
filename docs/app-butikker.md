@@ -46,7 +46,7 @@ Tjek, når den nye app er godkendt og live: `src/locales/da/site.ts` peger stadi
 **Undertitel** (max 30): `Samtalekort til de gode snakke`
 
 **Reklametekst** (max 170):
-`Træk et kort, læs spørgsmålet højt, og lad snakken gå. Over 2.600 spørgsmål til kæresten, familien, klassen og vennerne. Nu også på engelsk. Gratis at spille.`
+`Træk et kort, læs spørgsmålet højt, og lad snakken gå. Over 2.600 spørgsmål til kæresten, familien, klassen og vennerne. Nu også på engelsk. Over 1.100 er gratis.`
 
 **Søgeord** (max 100, kommasepareret, uden mellemrum efter komma):
 `samtalekort,samtalespil,spørgsmål,par,kæreste,familie,venner,date,dybe spørgsmål,hvad vil du helst`
@@ -156,13 +156,13 @@ Apple afviste Goodtalk (`com.goodtalkcards.app`, app 6826397017) 10/11-2026 efte
 **Undertitel** (App Store, max 30): `Cards for better conversations`
 
 **Reklametekst** (max 170):
-`Draw a card, read the question out loud, and let the conversation flow. Over 2,600 questions for couples, families, friends and classrooms. Free, no ads.`
+`Draw a card, read the question out loud, and let the conversation flow. Over 2,600 questions for couples, families, friends and classrooms. Free to play, no ads.`
 
 **Søgeord** (max 100):
 `conversation cards,questions,couples,date night,family,deep questions,would you rather,icebreakers`
 
 **Kort beskrivelse** (Google Play, max 80):
-`Free conversation cards for couples, families, friends and coworkers.`
+`Conversation cards, free to play, for couples, families, friends and coworkers.`
 
 **Beskrivelse** (max 4.000):
 
@@ -686,7 +686,7 @@ Lavet i Danmark af Mahoje.
 1. Installér nyeste build fra TestFlight på en iPhone med nyeste iOS.
 2. Optag skærmen fra appen åbnes: vælg en bunke, vend to-tre kort, del et kort, gem en favorit, åbn I dag, slå påmindelsen til i Mere, åbn Rapportér på et kort (vis at formularen indlæses), og send en rapport med Rapportér (flag-ikonet) på et kort og tjek, at mailen kommer frem, og vis Privatliv under Mere. Kommer rapporten ikke frem, skal Rapportér-sætningen ud af review-noten, før der indsendes.
 3. Under App Review: svar på beskeden i Resolution Center med optagelsen og teksten fra *Notes for review* nedenfor. Lav samme upload som vedhæftning under App Review Information.
-4. Tjek App Privacy: Usage Data (Product Interaction) og User Content (Other User Content), begge "Not linked", ingen tracking.
+4. Tjek App Privacy: Usage Data (Product Interaction), User Content (Other User Content), Purchases (Purchase History) og Identifiers (Device ID), alle "Not linked", ingen tracking.
 5. Skift iPad-screenshots ud (13", 2064×2752).
 6. Vælg den nye build og send til review (eller giv go, så kører agenten `asc review submit`).
 
@@ -719,7 +719,7 @@ Everything below applies to both languages.
 **Snakkespil:**
 
 ```
-Snakkespil is a free Danish conversation card game for couples, families, friends, school classes and scout groups who want better conversations than small talk. The app contains thousands of question cards in more than 30 themed decks (couples, family dinner, friends, school, scouts, deep talks) that people take turns answering, plus game modes such as Trappen (questions that get deeper step by step), Aftensmad (dinner), Gæt svaret (guess the answer) and Året der gik (the year that was). Target audience: Danish-speaking families, couples and teachers; content is suitable for ages 13+. The 18+ deck from the website is NOT included in this app.
+Snakkespil is a Danish conversation card game that is free to play, with one optional one-time in-app purchase to unlock more decks for couples, families, friends, school classes and scout groups who want better conversations than small talk. The app contains thousands of question cards in more than 30 themed decks (couples, family dinner, friends, school, scouts, deep talks) that people take turns answering, plus game modes such as Trappen (questions that get deeper step by step), Aftensmad (dinner), Gæt svaret (guess the answer) and Året der gik (the year that was). Target audience: Danish-speaking families, couples and teachers; content is suitable for ages 13+. The 18+ deck from the website is NOT included in this app.
 
 How to use: Spil tab: pick a deck, tap the card to flip it, tap "Næste kort" for the next card. Heart icon saves a favourite on the device (Favoritter tab). I dag tab: question of the day. Mere tab: settings, how to play, privacy policy, about, and an optional daily reminder (local notification, asked only when the user turns it on). The share button opens the native share sheet.
 
@@ -730,13 +730,14 @@ iPad: the app supports iPad in all orientations with the same features as on iPh
 External services:
 - Cookieless, anonymous usage statistics (which decks are played, number of cards) via self-hosted Plausible Analytics (analytics.holstjensen.eu) and self-hosted Umami (stats.mahoje.dk). No personal data, no advertising IDs and no tracking across apps or websites; Umami derives a short-lived anonymous visit ID that cannot be traced to a person.
 - The optional report button on a card (flag icon, labelled "Rapportér") sends the card id, a reason and an optional comment to the developer's own server (snakkespil.dk/api), protected against spam by Cloudflare Turnstile. No names, emails or device identifiers are sent.
-No login provider, payment processor, advertising SDK or AI service is used.
+- Purchases: the one-time purchase is handled by Apple's / Google's store and RevenueCat (RevenueCat, Inc., data processor), which receives an anonymous app user ID, the purchase, device type/OS and IP address. No names, emails or advertising IDs.
+No login provider, advertising SDK or AI service is used.
 
 Accounts: none. There is no account creation, so account deletion does not apply. All data (favourites, settings, progress) is stored locally on the device and removed when the app is deleted.
 User-generated content: users can write their own questions, but they are stored only on their own device and are never uploaded or shown to other users (they only leave the device if the user shares one via the share sheet).
 Regional differences: none, the app works the same everywhere; content is in Danish and English.
 Regulated industry / third-party material: not applicable, all questions are written by the developer. Help lines shown in "Sådan spiller I" are public Danish crisis lines.
-In-App Purchase: none. No subscriptions, no ads, no paid content.
+In-App Purchase: one optional non-consumable product, "Alle bunker" (snakkespil_alle), which unlocks 21 more decks. The app is free to use: 13 decks, all game modes, reminders and all languages need no purchase. No subscription, no ads, no account. To test: tap a deck with a lock icon (e.g. "Intimitet") or More > "Lås alle bunker op"; "Gendan køb" restores. Existing users keep all decks. Full note: docs/iap.md.
 
 A screen recording from a physical iPhone running the latest iOS is attached to this submission.
 ```
@@ -744,7 +745,7 @@ A screen recording from a physical iPhone running the latest iOS is attached to 
 **Goodtalk (app 6826397017, afvist 10/11-2026, sendes ikke igen; teksten genbruges til den engelske del):**
 
 ```
-Goodtalk is a free conversation card game in English for couples, families and friends who want better conversations than small talk. It is the English edition of the Danish app Snakkespil (same developer). The app contains more than 2,600 question cards in 33 themed decks (couples, family dinner, friends, deep talks) that people take turns answering, plus the game modes Guess the answer and Year in review. Target audience: English-speaking families, couples and friends; content is suitable for ages 13+. There is no adult content in this app.
+Goodtalk is a conversation card game in English that is free to play, with one optional one-time in-app purchase to unlock more decks for couples, families and friends who want better conversations than small talk. It is the English edition of the Danish app Snakkespil (same developer). The app contains more than 2,600 question cards in 33 themed decks (couples, family dinner, friends, deep talks) that people take turns answering, plus the game modes Guess the answer and Year in review. Target audience: English-speaking families, couples and friends; content is suitable for ages 13+. There is no adult content in this app.
 
 How to use: no account, no login, no setup. Play tab: pick a deck, tap the card to flip it, tap "Next card" for the next one. The heart icon saves a favourite on the device (Favorites tab). Today tab: question of the day. More tab: settings, how to play, party games, about and privacy policy. The share button opens the native share sheet. Haptic feedback on card flips.
 
@@ -755,13 +756,14 @@ iPad: the app supports iPad in all orientations with the same features as on iPh
 External services:
 - Cookieless, anonymous usage statistics (which decks are played, number of cards) via self-hosted Plausible Analytics (analytics.holstjensen.eu) and self-hosted Umami (stats.mahoje.dk). No personal data, no advertising IDs and no tracking across apps or websites; Umami derives a short-lived anonymous visit ID that cannot be traced to a person.
 - The optional report button on a card (flag icon, labelled "Report") sends the card id, a reason and an optional comment to the developer's own server (goodtalkcards.com/api), protected against spam by Cloudflare Turnstile. No names, emails or device identifiers are sent.
-No login provider, payment processor, advertising SDK or AI service is used.
+- Purchases: the one-time purchase is handled by Apple's / Google's store and RevenueCat (RevenueCat, Inc., data processor), which receives an anonymous app user ID, the purchase, device type/OS and IP address. No names, emails or advertising IDs.
+No login provider, advertising SDK or AI service is used.
 
 Accounts: none. There is no account creation, so account deletion does not apply. Favourites and settings are stored locally on the device and removed when the app is deleted.
 User-generated content: none.
 Regional differences: none, the app works the same everywhere; content is in English.
 Regulated industry / third-party material: not applicable, all questions are written by the developer.
-In-App Purchase: none. No subscriptions, no ads, no paid content.
+In-App Purchase: one optional non-consumable product, "Alle bunker" (snakkespil_alle), which unlocks 21 more decks. The app is free to use: 13 decks, all game modes, reminders and all languages need no purchase. No subscription, no ads, no account. To test: tap a deck with a lock icon (e.g. "Intimitet") or More > "Lås alle bunker op"; "Gendan køb" restores. Existing users keep all decks. Full note: docs/iap.md.
 ```
 
 **Snakkespil 18+:**

@@ -8,7 +8,7 @@ export interface StoreKeys {
 
 /**
  * RevenueCat's public SDK keys. Next inlines NEXT_PUBLIC_* only for literal `process.env.NAME`
- * references, so each key is read by name. They are not in the source (docs/release.md); the release
+ * references, so each key is read by name. They are not in the source (docs/iap.md); the release
  * workflows refuse a build without them. Websites never read them (APP_BUILD is empty there).
  */
 export const ENV_KEYS: StoreKeys =
