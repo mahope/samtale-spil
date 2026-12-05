@@ -27,4 +27,16 @@ describe("website privacy pages", () => {
       expect(html).not.toContain("—");
     });
   }
+
+  it("da: the app screen hides the website purchase section", () => {
+    const html = renderToStaticMarkup(<PrivatlivIndhold app />);
+    expect(html).not.toContain("RevenueCat");
+    expect(html).not.toMatch(/Køb i appen/);
+  });
+
+  it("en: the app screen hides the website purchase section", async () => {
+    const { PrivacyText } = await import("@/locales/en/content");
+    const html = renderToStaticMarkup(<PrivacyText app />);
+    expect(html).not.toContain("RevenueCat");
+  });
 });

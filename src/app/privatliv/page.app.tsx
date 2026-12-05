@@ -6,7 +6,7 @@ export const metadata = { title: "Privatliv" };
 export default function PrivatlivScreen() {
   return (
     <AppTextScreen title="Privatliv" lead={PRIVATLIV_LEAD}>
-      <PrivatlivIndhold />
+      <PrivatlivIndhold app />
     </AppTextScreen>
   );
 }

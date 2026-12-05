@@ -52,7 +52,7 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
             sender den et tilfældigt, anonymt app-id, dit køb samt enhedstype og styresystem til RevenueCat, og
             RevenueCat ser din IP-adresse. Der er ingen konto og intet navn eller mail, og id&rsquo;et kan ikke føres
             tilbage til dig. Oplysningerne bruges kun til at vide, om du har købt, og til at gendanne købet på en ny
-            telefon, ikke til sporing eller reklamer.
+            telefon, ikke til sporing eller reklamer. Vi deler dem ikke med andre og sælger dem ikke.
           </p>
         </>
       )}
