@@ -116,6 +116,8 @@ Appen indeholder ingen voksenkort. Et par kort i de almindelige bunker nævner d
 
 ## Datasikkerhed (Google Play) og privatlivsoplysninger (App Store)
 
+- **Websitets privatlivssider nævner appens engangskøb og RevenueCat** (rettet 5/12-26): `src/app/privatliv/PrivatlivIndhold.tsx` (dansk, afsnittet »Køb i appen«) og `PrivacyText` i `src/locales/en/content.tsx` (»The purchase in the app«). Kun dansk og engelsk har en hjemmeside; de øvrige app-sprog har kun appens egen privatlivsskærm. Afsnittet vises kun på websitet (`!app`); appens egen version af teksten kommer med `iap/snakkespil-alle-bunker`. Testen `src/__tests__/privatlivKoeb.test.tsx` kræver afsnittet og RevenueCat på alle hjemmesidesprog. Siden er live ved merge, så merge sammen med at 2.2.0 sendes til butikkerne.
+
 - **Indsamlede data:** App-aktivitet: anonym brugsstatistik (hvilke bunker der spilles, antal kort) via selvhostet Plausible (analytics.holstjensen.eu) og selvhostet Umami (stats.mahoje.dk), begge uden cookies. Ikke koblet til brugeren, ikke brugt til sporing, ikke delt med tredjeparter til reklame.
 - **Rapportér-knappen:** sender kortets id, en årsag og en valgfri kommentar til egen server (`/api`, Worker), beskyttet af Cloudflare Turnstile. Ingen navne, mails eller enheds-id'er. Findes i alle tre apps.
 - **Ikke indsamlet:** navn, mail, telefon, lokation, kontakter, fotos, enheds-id, reklame-id.
