@@ -51,7 +51,7 @@ export const screens: Screens = {
     share: "Dela Pratspel",
     shareText: "Pratspel: gratis samtalskort för par, familjer och vänner.",
     copied: "Länken är kopierad",
-    free: "Gratis, utan reklam och utan konto.",
+    free: "Gratis att spela. Ett engångsköp öppnar alla kortlekar. Utan reklam och utan konto.",
   },
   games: {
     title: "Sällskapslekar",

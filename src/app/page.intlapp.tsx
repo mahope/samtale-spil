@@ -23,6 +23,7 @@ export default function PlayTab() {
       <PickForUs slugs={intlDecks.map((d) => d.slug)} />
       <div className="mt-6">
         <AppShelves
+          unlockHref="/unlock/"
           shelves={intlGroups().map((g) => ({
             id: g.id,
             title: ui.groups[g.id],
