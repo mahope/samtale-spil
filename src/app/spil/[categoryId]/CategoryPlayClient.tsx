@@ -23,6 +23,8 @@ import { track } from "@/utils/track";
 import { tap } from "@/lib/platform";
 import { HardTalkFrame } from "@/components/HardTalkFrame";
 import { JOKER_KEY, jokerCard } from "@/lib/joker";
+import { LockedDeck } from "@/components/app/LockedDeck";
+import { useIsDeckLocked } from "@/purchases/access";
 
 interface Props {
   categoryId: string;
@@ -31,7 +33,10 @@ interface Props {
 // A new ?question (e.g. tapping today's question while this deck is open) starts a fresh game
 export default function CategoryPlayClient({ categoryId }: Props) {
   const question = useSearchParams().get("question") ?? "";
+  const isLocked = useIsDeckLocked();
   const [framed, setFramed] = useState(categoryId !== "svaere-samtaler");
+  // A paid deck opened by a link or reminder without the purchase (the apps only; websites are never locked)
+  if (isLocked(categoryId)) return <LockedDeck deckName={getCategory(categoryId)?.name ?? ""} unlockHref="/laas-op/" backHref="/" />;
   if (!framed) return <HardTalkFrame onStart={() => setFramed(true)} />;
   return <CategoryPlay key={question} categoryId={categoryId} />;
 }
