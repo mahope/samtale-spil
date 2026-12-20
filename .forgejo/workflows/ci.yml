@@ -292,6 +292,12 @@ jobs:
           grep -qi 'hreflang="da"' out/questions/questions-for-couples/index.html || { echo "missing hreflang to the Danish deck"; exit 1; }
           grep -qi 'hreflang="da"' out/index.html || { echo "missing hreflang to the Danish home page"; exit 1; }
           test ! -e out/spil && test ! -e out/spoergsmaal || { echo "Danish routes leaked into the English build"; exit 1; }
+          # issue #130: structured data and hreflang must be in the built HTML, not only in the sources
+          for p in "" play question-generator daily-question print questions games; do
+            grep -q 'application/ld+json' "out/$p/index.html" || { echo "no JSON-LD on /$p"; exit 1; }
+          done
+          grep -qi 'hreflang="da"' out/questions/index.html || { echo "/questions/ has no hreflang da"; exit 1; }
+          grep -qi 'hreflang="en"' out/questions/index.html || { echo "/questions/ has no hreflang en"; exit 1; }
           grep -q "<loc>https://goodtalkcards.com/questions/" out/sitemap.xml || { echo "English sitemap missing deck pages"; exit 1; }
           for f in out/questions/*/index.html; do
             n=$(grep -o 'data-kort="true"' "$f" | wc -l)
