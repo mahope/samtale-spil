@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { AppRow } from "./AppList";
 import { IconDel, IconStjerne } from "./icons";
 import { appVersion, nativePlatform, openExternal, shareText, tap } from "@/lib/platform";
 import { liveStorePage, reviewUrl, STORE_PAGE_LIVE } from "@/config/stores";
+
+const noSubscribe = () => () => {};
 
 /**
  * "Del appen": the share sheet in the app, Web Share or the clipboard in a browser. With `store`,
@@ -47,17 +49,15 @@ export function AppShareRow({
  * page is live, so a browser or Android before Google's approval shows nothing.
  */
 export function AppRateRow({ label }: { label: string }) {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    const platform = nativePlatform();
-    if (platform !== "web" && STORE_PAGE_LIVE[platform]) setUrl(reviewUrl(platform));
-  }, []);
-  if (!url) return null;
+  // The static export renders "web"; the app's own platform comes in after hydration
+  const platform = useSyncExternalStore(noSubscribe, nativePlatform, () => "web" as const);
+  if (platform === "web" || !STORE_PAGE_LIVE[platform]) return null;
+  const url = reviewUrl(platform);
   return (
     <AppRow
       label={label}
       icon={<IconStjerne className="h-[19px] w-[19px]" />}
-      tone="#c8962a"
+      tone="#4f5fae"
       onClick={() => {
         tap();
         openExternal(url);
