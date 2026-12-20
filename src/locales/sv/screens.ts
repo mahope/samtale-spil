@@ -48,6 +48,7 @@ export const screens: Screens = {
     partyGames: "Sällskapslekar",
     about: "Om Pratspel",
     privacy: "Integritet",
+    rate: "Betygsätt Pratspel",
     share: "Dela Pratspel",
     shareText: "Pratspel: gratis samtalskort för par, familjer och vänner.",
     copied: "Länken är kopierad",

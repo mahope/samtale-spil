@@ -2,7 +2,7 @@ import { AppScreen } from "@/components/app/AppScreen";
 import { AppRow, AppSection } from "@/components/app/AppList";
 import { IconBlyant, IconBog, IconFest, IconHaand, IconInfo, IconLaas, IconSoejler, IconTandhjul } from "@/components/app/icons";
 import { version } from "../../../package.json";
-import { AppShareRow, AppVersion } from "@/components/app/AppShareRow";
+import { AppRateRow, AppShareRow, AppVersion } from "@/components/app/AppShareRow";
 import { AppLanguage } from "@/components/app/AppLanguage";
 import { AppPurchaseRows } from "@/components/app/AppPurchaseRows";
 import { SITE_URL } from "@/config/site";
@@ -37,11 +37,13 @@ export default function MereTab() {
       </AppSection>
 
       <AppSection>
+        <AppRateRow label="Bedøm Snakkespil" />
         <AppShareRow
           label="Del Snakkespil"
           text="Snakkespil: gratis samtalekort på dansk til par, familie og venner."
           url={`${SITE_URL}/`}
           copied="Linket er kopieret"
+          store={{ country: "dk" }}
         />
       </AppSection>
 

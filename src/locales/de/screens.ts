@@ -48,6 +48,7 @@ export const screens: Screens = {
     partyGames: "Partyspiele",
     about: "Über Plauderspiel",
     privacy: "Datenschutz",
+    rate: "Plauderspiel bewerten",
     share: "Plauderspiel teilen",
     shareText: "Plauderspiel: kostenlose Gesprächskarten für Paare, Familien und Freunde.",
     copied: "Link kopiert",

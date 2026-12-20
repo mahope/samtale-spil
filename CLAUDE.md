@@ -24,6 +24,7 @@ Gratis danske samtalekort: https://snakkespil.dk. Mads' eget produkt uden kunder
 - App-builds kører med `APP_BUILD=1`: `next.config.ts` aliaser `@/data/questions/voksne` til den tomme `voksne.app.ts`, så appen er uden 18+ og kan mærkes 12+ (#54). Workflowene fejler, hvis et voksenkort findes i `out/`. Butikstekster: `docs/app-butikker.md`.
 
 - Hjemmesiderne viser appen på `/app/` og i footeren. Butiks-URL'erne står i `src/locales/<sprog>/site.ts` (`apps`), men vises først, når det tilsvarende butiksflag i `STORES_LIVE` i `src/config/site.ts` er `true`; indtil da står der "Kommer snart". Goodtalk har endnu ingen URL'er (`null`).
+- App Store-id og Play-pakke skrives kun i `src/config/stores.ts`, som også har `STORE_PAGE_LIVE` (hvilke butikssider der er live). Inde i appen bruger »Bedøm appen« og »Del appen« på Mere/More den (#126, docs/app-butikker.md). Play-linket er altid `dk.mahoje.snakkespil`, aldrig `dk.snakkespil.app`.
 - Menuen på hjemmesiderne (`src/components/site/SiteNav.tsx`) deles af den danske header og Goodtalks `src/intl/Chrome.tsx`: menupunkter inline fra `lg`, ellers et fuldskærmsark (modal `<dialog>`). Spilskærmene har deres egen header.
 
 ## Engangskøb i appen (2.2.0)

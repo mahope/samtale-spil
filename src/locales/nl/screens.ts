@@ -48,6 +48,7 @@ export const screens: Screens = {
     partyGames: "Gezelschapsspellen",
     about: "Over Praatspel",
     privacy: "Privacy",
+    rate: "Beoordeel Praatspel",
     share: "Deel Praatspel",
     shareText: "Praatspel: gratis gesprekskaarten voor stellen, gezinnen en vrienden.",
     copied: "Link gekopieerd",
