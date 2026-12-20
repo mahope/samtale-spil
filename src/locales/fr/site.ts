@@ -14,5 +14,4 @@ export const site: typeof da = {
   ogTagline: "Cartes de conversation gratuites dans l'appli Goodtalk",
   apps: { ios: null, android: null },
   umamiId: "07eee0ac-ee63-44b5-a850-6f36a089dd5e",
-  plausibleScript: "https://analytics.holstjensen.eu/js/pa-ddNmoGtRKcppQoHKWvCnL.js",
 };

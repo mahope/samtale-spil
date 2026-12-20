@@ -8,16 +8,12 @@ describe("track", () => {
   afterEach(() => {
     vi.useRealTimers();
     delete window.umami;
-    delete (window as unknown as { plausible?: unknown }).plausible;
   });
 
-  it("calls both Plausible and Umami with the same props", () => {
-    const plausible = vi.fn();
+  it("sends the event and the platform to Umami", () => {
     const umami = vi.fn();
-    (window as unknown as { plausible: unknown }).plausible = plausible;
     window.umami = { track: umami };
     track("spil_startet", { kategori: "par" });
-    expect(plausible).toHaveBeenCalledWith("spil_startet", { props: { kategori: "par", platform: "web" } });
     expect(umami).toHaveBeenCalledWith("spil_startet", { kategori: "par", platform: "web" });
   });
 
@@ -40,16 +36,13 @@ describe("track", () => {
     expect(umami).not.toHaveBeenCalled();
   });
 
-  it("isolates failures between the trackers", () => {
-    const plausible = vi.fn();
-    (window as unknown as { plausible: unknown }).plausible = plausible;
+  it("never throws when Umami fails", () => {
     window.umami = { track: () => { throw new Error("x"); } };
     expect(() => track("e")).not.toThrow();
-    expect(plausible).toHaveBeenCalled();
-    (window as unknown as { plausible: unknown }).plausible = () => { throw new Error("y"); };
-    const umami = vi.fn();
-    window.umami = { track: umami };
+  });
+
+  it("does nothing when Umami never loads (ad blocker)", () => {
     expect(() => track("e")).not.toThrow();
-    expect(umami).toHaveBeenCalled();
+    expect(() => vi.advanceTimersByTime(20000)).not.toThrow();
   });
 });

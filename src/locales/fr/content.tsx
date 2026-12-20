@@ -53,9 +53,10 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
       )}
       <h2>Ce que nous comptons</h2>
       <p>
-        Nous utilisons Plausible et Umami, deux outils de mesure d&rsquo;audience respectueux de la vie privée, que nous hébergeons nous-mêmes sur nos serveurs dans l&rsquo;UE,
-        pour compter les pages vues et quelques événements anonymes comme &laquo;&nbsp;une partie a commencé&nbsp;&raquo;. Aucun des deux ne dépose de cookies ni n&rsquo;enregistre
-        de données personnelles ou d&rsquo;adresses IP. Plausible ne peut pas te suivre d&rsquo;une page à l&rsquo;autre ni d&rsquo;un jour à l&rsquo;autre. Umami donne à ton
+        Nous utilisons Umami (hébergé par nos soins sur notre propre serveur dans l&rsquo;UE, sans cookies, sans données personnelles)
+        pour compter les pages vues et quelques événements anonymes comme &laquo;&nbsp;une partie a commencé&nbsp;&raquo;. Umami ne dépose pas de cookies et n&rsquo;enregistre
+        ni données personnelles ni adresses IP.
+        Umami donne à ton
         navigateur un identifiant de visite anonyme, calculé à partir de ton adresse IP et de ton navigateur avec une valeur secrète changée régulièrement : il peut ainsi
         savoir que des pages vues sur une même période viennent du même navigateur, mais pas qui tu es.
       </p>

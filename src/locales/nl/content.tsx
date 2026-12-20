@@ -53,8 +53,8 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
       )}
       <h2>Wat we tellen</h2>
       <p>
-        We gebruiken Plausible en Umami, twee privacyvriendelijke analysetools die we zelf draaien op onze eigen servers in de EU, om paginaweergaven en een paar anonieme gebeurtenissen te tellen, zoals
-        &ldquo;er is een spel gestart&rdquo;. Geen van beide plaatst cookies of bewaart persoonsgegevens of IP-adressen. Plausible kan je niet volgen van pagina naar pagina of van dag tot dag.
+        We gebruiken Umami (zelf gehost op onze eigen server in de EU, geen cookies, geen persoonsgegevens) om paginaweergaven en een paar anonieme gebeurtenissen te tellen, zoals
+        &ldquo;er is een spel gestart&rdquo;. Umami plaatst geen cookies en bewaart geen persoonsgegevens of IP-adressen.
         Umami geeft je browser een anonieme bezoek-ID, berekend uit je IP-adres en browser met een geheime waarde die regelmatig wordt vervangen. Zo kan Umami zien
         dat paginaweergaven in dezelfde periode van dezelfde browser komen, maar niet wie je bent.
       </p>

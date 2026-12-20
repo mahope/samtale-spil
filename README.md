@@ -14,7 +14,7 @@ Live at **https://snakkespil.dk**.
 - "Rapportér" on every card and a public stats page (`/statistik/samlet/`), served by the Cloudflare Worker in `worker/`
 - The iOS and Android apps are free to play with 13 decks and every game mode; one one-time purchase, "Alle bunker", opens the other 21 decks (see "In-app purchase")
 - No accounts and no cookies: favourites, progress and custom questions live in `localStorage`
-- Cookieless analytics with self-hosted Plausible and Umami side by side during a transition period (`src/utils/track.ts` sends every event to both)
+- Cookieless analytics with self-hosted Umami (stats.mahoje.dk): `src/utils/track.ts` sends the custom events, `data-before-send` strips query strings from every pageview (`src/config/headScripts.ts`)
 - Installable PWA and native iOS/Android apps (Capacitor) built from the same export; the Snakkespil app holds Danish and English (Goodtalk) in one build and leaves out the 18+ deck; `APP_VARIANT=voksen` builds the separate Snakkespil 18+ app (adult and couple decks only, behind an age check)
 
 ## Stack
@@ -66,7 +66,7 @@ After deploy, check the live site directly: `/`, `/spil/`, `/spil/parforhold/`, 
 
 ## API worker
 
-`worker/` is a Cloudflare Worker on `snakkespil.dk/api/*`: `POST /api/flag` mails reports to the owner via Resend (Turnstile, honeypot, rate limit, known card ids only) and `GET /api/stats` serves cached Plausible totals. `scripts/export-cards.ts` generates the card list it validates against. Deploy with wrangler from agent-worker; secrets live in Bitwarden and as worker secrets.
+`worker/` is a Cloudflare Worker on `snakkespil.dk/api/*`: `POST /api/flag` mails reports to the owner via Resend (Turnstile, honeypot, rate limit, known card ids only) and `GET /api/stats` serves cached Umami totals (the Worker reads the Umami REST API with the secret `UMAMI_API_KEY`, optional var `UMAMI_API_URL`; `worker/src/umami.ts`). `scripts/export-cards.ts` generates the card list it validates against. Deploy with wrangler from agent-worker; secrets live in Bitwarden and as worker secrets.
 
 ## Research
 
