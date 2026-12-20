@@ -1,25 +1,28 @@
 /**
  * snakkespil-api: a small Cloudflare Worker on snakkespil.dk/api/* and goodtalkcards.com/api/*.
- * The host decides the language of replies and which Plausible site the stats come from.
+ * The host decides the language of replies and which Umami website the stats come from.
  *
  * POST /api/flag   a player reports a card; mails Mads via Resend.
  *                  Spam protection: Turnstile, honeypot, rate limit per IP,
  *                  only known card ids, fixed reasons, short comment without links.
- * GET  /api/stats  public totals from Plausible, cached for an hour, so the
- *                  Plausible key never reaches the browser.
+ * GET  /api/stats  public totals from Umami (stats.mahoje.dk), cached for an hour, so the
+ *                  Umami API key never reaches the browser.
  *
  * Nothing about the player is stored. The IP is only used by the rate limiter.
  */
 import cards from "./cards.json";
+import { fetchUmamiStats, UMAMI_WEBSITE_ID } from "./umami";
 
 interface Env {
   TURNSTILE_SECRET: string;
   RESEND_API_KEY: string;
-  PLAUSIBLE_API_KEY: string;
+  /** Secret: an Umami API key that may read the two websites */
+  UMAMI_API_KEY: string;
   FLAG_LIMIT: RateLimit;
   MAIL_TO: string;
   MAIL_FROM: string;
-  PLAUSIBLE_HOST: string;
+  /** Var, optional: the Umami instance (default https://stats.mahoje.dk) */
+  UMAMI_API_URL?: string;
 }
 
 interface RateLimit {
@@ -50,7 +53,7 @@ const REASONS: Record<string, string> = {
 
 type Site = "da" | "en";
 const siteOf = (request: Request): Site => (new URL(request.url).hostname === "goodtalkcards.com" ? "en" : "da");
-const PLAUSIBLE_SITE: Record<Site, string> = { da: "snakkespil.dk", en: "goodtalkcards.com" };
+const SITE_HOST: Record<Site, string> = { da: "snakkespil.dk", en: "goodtalkcards.com" };
 
 const TEXT = {
   da: {
@@ -265,26 +268,11 @@ ${comment ? `<p><strong>Kommentar:</strong> ${escapeHtml(comment)}</p>` : "<p>In
   return json(request, 200, { ok: true });
 }
 
-interface PlausibleRow {
-  dimensions: string[];
-  metrics: number[];
-}
-
-async function plausible(env: Env, siteId: string, query: Record<string, unknown>): Promise<PlausibleRow[]> {
-  const res = await fetch(`${env.PLAUSIBLE_HOST}/api/v2/query`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.PLAUSIBLE_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ site_id: siteId, ...query }),
-  });
-  if (!res.ok) throw new Error(`plausible ${res.status}`);
-  return ((await res.json()) as { results: PlausibleRow[] }).results;
-}
-
-const statsKey = (site: Site) => new Request(`https://${PLAUSIBLE_SITE[site]}/api/stats?v=1`);
+// v=2: the first cache entries came from the previous statistics tool
+const statsKey = (site: Site) => new Request(`https://${SITE_HOST[site]}/api/stats?v=2`);
 
 async function handleStats(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const site = siteOf(request);
-  const siteId = PLAUSIBLE_SITE[site];
   const cache = caches.default;
   const key = statsKey(site);
   const hit = await cache.match(key);
@@ -294,39 +282,28 @@ async function handleStats(request: Request, env: Env, ctx: ExecutionContext): P
     return r;
   }
 
-  // Plausible's "30d" ends yesterday; an explicit range includes today
-  const day = (d: Date) => d.toISOString().slice(0, 10);
-  const today = new Date();
-  const range = [day(new Date(today.getTime() - 29 * 86_400_000)), day(today)];
-  const goal = (name: string) => [["is", "event:goal", [name]]];
-  const [totals, perDeck, topCards, perDay, flipped] = await Promise.all([
-    plausible(env, siteId, { metrics: ["visitors", "pageviews"], date_range: range }),
-    plausible(env, siteId, { metrics: ["events"], date_range: range, filters: goal("Spil startet"), dimensions: ["event:props:kategori"] }),
-    plausible(env, siteId, { metrics: ["events"], date_range: range, filters: goal("Kort vendt"), dimensions: ["event:props:kort"], pagination: { limit: 40 } }),
-    plausible(env, siteId, { metrics: ["events"], date_range: range, filters: goal("Spil startet"), dimensions: ["time:day"] }),
-    plausible(env, siteId, { metrics: ["events"], date_range: range, filters: goal("Kort vendt") }),
-  ]);
+  const u = await fetchUmamiStats(env, UMAMI_WEBSITE_ID[site]);
 
   const body = {
     periode: site === "en" ? "30 days" : "30 dage",
     opdateret: new Date().toISOString(),
-    besoegende: totals[0]?.metrics[0] ?? 0,
-    sidevisninger: totals[0]?.metrics[1] ?? 0,
-    spilStartet: perDeck.reduce((s, r) => s + r.metrics[0], 0),
-    kortVendt: flipped[0]?.metrics[0] ?? 0,
+    besoegende: u.visitors,
+    sidevisninger: u.pageviews,
+    spilStartet: u.gamesStarted,
+    kortVendt: u.cardsFlipped,
     // Event props can be sent by anyone, so only known decks and cards are shown
-    bunker: perDeck
-      .filter((r) => (site === "en" ? DECK_IDS_EN : DECK_IDS).has(r.dimensions[0]) && !ADULT_DECKS.has(r.dimensions[0]))
-      .map((r) => ({ id: r.dimensions[0], spil: r.metrics[0] }))
+    bunker: u.perDeck
+      .filter((r) => (site === "en" ? DECK_IDS_EN : DECK_IDS).has(r.value) && !ADULT_DECKS.has(r.value))
+      .map((r) => ({ id: r.value, spil: r.count }))
       .sort((a, b) => b.spil - a.spil),
-    kort: topCards
-      .filter((r) => cardFor(r.dimensions[0]) && !cardFor(r.dimensions[0])!.a && (site === "da" || cardFor(r.dimensions[0])!.e))
+    kort: u.topCards
+      .filter((r) => cardFor(r.value) && !cardFor(r.value)!.a && (site === "da" || cardFor(r.value)!.e))
       .slice(0, 15)
       .map((r) => {
-        const c = cardFor(r.dimensions[0])!;
-        return { id: r.dimensions[0], tekst: site === "en" ? c.e! : c.t, bunke: site === "en" ? c.ce! : c.c, vendt: r.metrics[0] };
+        const c = cardFor(r.value)!;
+        return { id: r.value, tekst: site === "en" ? c.e! : c.t, bunke: site === "en" ? c.ce! : c.c, vendt: r.count };
       }),
-    perDag: perDay.map((r) => ({ dato: r.dimensions[0], spil: r.metrics[0] })),
+    perDag: u.perDay.map((r) => ({ dato: r.date, spil: r.count })),
   };
 
   const response = new Response(JSON.stringify(body), {
