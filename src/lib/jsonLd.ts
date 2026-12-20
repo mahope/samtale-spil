@@ -40,6 +40,7 @@ export function webApplication(name: string, path: string, description: string, 
     operatingSystem: "Any (web browser)",
     inLanguage,
     isPartOf: { "@id": `${SITE_URL}/#website` },
+    // free tool: schema.org wants a currency next to price 0, so the value is arbitrary
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   };
 }
