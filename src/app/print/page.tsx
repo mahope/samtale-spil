@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   openGraph: { ...OG_BASE, url: "/print/" },
 };
 
+const childDecks = printDecks.filter((d) => ["boern", "familie"].includes(d.deckId));
+
 export default function PrintPage() {
   return (
     <>
@@ -38,6 +40,31 @@ export default function PrintPage() {
           <p className="mt-3 text-[0.95rem] text-blaek-2">
             Gratis til personligt brug og undervisning. Kortene må ikke sælges.
           </p>
+        </section>
+
+        <section aria-labelledby="boern" className="mt-10 max-w-2xl">
+          <h2 id="boern" className="text-2xl font-bold sm:text-3xl">
+            Gratis samtalekort til børn (PDF)
+          </h2>
+          <p className="mt-2 text-blaek-2">
+            Skal kortene bruges med børn, så start her. Begge bunker kan printes gratis som PDF.
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {childDecks.map((d) => (
+              <li key={d.fil}>
+                <a href={`/print/${d.fil}.pdf`} download className="inline-flex min-h-11 items-center rounded-full bg-flade px-4 font-semibold ring-1 ring-streg hover:bg-flade-2">
+                  {d.title} (PDF)
+                </a>
+              </li>
+            ))}
+            {childDecks.map((d) => (
+              <li key={`${d.fil}-side`}>
+                <Link href={d.href} className="inline-flex min-h-11 items-center rounded-full px-4 font-semibold underline">
+                  Læs kortene: {d.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <h2 className="mt-12 text-2xl font-bold sm:text-3xl">Vælg en bunke</h2>

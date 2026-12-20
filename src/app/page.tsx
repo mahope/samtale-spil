@@ -134,6 +134,20 @@ export default function Home() {
             </div>
           </div>
           <GroupedDecks headingLevel="h3" />
+          <ul className="mt-8 flex flex-wrap gap-2">
+            {[
+              ["/spoergsmaal/laer-hinanden-at-kende/", "Spørgsmål til at lære hinanden at kende"],
+              ["/lege/sjove-udfordringer/", "Sjove udfordringer til voksne"],
+              ["/spoergsmaal/graenseoverskridende/", "Grænseoverskridende spørgsmål"],
+              ["/print/", "Samtalekort til print"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <Link href={href} className="inline-flex min-h-11 items-center rounded-full bg-flade px-4 font-semibold ring-1 ring-streg hover:bg-flade-2">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="mx-auto mt-20 max-w-6xl px-4 sm:px-6" aria-labelledby="saadan-overskrift">

@@ -8,6 +8,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ## [Unreleased]
 
 ### Changed
+- SEO (#131): every Danish page now names its share image in `OG_BASE` (pages that set `openGraph` themselves lost the root `opengraph-image`, which left 27 pages without `og:image`). CI checks `og:image` for every sitemap URL. New titles and H2 on /spoergsmaal/graenseoverskridende/ and /spoergsmaal/laer-hinanden-at-kende/, a children's H2 with PDF links on /print/, and more internal links to /lege/sjove-udfordringer/ and /spoergsmaal/laer-hinanden-at-kende/
 - Plausible is removed everywhere: the websites and apps only report to the self-hosted Umami (stats.mahoje.dk). Every pageview goes through `data-before-send`, which keeps only the path plus utm_* and ref, and the websites set `data-domains`
 - The public stats page (`GET /api/stats` in the Worker) reads the Umami REST API instead of the Plausible Stats API. The Worker needs the secret `UMAMI_API_KEY`
 - Outbound links, file downloads and form submissions are still counted on snakkespil.dk and in the Danish apps, now as Umami events with the same names (`Outbound Link: Click`, `File Download`, `Form: Submission`)

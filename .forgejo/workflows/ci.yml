@@ -91,6 +91,14 @@ jobs:
           og=$(grep -o '<meta property="og:image" content="[^"]*"' out/spoergsmaal/parforhold/index.html | sed -E 's#.*content="https://snakkespil.dk([^"?]*).*#\1#')
           echo "og:image -> $og"
           case "$og" in */opengraph-image) test -f "out$og" ;; *) echo "unexpected og:image path"; exit 1 ;; esac
+          # every page in the sitemap has an og:image that points at a file in out/ (#131)
+          missing=0
+          for u in $(grep -o '<loc>[^<]*</loc>' out/sitemap.xml | sed -E 's#<loc>https://snakkespil.dk(/[^<]*)</loc>#\1#'); do
+            f="out${u}index.html"; [ "$u" = "/" ] && f=out/index.html
+            img=$(grep -o '<meta property="og:image" content="[^"]*"' "$f" | head -1 | sed -E 's#.*content="https://snakkespil.dk([^"?]*).*#\1#')
+            if [ -z "$img" ] || [ ! -f "out$img" ]; then echo "$u: og:image missing or not built ($img)"; missing=1; fi
+          done
+          [ "$missing" = 0 ] || exit 1
 
       - name: New site pages (app, dinner, not-therapy) and the menu
         run: |

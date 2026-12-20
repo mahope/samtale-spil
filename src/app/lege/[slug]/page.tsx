@@ -125,7 +125,7 @@ export default async function LegePage({ params }: Props) {
           <section className="mt-14">
             <h2 className="text-2xl font-bold">Mere til festen</h2>
             <ul className="mt-4 flex flex-wrap gap-2">
-              {[...legeSider.filter((s) => s.slug !== slug).map((s) => ({ href: `/lege/${s.slug}/`, label: s.h1.split(":")[0] })),
+              {[...legeSider.filter((s) => s.slug !== slug).map((s) => ({ href: `/lege/${s.slug}/`, label: RELATED_LABEL[`/lege/${s.slug}/`] ?? s.h1.split(":")[0] })),
                 // the other /lege/ pages are listed already
                 ...side.relaterede.filter((href) => !href.startsWith("/lege/")).map((href) => ({ href, label: relatedLabel(href) }))].map((l) => (
                 <li key={l.href}>
@@ -169,4 +169,5 @@ const RELATED_LABEL: Record<string, string> = {
   "/spil/trappen/": "Trappen",
   "/spil/aaret-der-gik/": "Året der gik",
   "/multiplayer/": "Send telefonen rundt",
+  "/lege/sjove-udfordringer/": "Sjove udfordringer til voksne",
 };

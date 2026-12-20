@@ -8,6 +8,9 @@ import { CategoryLanding } from "./CategoryLanding";
 import { CuratedLanding } from "./CuratedLanding";
 import { deckLanguages } from "@/locales/alternates";
 
+const ogWithoutImage: Partial<typeof OG_BASE> = { ...OG_BASE };
+delete ogWithoutImage.images;
+
 interface Props {
   params: Promise<{ slug: string }>;
 }
@@ -34,7 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: url, languages: text ? deckLanguages(slug) : undefined },
-    openGraph: { ...OG_BASE, url, title, description },
+    // Decks get their own share image from ./opengraph-image.tsx; pages without one fall back to the site image
+    openGraph: { ...(text ? ogWithoutImage : OG_BASE), url, title, description },
   };
 }
 

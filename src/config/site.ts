@@ -12,8 +12,9 @@ export const OG_BASE = {
   siteName: SITE_NAME,
   locale: site.ogLocale,
   type: "website" as const,
-  // International sites serve their image from /og.png; Danish pages get theirs from opengraph-image.tsx
-  ...(site.lang !== "da" && { images: [{ url: "/og.png", width: 1200, height: 630 }] }),
+  // International sites serve their image from /og.png; Danish pages from opengraph-image.tsx. A page that
+  // sets openGraph itself loses the image it would inherit from the root file, so it is named here (#131).
+  images: [{ url: site.lang !== "da" ? "/og.png" : "/opengraph-image", width: 1200, height: 630 }],
 };
 
 /** Store availability is independent for each locale and platform. */

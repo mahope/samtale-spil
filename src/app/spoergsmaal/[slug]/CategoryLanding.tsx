@@ -171,6 +171,14 @@ export function CategoryLanding({ categoryId }: { categoryId: string }) {
                   </Link>
                 </li>
               ))}
+            <li>
+              <Link
+                href="/spoergsmaal/laer-hinanden-at-kende/"
+                className="inline-flex min-h-11 items-center rounded-full bg-kridt px-4 font-semibold text-kridt-blaek"
+              >
+                Spørgsmål til at lære hinanden at kende
+              </Link>
+            </li>
             {related.map((c) => {
               const d = getDeck(c.id);
               return (

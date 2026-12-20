@@ -25,9 +25,14 @@ describe("curated pages", () => {
 
   it("promise the number of questions the page actually shows", () => {
     for (const p of curatedPages) {
-      const n = p.seoTitle.match(/\d+/)?.[0];
+      const nums = (p.seoTitle.match(/\d+/g) ?? []).map(Number);
       // "36 spørgsmål til at forelske sig" names Aron's method; the number is in the slug
-      if (n && !p.slug.startsWith(n)) expect(questionCount(p), p.slug).toBe(Number(n));
+      // "10 … (og 40 mere)" names the first ten and the rest, so the total is the sum
+      const total = questionCount(p);
+      if (nums.length && !p.slug.startsWith(String(nums[0]))) {
+        const ok = nums.includes(total) || nums.reduce((a, b) => a + b, 0) === total;
+        expect(ok, `${p.slug}: ${nums} vs ${total}`).toBe(true);
+      }
     }
   });
 
