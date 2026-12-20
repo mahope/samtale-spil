@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OG_BASE } from "@/config/site";
+import { jsonLdString, webApplication } from "@/lib/jsonLd";
 import { DeckBack } from "@/components/deck/DeckParts";
 import { IntlHeader, IntlFooter } from "@/intl/Chrome";
 import { intlPrintDecks } from "@/intl/printDecks";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
   openGraph: { ...OG_BASE, url: "/print/" },
 };
 
+const jsonLd = webApplication("Goodtalk printable conversation cards", "/print/", "Free printable PDF of every conversation deck, eight cards per page with cut lines and blank cards.", "en");
 export default function PrintPage() {
   return (
     <>
@@ -42,6 +44,7 @@ export default function PrintPage() {
         </ul>
       </main>
       <IntlFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
     </>
   );
 }

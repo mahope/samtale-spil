@@ -8,6 +8,7 @@ import { CARD_TYPE_LABEL } from "@/data/cardTypes";
 import { IntlHeader, IntlFooter } from "@/intl/Chrome";
 import { intlGames, intlGameBySlug } from "@/intl/games";
 import { IntlGameList } from "@/intl/GameList";
+import { cardGroups } from "@/intl/cardGroups";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -35,6 +36,7 @@ export default async function GamePage({ params }: Props) {
   const game = intlGameBySlug.get((await params).slug);
   if (!game) notFound();
   const deck = getDeck(game.deckId);
+  const groups = cardGroups(game);
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -76,19 +78,24 @@ export default async function GamePage({ params }: Props) {
           <h2 className="mt-12 text-2xl font-bold sm:text-3xl">The games</h2>
           <IntlGameList game={game} />
 
-          <h2 className="mt-12 text-2xl font-bold sm:text-3xl">The cards</h2>
-          <ol className="mt-4 divide-y divide-streg border-y border-streg">
-            {game.cards.map((c, i) => (
-              <li key={c.id} data-kort className="flex gap-4 py-3">
-                <span className="w-7 shrink-0 pt-0.5 text-right text-sm font-semibold tabular-nums text-blaek-2" aria-hidden="true">{i + 1}</span>
-                <span className="text-[1.0625rem] leading-snug">
-                  {c.type && c.type !== "spoergsmaal" && <span className="mr-2 text-sm font-bold text-blaek-2">{CARD_TYPE_LABEL[c.type]}:</span>}
-                  {c.text}
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-3 text-sm text-blaek-2">{ui.deck.cards(game.cards.length)}.</p>
+          {groups.map((grp, gi) => (
+            <section key={grp.heading ?? "cards"} aria-label={grp.heading ?? "The cards"}>
+              <h2 className="mt-12 text-2xl font-bold sm:text-3xl">{grp.heading ?? "The cards"}</h2>
+              {grp.intro && <p className="mt-3 leading-relaxed">{grp.intro}</p>}
+              <ol className="mt-4 divide-y divide-streg border-y border-streg" start={grp.offset + 1}>
+                {grp.cards.map((c, i) => (
+                  <li key={c.id} data-kort className="flex gap-4 py-3">
+                    <span className="w-7 shrink-0 pt-0.5 text-right text-sm font-semibold tabular-nums text-blaek-2" aria-hidden="true">{grp.offset + i + 1}</span>
+                    <span className="text-[1.0625rem] leading-snug">
+                      {c.type && c.type !== "spoergsmaal" && <span className="mr-2 text-sm font-bold text-blaek-2">{CARD_TYPE_LABEL[c.type]}:</span>}
+                      {c.text}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              {gi === groups.length - 1 && <p className="mt-3 text-sm text-blaek-2">{ui.deck.cards(game.cards.length)}.</p>}
+            </section>
+          ))}
 
           <h2 className="mt-12 text-2xl font-bold sm:text-3xl">Questions and answers</h2>
           <div className="mt-4 space-y-5">
