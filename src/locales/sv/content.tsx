@@ -53,8 +53,8 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
       )}
       <h2>Vad vi räknar</h2>
       <p>
-        Vi använder Plausible och Umami, två integritetsvänliga analysverktyg som vi själva driver på våra egna servrar i EU, för att räkna sidvisningar och några anonyma händelser som
-        ”ett spel startades”. Ingen av dem sätter kakor eller sparar personuppgifter eller IP-adresser. Plausible kan inte följa dig från sida till sida eller från dag till dag.
+        Vi använder Umami (egenhostat på vår egen server i EU, inga kakor, inga personuppgifter) för att räkna sidvisningar och några anonyma händelser som
+        ”ett spel startades”. Umami sätter inga kakor och sparar inga personuppgifter eller IP-adresser.
         Umami ger din webbläsare ett anonymt besöks-id som räknas fram från din IP-adress och webbläsare med ett hemligt värde som byts regelbundet, så att det kan
         se att sidvisningar inom samma period kommer från samma webbläsare, men inte vem du är.
       </p>

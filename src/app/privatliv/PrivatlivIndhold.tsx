@@ -13,12 +13,12 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
 
       <h2>Hvad vi måler</h2>
       <p>
-        Vi bruger Plausible og Umami, to statistikværktøjer uden cookies, som begge kører på vores egne servere i EU. De tæller sidevisninger
-        og enkelte handlinger, fx at et spil bliver startet, og hvilken kategori det er. Ingen af dem gemmer
-        IP-adresser eller personoplysninger. Plausible kan ikke følge dig fra side til side eller fra dag til dag.
-        Umami giver din browser et anonymt besøgs-id, der er regnet ud af IP-adresse og browser med et hemmeligt
-        tal, som skiftes jævnligt. Så kan Umami se, at sidevisninger inden for samme periode kommer fra den samme
-        browser, men ikke hvem du er, og id&rsquo;et kan ikke føres tilbage til din IP-adresse.
+        Vi bruger Umami (selvhostet på vores egen server i EU, ingen cookies, ingen persondata) til at tælle sidevisninger
+        og enkelte handlinger, fx at et spil bliver startet, og hvilken kategori det er. Umami gemmer hverken
+        IP-adresser eller personoplysninger. Det giver din browser et anonymt besøgs-id, der er regnet ud af
+        IP-adresse og browser med et hemmeligt tal, som skiftes jævnligt. Så kan Umami se, at sidevisninger inden
+        for samme periode kommer fra den samme browser, men ikke hvem du er, og id&rsquo;et kan ikke føres tilbage
+        til din IP-adresse.
       </p>
       <p>
         Teksten i dine egne spørgsmål bliver aldrig sendt nogen steder hen.

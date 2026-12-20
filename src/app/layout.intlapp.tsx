@@ -6,7 +6,7 @@ import { NativeBoot } from "@/components/NativeBoot";
 import { NativeReminders } from "@/intl/app/NativeReminders";
 import { AppShell } from "@/components/app/AppShell";
 import { intlTabs } from "@/components/app/tabs";
-import { appPlatformScript, plausibleInitScript, themeInitScript, UMAMI_HOST, UMAMI_SRC } from "@/config/headScripts";
+import { appPlatformScript, themeInitScript, UMAMI_HOST, UMAMI_SRC, UMAMI_BEFORE_SEND, umamiBeforeSendScript } from "@/config/headScripts";
 import { intlGames } from "@/intl/games";
 import { site } from "@/locale/site";
 import { stripIndexScript } from "@/lib/appLang";
@@ -44,9 +44,8 @@ export default function IntlAppLayout({ children }: { children: React.ReactNode 
         <script dangerouslySetInnerHTML={{ __html: stripIndexScript }} />
         <script dangerouslySetInnerHTML={{ __html: appPlatformScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script async src={site.plausibleScript} />
-        <script dangerouslySetInnerHTML={{ __html: plausibleInitScript }} />
-        <script defer src={UMAMI_SRC} data-website-id={site.umamiId} data-host-url={UMAMI_HOST} />
+        <script dangerouslySetInnerHTML={{ __html: umamiBeforeSendScript }} />
+        <script defer src={UMAMI_SRC} data-website-id={site.umamiId} data-host-url={UMAMI_HOST} data-before-send={UMAMI_BEFORE_SEND} />
       </head>
       <body>
         <a href="#main-content" className="skip-link">

@@ -53,8 +53,8 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
       )}
       <h2>Was wir zählen</h2>
       <p>
-        Wir nutzen Plausible und Umami, zwei datenschutzfreundliche Analysetools, die wir selbst auf unseren eigenen Servern in der EU betreiben, um Seitenaufrufe und ein paar anonyme Ereignisse wie
-        „ein Spiel wurde gestartet“ zu zählen. Keines der beiden setzt Cookies oder speichert personenbezogene Daten oder IP-Adressen. Plausible kann dir nicht von Seite zu Seite oder von Tag zu Tag folgen.
+        Wir nutzen Umami (selbst gehostet auf unserem eigenen Server in der EU, keine Cookies, keine personenbezogenen Daten), um Seitenaufrufe und ein paar anonyme Ereignisse wie
+        „ein Spiel wurde gestartet“ zu zählen. Umami setzt keine Cookies und speichert weder personenbezogene Daten noch IP-Adressen.
         Umami gibt deinem Browser eine anonyme Besuchs-ID, die aus deiner IP-Adresse und deinem Browser zusammen mit einem geheimen Wert berechnet wird, der regelmäßig gewechselt wird. So kann
         Umami erkennen, dass Seitenaufrufe im selben Zeitraum vom selben Browser kommen, aber nicht, wer du bist.
       </p>

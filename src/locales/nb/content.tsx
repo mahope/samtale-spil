@@ -53,8 +53,8 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
       )}
       <h2>Hva vi teller</h2>
       <p>
-        Vi bruker Plausible og Umami, to personvernvennlige analyseverktøy som vi selv drifter på våre egne servere i EU, til å telle sidevisninger og noen få anonyme hendelser som
-        «et spill ble startet». Ingen av dem setter informasjonskapsler eller lagrer personopplysninger eller IP-adresser. Plausible kan ikke følge deg fra side til side eller fra dag til dag.
+        Vi bruker Umami (selvdrevet på vår egen server i EU, ingen informasjonskapsler, ingen personopplysninger) til å telle sidevisninger og noen få anonyme hendelser som
+        «et spill ble startet». Umami setter ikke informasjonskapsler og lagrer ikke personopplysninger eller IP-adresser.
         Umami gir nettleseren din en anonym besøks-id som regnes ut fra IP-adressen og nettleseren din med en hemmelig verdi som byttes jevnlig, slik at den kan
         se at sidevisninger i samme periode kommer fra samme nettleser, men ikke hvem du er.
       </p>

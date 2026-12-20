@@ -53,9 +53,9 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
       )}
       <h2>Lo que contamos</h2>
       <p>
-        Usamos Plausible y Umami, dos herramientas de analítica respetuosas con la privacidad que gestionamos nosotros mismos en nuestros propios servidores de la UE, para contar
-        las páginas vistas y algunos eventos anónimos como «se ha empezado una partida». Ninguna de las dos usa cookies ni guarda datos personales o direcciones IP. Plausible no
-        puede seguirte de una página a otra ni de un día para otro. Umami da a tu navegador un identificador de visita anónimo, calculado a partir de tu dirección IP y tu
+        Usamos Umami (alojado por nosotros en nuestro propio servidor de la UE, sin cookies, sin datos personales) para contar
+        las páginas vistas y algunos eventos anónimos como «se ha empezado una partida». Umami no usa cookies ni guarda datos personales o direcciones IP.
+        Umami da a tu navegador un identificador de visita anónimo, calculado a partir de tu dirección IP y tu
         navegador con un valor secreto que cambia con regularidad, de modo que puede ver que las páginas vistas en un mismo periodo vienen del mismo navegador, pero no quién eres.
       </p>
       <h2>Informar sobre una carta</h2>
