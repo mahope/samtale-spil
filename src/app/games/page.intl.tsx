@@ -4,6 +4,7 @@ import { OG_BASE } from "@/config/site";
 import { DeckBack } from "@/components/deck/DeckParts";
 import { IntlHeader, IntlFooter } from "@/intl/Chrome";
 import { intlGames } from "@/intl/games";
+import { collectionPage, jsonLdString } from "@/lib/jsonLd";
 
 export const metadata: Metadata = {
   title: "Party Games and Holiday Games Without Alcohol",
@@ -38,6 +39,14 @@ export default function GamesIndex() {
         </ul>
       </main>
       <IntlFooter />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdString(
+            collectionPage("Party games", "/games/", metadata.description as string, intlGames.map((g) => ({ name: g.h1.split(":")[0], path: `/games/${g.slug}/` })))
+          ),
+        }}
+      />
     </>
   );
 }

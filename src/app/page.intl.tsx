@@ -7,6 +7,7 @@ import { DeckTile } from "@/components/deck/DeckParts";
 import { IntlHeader, IntlFooter } from "@/intl/Chrome";
 import { intlGroups, intlDecks, INTL_CARD_COUNT } from "@/intl/data";
 import { homeLanguages } from "@/locales/alternates";
+import { jsonLdString, websiteGraph } from "@/lib/jsonLd";
 
 export const metadata: Metadata = {
   title: { absolute: `Free Conversation Cards for Couples, Families and Friends | ${site.name}` },
@@ -70,6 +71,7 @@ export default function Home() {
         </section>
       </main>
       <IntlFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(websiteGraph("en")) }} />
     </>
   );
 }

@@ -11,6 +11,11 @@ export interface LocaleGamePage {
   lege: Leg[];
   /** Danish card id -> text */
   kort: Record<string, string>;
+  /**
+   * Website only: group the cards under their own H2s, each matching a search. Together the sections
+   * must hold every card of the page exactly once (tested). Without it the page has one list.
+   */
+  sections?: { heading: string; intro: string; cardIds: string[] }[];
   faq: { q: string; a: string }[];
 }
 

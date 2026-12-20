@@ -1439,6 +1439,28 @@ export const games: Record<string, LocaleGamePage> = {
       "udf-59": "Make a little quiz with three questions about yourself for the table.",
       "udf-60": "Tell us about a small win from this week, and get the table to applaud.",
     },
+    sections: [
+      {
+        heading: "Creative challenges for adults",
+        intro: "Make something up, write it, draw it or perform it. These need no props and no talent, only a bit of nerve.",
+        cardIds: ["udf-2", "udf-3", "udf-8", "udf-11", "udf-14", "udf-15", "udf-20", "udf-31", "udf-33", "udf-37", "udf-39", "udf-41", "udf-45", "udf-51", "udf-56"],
+      },
+      {
+        heading: "Active games for adults",
+        intro: "Get out of your chair: act, balance, build and move. Good for the point in the evening when the table goes quiet.",
+        cardIds: ["udf-6", "udf-13", "udf-18", "udf-19", "udf-21", "udf-23", "udf-27", "udf-30", "udf-32", "udf-36", "udf-40", "udf-42", "udf-49", "udf-53", "udf-55"],
+      },
+      {
+        heading: "Storytelling challenges",
+        intro: "Short stories, memories and descriptions that let people learn something new about each other.",
+        cardIds: ["udf-4", "udf-5", "udf-9", "udf-12", "udf-17", "udf-25", "udf-26", "udf-28", "udf-34", "udf-44", "udf-48", "udf-50", "udf-54", "udf-57", "udf-60"],
+      },
+      {
+        heading: "Fun tasks for adults at a party",
+        intro: "Quick tasks that get the whole table involved: quiz the group, name things fast or set a rule for the night.",
+        cardIds: ["udf-1", "udf-7", "udf-10", "udf-16", "udf-22", "udf-24", "udf-29", "udf-35", "udf-38", "udf-43", "udf-46", "udf-47", "udf-52", "udf-58", "udf-59"],
+      },
+    ],
     faq: [
       {
         q: "Are these challenges adults only?",
