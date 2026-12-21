@@ -53,7 +53,7 @@ export const seasonal: Record<string, AppLocaleDeck> = {
   "36-spoergsmaal": {
     slug: "36-questions-to-fall-in-love",
     name: "36 vragen",
-    description: "Drie rondes die steeds dieper gaan, naar Aron et al. (1997). Voor twee",
+    description: "Drie sets die steeds dieper gaan, naar Aron et al. (1997). Om dichterbij te komen",
     mark: "Zs",
     cards: {
       "s36-1": "Als je iedereen die nog leeft kon kiezen, wie zou je dan aan tafel willen hebben?",

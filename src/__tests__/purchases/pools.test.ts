@@ -25,8 +25,8 @@ describe("the mixed pools of a new user in the app", () => {
     unlocks = NEW_USER;
   });
 
-  it("playableCategories is the 13 free decks", () => {
-    expect(playableCategories()).toHaveLength(13);
+  it("playableCategories is the 14 free decks", () => {
+    expect(playableCategories()).toHaveLength(14);
     expect(playableCategories().some((c) => locked(c.id))).toBe(false);
   });
 
@@ -45,13 +45,13 @@ describe("the mixed pools of a new user in the app", () => {
   it("the card of the day comes from free decks only, every day of a year", () => {
     for (const day of tidligereDatoer("2027-01-01", 366)) {
       const { c } = dagensKortForDato(day);
-      expect(DAILY_DECKS).toContain(c.id);
+      expect([...DAILY_DECKS, "nytaar"]).toContain(c.id);
       expect(locked(c.id), `${day} ${c.id}`).toBe(false);
     }
   });
 
   it("the English reminder draws the same card as the Danish one, from the free decks", () => {
-    const pool = DAILY_DECKS.flatMap((id) => categories.find((c) => c.id === id)!.questions.filter((q) => q.depth !== "dyb")).map((q) => ({ id: q.id, text: q.text, deck: q.categoryId }));
+    const pool = [...DAILY_DECKS, "nytaar"].flatMap((id) => categories.find((c) => c.id === id)!.questions.filter((q) => q.depth !== "dyb")).map((q) => ({ id: q.id, text: q.text, deck: q.categoryId }));
     for (const day of tidligereDatoer("2027-01-01", 120)) {
       const at = new Date(`${day}T10:00:00+01:00`);
       const card = englishReminderCard(at, "dag", pool);

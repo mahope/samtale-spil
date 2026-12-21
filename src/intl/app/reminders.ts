@@ -8,6 +8,7 @@
  */
 import { APP_BASE } from "@/lib/appLang";
 import { danishDateKey, vaelgForDato } from "@/lib/dagDato";
+import { dagensPulje, erNytaarsaften } from "@/lib/nytaar";
 import type { Reminder } from "@/lib/reminder";
 import { cancelReminders, scheduleReminders, type ReminderCard } from "@/lib/reminderSchedule";
 import { screens } from "@/locale/screens";
@@ -32,12 +33,13 @@ export function englishReminderCard(
   unlocks: Unlocks = currentUnlocks()
 ): ReminderCard {
   const open = pool.filter((c) => !c.deck || !isDeckLocked(c.deck, unlocks));
+  const key = danishDateKey(at);
   const { q } = vaelgForDato(
-    danishDateKey(at),
-    open.map((q) => ({ q }))
+    key,
+    dagensPulje(key, open, (c) => c.deck ?? "").map((q) => ({ q }))
   );
   return {
-    title: frequency === "uge" ? screens.reminders.weekly : screens.reminders.daily,
+    title: erNytaarsaften(key) ? screens.reminders.newYearsEve : frequency === "uge" ? screens.reminders.weekly : screens.reminders.daily,
     body: q.text,
     url: `${APP_BASE}/daily-question/?card=${encodeURIComponent(q.id)}`,
   };

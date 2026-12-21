@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { dagensKort, dagensKortForDato, danishDateKey, tidligereDatoer, vaelgForDato, DAILY_DECKS } from "@/lib/dagensKort";
+import { erNytaarsKort } from "@/lib/nytaar";
 import { categories } from "@/data/categories";
 import type { Category, Question } from "@/types";
 
@@ -21,7 +22,7 @@ describe("dagens kort", () => {
   it("only picks light and medium cards from the daily decks", () => {
     for (let i = 0; i < 60; i++) {
       const { q, c } = dagensKortForDato(danishDateKey(new Date(Date.UTC(2026, 0, 1 + i, 12))));
-      expect(DAILY_DECKS).toContain(c.id);
+      expect(erNytaarsKort(danishDateKey(new Date(Date.UTC(2026, 0, 1 + i, 12)))) ? [...DAILY_DECKS, "nytaar"] : DAILY_DECKS).toContain(c.id);
       expect(q.depth).not.toBe("dyb");
     }
   });
