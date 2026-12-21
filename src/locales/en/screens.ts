@@ -88,7 +88,11 @@ export const screens = {
     appearance: "Appearance",
     appearanceFooter: "Settings are saved on this phone only.",
   },
-  reminders: { daily: "Question of the day", weekly: "Card of the week" },
+  reminders: { daily: "Question of the day", weekly: "Card of the week", newYearsEve: "Happy New Year", christmasEve: "Merry Christmas" },
+  /** The New Year spotlight on the Play tab and the front page, 26 December to 6 January (src/lib/nytaar.ts) */
+  /** The Christmas spotlight on the Play tab and the front page, 21 to 25 December (src/lib/jul.ts); the decks bring their own descriptions */
+  christmas: { title: "Christmas Eve", text: "Two free decks for the evening: one for families with children and one for grown-ups.", play: "Play" },
+  newYear: { title: "New Year's Eve", text: "A deck for the turn of the year: look back, look ahead and talk around the table.", play: "Play New Year" },
   year: {
     title: "Year in review",
     metaTitle: "Year in review: four rounds for New Year's and birthdays",

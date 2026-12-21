@@ -1,5 +1,6 @@
 import { ALL_OPEN, isDeckLocked, type Unlocks } from "./entitlements";
-import { reconcileOwned, type PurchaseGateway } from "./gateway";
+import { PURCHASE_EVENTS, type PurchaseEventSink } from "./events";
+import { reconcileOwned, type PurchaseGateway, type PurchaseOutcome } from "./gateway";
 import { combineStored, decideLegacy, isLegacyIosBuild, type DataSignal, type StoredFlag } from "./grandfather";
 import { IAP_LEGACY_KEY, IAP_OWNED_KEY } from "./products";
 
@@ -37,7 +38,17 @@ export interface StoreDeps {
   /** What takeDataSnapshot() saw before the app wrote anything */
   data: DataSignal;
   createGateway: () => Promise<PurchaseGateway>;
+  /** Analytics for the purchase funnel (src/purchases/events.ts); optional, tests leave it out */
+  onEvent?: PurchaseEventSink;
 }
+
+/** The word an outcome gets in the analytics */
+const OUTCOME_WORD: Record<Exclude<PurchaseOutcome, "purchased">, string> = {
+  cancelled: "afbrudt",
+  pending: "afventer",
+  failed: "fejlet",
+  unavailable: "utilgængelig",
+};
 
 const flagOf = (raw: string | null): StoredFlag => (raw === "1" ? true : raw === "0" ? false : null);
 
@@ -67,6 +78,14 @@ export function createPurchaseStore(deps: StoreDeps) {
     owned: readLocal(deps.local, IAP_OWNED_KEY) === "1",
   };
   let flagWritten: StoredFlag = combineStored([localFlag]);
+
+  const emit: PurchaseEventSink = (event, props) => {
+    try {
+      deps.onEvent?.(event, props);
+    } catch {
+      // analytics must never break a purchase
+    }
+  };
 
   const set = (patch: Partial<PurchaseState>) => {
     state = { ...state, ...patch };
@@ -168,9 +187,15 @@ export function createPurchaseStore(deps: StoreDeps) {
 
     async buy() {
       if (!gateway || state.busy !== "none") return;
+      emit(PURCHASE_EVENTS.buyClick);
       set({ busy: "buying", notice: null });
       const outcome = await gateway.purchase().catch(() => "failed" as const);
-      if (outcome === "purchased") setOwned(true);
+      if (outcome === "purchased") {
+        setOwned(true);
+        emit(PURCHASE_EVENTS.bought);
+      } else {
+        emit(PURCHASE_EVENTS.notBought, { aarsag: OUTCOME_WORD[outcome] });
+      }
       set({ busy: "none", notice: outcome === "purchased" ? "purchased" : outcome });
     },
 
@@ -180,8 +205,10 @@ export function createPurchaseStore(deps: StoreDeps) {
       try {
         const owned = await gateway.restore();
         if (owned) setOwned(true);
+        emit(PURCHASE_EVENTS.restored, { resultat: owned ? "gendannet" : "intet fundet" });
         set({ busy: "none", notice: owned ? "restored" : "nothing-to-restore" });
       } catch {
+        emit(PURCHASE_EVENTS.restored, { resultat: "fejlet" });
         set({ busy: "none", notice: "restore-failed" });
       }
     },

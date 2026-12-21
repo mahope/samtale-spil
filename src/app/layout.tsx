@@ -4,6 +4,7 @@ import "./globals.css";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { NativeBoot } from "@/components/NativeBoot";
 import { NativeReminders } from "@/components/NativeReminders";
+import { AppNudge } from "@/components/site/AppNudge";
 import { SITE_URL, SITE_NAME, CATEGORY_COUNT, QUESTION_COUNT_LABEL } from "@/config/site";
 import { themeInitScript, UMAMI_HOST, UMAMI_SRC, UMAMI_BEFORE_SEND, umamiBeforeSendScript, umamiAutoEventsScript } from "@/config/headScripts";
 import { site } from "@/locale/site";
@@ -31,8 +32,8 @@ export const metadata: Metadata = {
   },
   description,
   applicationName: SITE_NAME,
-  ...(site.lang === "da" && process.env.APP_BUILD !== "1" && process.env.APP_VARIANT !== "voksen"
-    ? { itunes: { appId: "6825365746" } }
+  ...(process.env.APP_BUILD !== "1" && process.env.APP_VARIANT !== "voksen"
+    ? { itunes: { appId: "6825365746", appArgument: `${SITE_URL}/` } }
     : {}),
   authors: [{ name: "Mahoje", url: "https://mahoje.dk" }],
   creator: "Mahoje",
@@ -98,6 +99,7 @@ export default function RootLayout({
         <ServiceWorkerRegistration />
         <NativeBoot />
         <NativeReminders />
+        <AppNudge />
       </body>
     </html>
   );

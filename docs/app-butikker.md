@@ -142,8 +142,8 @@ Lavet i Danmark af Mahoje.
 
 Fra 2.2.0 er appen gratis med en brugbar kerne og ét billigt engangskøb, »Alle bunker« (ikke abonnement). Websitet snakkespil.dk er uændret og gratis. Produkt-id'er, visningsnavne på alle 8 sprog, reviewnoter, App Privacy-/Data safety-svar og klik-listen til butikkerne og RevenueCat står i **`docs/iap.md`**. Kort:
 
-- **Gratis:** 13 bunker (ca. 1.160 kort), alle spiltilstande, favoritter, streak, påmindelser, deling, Rapportér, alle 8 sprog, »Når det bliver svært« og Dagens spørgsmål/Ugens kort (kun fra gratis bunker uden køb).
-- **Betalt:** de andre 21 bunker (ca. 1.534 kort).
+- **Gratis:** 16 bunker (ca. 1.270 kort, inkl. Nytår og de to Juleaften-bunker fra 2.3.0), alle spiltilstande, favoritter, streak, påmindelser, deling, Rapportér, alle 8 sprog, »Når det bliver svært« og Dagens spørgsmål/Ugens kort (kun fra gratis bunker uden køb).
+- **Betalt:** de andre 22 bunker (ca. 1.570 kort, inkl. »36 spørgsmål« fra 2.3.0).
 - **Behold det du har:** alle med 2.1.x installeret får alle bunker for evigt.
 - Butikstekster nævner **ingen pris**; prisen sættes i App Store Connect og Play Console.
 
@@ -176,6 +176,28 @@ Appen indeholder ingen voksenkort. Et par kort i de almindelige bunker nævner d
 - **Sletning:** ingen konto og ingen data hos os at slette; lokale data slettes ved at afinstallere appen.
 - App Store "Data Not Linked to You": Usage Data (Product Interaction, formål Analytics), User Content (Other User Content, formål App Functionality, for rapportkommentaren) og fra 2.2.0 **Purchases (Purchase History)** og **Identifiers (Device ID)**, begge formål App Functionality. Ikke "Tracking", så ingen ATT-prompt. Det er IKKE længere »Data Not Collected«. Appen har `ios/App/App/PrivacyInfo.xcprivacy` med de to typer.
 - Google Play Datasikkerhed: App-aktivitet (Interaktioner med appen, Analyse), App-aktivitet (Andet brugergenereret indhold, App-funktionalitet, valgfrit) og fra 2.2.0 Økonomiske oplysninger (Købshistorik) og Enheds- eller andre id'er, begge App-funktionalitet, ikke delt (RevenueCat er databehandler), krypteret under overførsel. Se `docs/iap.md`.
+
+## Dybe links (web til app, J2, 21/12-2026)
+
+`snakkespil.dk/spil/…` og `goodtalkcards.com/play/…` åbner appen, når den er installeret. Appen tager imod linket i `NativeBoot` (`appUrlOpen`, `deepLinkTarget` i `src/lib/appLang.ts`) og åbner spillet i den rigtige halvdel (`/da/spil/…`, `/en/play/…`). Andre sider på hjemmesiderne åbner stadig i browseren.
+
+Delene, som skal sige det samme:
+
+- `public/.well-known/apple-app-site-association` (iOS, `appIDs`: `<Team-ID>.dk.snakkespil.app`) og `public/.well-known/assetlinks.json` (Android, `dk.mahoje.snakkespil`). nginx serverer begge som `application/json` fra den præcise sti uden redirect (`deploy/nginx.conf`); begge hjemmesider får filerne, for de ligger i `public/`.
+- iOS: `ios/App/App/App.entitlements` (`applinks:snakkespil.dk`, `applinks:goodtalkcards.com`). Filen er **endnu ikke sat** som `CODE_SIGN_ENTITLEMENTS` i `project.pbxproj`: App Store-profilen, som `scripts/store/ios-release.sh` genbruger, har ikke Associated Domains, så et signeret master-build ville fejle og stoppe 2.3.0. Linjen `CODE_SIGN_ENTITLEMENTS = App/App.entitlements;` tilføjes i begge App-konfigurationer (Debug og Release), når punkt 3 nedenfor er gjort.
+- Android: to intent-filtre med `android:autoVerify="true"` i `AndroidManifest.xml` (`/spil/` på snakkespil.dk, `/play/` på goodtalkcards.com).
+
+**Pladsholdere, der skal skiftes, før dybe links virker:**
+
+1. `APPLE_TEAM_ID` i `apple-app-site-association`: Apple Developer, Membership, Team ID (10 tegn). Findes ikke i repoet.
+2. `PLAY_APP_SIGNING_SHA256_FINGERPRINT` i `assetlinks.json`: Play Console, appen `dk.mahoje.snakkespil`, Konfigurer, App-integritet, App-signeringsnøgle, SHA-256-certifikatfingeraftryk (med kolon). Det er Googles nøgle, ikke upload-nøglen; har du også en intern-test-nøgle, så tilføj dens fingeraftryk ved siden af.
+3. Associated Domains skal slås til på App ID'et `dk.snakkespil.app` i Apple Developer. Den eksisterende App Store-profil (»Snakkespil App Store <cert>«) har ikke capabilityen, så den skal genskabes; slet den i Apple Developer, så laver `ios-release.sh` en ny ved næste build. Sæt derefter `CODE_SIGN_ENTITLEMENTS` i projektet (se ovenfor); før det afviser signeringen entitlementet.
+
+Efter ændring: tjek `https://snakkespil.dk/.well-known/apple-app-site-association` og `https://goodtalkcards.com/.well-known/assetlinks.json` med `curl -i` (status 200, `content-type: application/json`, ingen redirect), og for Android `adb shell pm get-app-links dk.mahoje.snakkespil` (alle fire domæner `verified`).
+
+## Web til app: butikslinks og måling (J2)
+
+Butiks-URL'erne står kun i `src/locales/<sprog>/site.ts` (`apps`); `storeUrl()` i `src/config/stores.ts` lægger kampagnen på: App Store `ct=<placement>` (og `pt=<provider token>`, når `APPLE_PROVIDER_TOKEN` er sat, den findes ikke i repoet), Play `referrer=utm_source%3D<domæne>%26utm_medium%3Dweb%26utm_campaign%3D<placement>`. Placeringer: `banner`, `footer`, `app-side`, `efter-10-kort`, `quiz`, `36`. Klik er Umami-eventet `app_butik_klik` (`butik`, `placering`). Banneret sender `app_banner_vist` (`placering: banner`), når det vises, og boksen efter 10 kort sender `app_skub_vist`. Banneret på computer går til `/app/?ref=banner`, så det klik ses som sidevisning med `ref`; lukning måles ikke.
 
 ## Screenshots
 

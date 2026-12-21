@@ -8,6 +8,8 @@ import { uddannelseCategories } from "@/data/questions/uddannelse";
 import { skoleCategories } from "@/data/questions/skole";
 import { spejderCategories } from "@/data/questions/spejder";
 import { foelelserCategory } from "@/data/questions/foelelser";
+import { saesonCategories } from "@/data/questions/saeson";
+import { julCategories } from "@/data/questions/jul";
 
 export const categories: Category[] = [
   {
@@ -1562,6 +1564,8 @@ export const categories: Category[] = [
   ...skoleCategories,
   ...spejderCategories,
   foelelserCategory,
+  ...saesonCategories,
+  ...julCategories,
 ];
 
 export function getCategory(id: string): Category | undefined {

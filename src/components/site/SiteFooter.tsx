@@ -3,6 +3,7 @@ import { categories } from "@/data/categories";
 import { categoryTexts } from "@/data/categoryTexts";
 import { LogoMark } from "@/components/brand/Logo";
 import { StoreButtons } from "@/components/site/StoreButtons";
+import { AppBanner } from "@/components/site/AppBanner";
 import { SHOW_APP_PROMO } from "@/config/site";
 import { homeLanguages } from "@/locales/sites";
 
@@ -66,6 +67,7 @@ function Column({ title, links }: { title: string; links: FooterLink[] }) {
  */
 export function SiteFooter({ englishHref }: { englishHref?: string }) {
   return (
+    <>
     <footer className="mt-24 border-t border-streg pb-safe">
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_3fr]">
         <div className="max-w-sm">
@@ -78,7 +80,7 @@ export function SiteFooter({ englishHref }: { englishHref?: string }) {
               <h2 className="text-base font-bold">Snakkespil som app</h2>
               <p className="mt-1 text-[0.95rem] text-blaek-2">Til iPhone og Android, også uden internet.</p>
               <div className="mt-3 text-[0.95rem]">
-                <StoreButtons />
+                <StoreButtons placement="footer" />
               </div>
               <Link href="/app/" className="mt-3 inline-flex min-h-8 items-center text-[0.95rem] font-semibold underline">
                 Læs om appen
@@ -112,5 +114,7 @@ export function SiteFooter({ englishHref }: { englishHref?: string }) {
         </div>
       </div>
     </footer>
+    <AppBanner />
+    </>
   );
 }

@@ -13,3 +13,5 @@ export const ALLE_PACKAGE_ID = "$rc_lifetime";
 /** Local flags (localStorage and, on the phone, @capacitor/preferences). No "samtale-spil-" prefix: that prefix is the grandfather data signal. */
 export const IAP_LEGACY_KEY = "snakkespil-iap-legacy";
 export const IAP_OWNED_KEY = "snakkespil-iap-owned";
+/** The trial cards of the locked decks (src/purchases/trial.ts); no "samtale-spil-" prefix either */
+export const IAP_TRIAL_KEY = "snakkespil-iap-trial";
