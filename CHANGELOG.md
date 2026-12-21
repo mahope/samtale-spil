@@ -7,7 +7,22 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-23
+
+More people should be able to try and buy "Alle bunker", and Android gets the purchase for the first time (2.2.0 was never uploaded to Play). The websites are unchanged: free, no purchase screen, no lock.
+
+### Added
+- Try three cards of every locked deck in the apps: the first three cards turned face up are free, the fourth opens the purchase screen. The three cards are remembered per deck. Everyone who had 2.1.x still has every deck
+- A better purchase screen: example cards from the locked decks, every deck with its card count (from the data), "one-time purchase, no subscription", Restore purchase, and the price from the store
+- A note on the purchase screen through 6 January 2027 (all eight languages): the New Year price ends and the price goes up afterwards. It disappears by itself from 7 January and never shows a "normal" price
+- Purchase funnel events in Umami: screen shown (with where from: fourth card, locked deck or More), buy click, purchase completed, purchase cancelled or failed, restore, and trial card turned. No personal data
+- The store review sheet (`@capacitor-community/in-app-review` 8.0.0), at a good moment only: after the third deck played through or on the fifth day of use, at most once every 60 days and never right after the purchase screen or a purchase. Apps only
+- Purchase texts for the new parts in all eight app languages, checked by tests
+- Android: the BILLING permission is stated in the manifest, and Android users of 2.1.x are grandfathered the same way as on iOS (tested)
+
 ### Changed
+- Locked decks on the shelves now open the deck (with the trial) instead of going straight to the purchase screen
+- The Google Play upload in `android.yml` is no longer paused: every master build uploads to the closed test track again (`PLAY_UPLOAD_PAUSE` is gone)
 - Plausible is removed everywhere: the websites and apps only report to the self-hosted Umami (stats.mahoje.dk). Every pageview goes through `data-before-send`, which keeps only the path plus utm_* and ref, and the websites set `data-domains`
 - The public stats page (`GET /api/stats` in the Worker) reads the Umami REST API instead of the Plausible Stats API. The Worker needs the secret `UMAMI_API_KEY`
 - Outbound links, file downloads and form submissions are still counted on snakkespil.dk and in the Danish apps, now as Umami events with the same names (`Outbound Link: Click`, `File Download`, `Form: Submission`)

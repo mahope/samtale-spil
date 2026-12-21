@@ -26,9 +26,11 @@ Gratis danske samtalekort: https://snakkespil.dk. Mads' eget produkt uden kunder
 - Hjemmesiderne viser appen på `/app/` og i footeren. Butiks-URL'erne står i `src/locales/<sprog>/site.ts` (`apps`), men vises først, når det tilsvarende butiksflag i `STORES_LIVE` i `src/config/site.ts` er `true`; indtil da står der "Kommer snart". Goodtalk har endnu ingen URL'er (`null`).
 - Menuen på hjemmesiderne (`src/components/site/SiteNav.tsx`) deles af den danske header og Goodtalks `src/intl/Chrome.tsx`: menupunkter inline fra `lg`, ellers et fuldskærmsark (modal `<dialog>`). Spilskærmene har deres egen header.
 
-## Engangskøb i appen (2.2.0)
+## Engangskøb i appen (2.2.0, prøvekort og måling fra 2.3.0)
 
 Apparne er gratis med 13 bunker og alle spil, og ét engangskøb, »Alle bunker« (`snakkespil_alle`, RevenueCat), åbner de 21 andre. Websitet er gratis og uændret: al gating ligger i `src/purchases/` og bag `APP_BUILD`/`isNative()`. Listen over gratis og betalte bunker står kun i `src/purchases/entitlements.ts`; blandede puljer går gennem `playableCategories()`. Uden RevenueCat-nøgle sælges intet, og alt er åbent; release-workflowene afviser et signeret build uden nøgle. Alle med 2.1.x beholder alle bunker (grandfather, `src/purchases/grandfather.ts`). Alt til butikkerne står i `docs/iap.md`; ingen pris i butikstekster eller kode.
+
+Fra 2.3.0: de første tre kort, der vendes i en låst bunke, er gratis (`src/purchases/trial.ts`, gemt som `snakkespil-iap-trial`, bevidst uden præfikset `samtale-spil-`); det fjerde åbner købsskærmen (`/laas-op/?kilde=…`, `/unlock/?kilde=…`), som viser eksempelkort, bunker med antal kort, prisen fra butikken og Gendan køb. Til og med 6/1-2027 står nytårsteksten `iap.newYear` (`offer.ts`; aldrig en førpris). Købstragten måles med Umami-events fra `src/purchases/events.ts`, og anmeldelsesarket (`src/lib/review.ts`) kun i appen efter reglerne i `reviewRules.ts`. Detaljer i `docs/iap.md`.
 
 ## Arbejdsgang uden aftryk på PC'en
 
