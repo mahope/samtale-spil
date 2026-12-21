@@ -17,6 +17,8 @@ const mode = process.argv[2] ?? "write";
 const read = (p: string) => readFileSync(p, "utf8");
 const previous: Manifest | undefined = existsSync(file) ? JSON.parse(read(file)) : undefined;
 const input: Record<string, SourceDeck[]> = {};
+const paidIds = new Set<string>(LOCKED_DECK_IDS);
+const freeIds = new Set<string>(FREE_DECK_IDS);
 for (const lang of APP_LOCALE_CODES) {
   const local: Record<string, AppLocaleDeck> | null =
     lang === "da" ? null : (await import(`../src/locales/${lang}/decks/index.ts`)).localeDecks;
@@ -25,9 +27,8 @@ for (const lang of APP_LOCALE_CODES) {
     .map((c) => {
       const t = local?.[c.id];
       const group = deckGroups.find((g) => g.decks.includes(c.id));
-      const paid = new Set<string>(LOCKED_DECK_IDS).has(c.id);
-      if (!group || (local && !t) || paid === new Set<string>(FREE_DECK_IDS).has(c.id))
-        throw Error(`Incomplete deck: ${lang}/${c.id}`);
+      const paid = paidIds.has(c.id);
+      if (!group || (local && !t) || paid === freeIds.has(c.id)) throw Error(`Incomplete deck: ${lang}/${c.id}`);
       return {
         id: c.id,
         name: t?.name ?? c.name,
@@ -65,6 +66,10 @@ else if (mode === "newer-than") {
   if (git("ls-tree", ref, "--", file).trim()) {
     const old: Manifest = JSON.parse(git("show", ref + ":" + file));
     assertNewer(manifest, old);
+    const palette = new Set(old.locales.da.map((d) => d.color));
+    for (const d of manifest.locales.da) {
+      if (!palette.has(d.color)) throw Error(`Choose an already released feedColors key for ${d.id}`);
+    }
     for (const d of old.locales.da) {
       const current = input.da.find((c) => c.id === d.id);
       if (!current) throw Error(`Missing deck ${d.id}`);

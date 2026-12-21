@@ -37,6 +37,7 @@ const hash = /^[a-f0-9]{64}$/;
 export function validateEntry(d: Entry) {
   if (
     !id.test(d.id) ||
+    ["ny", "new", "voksne", "udfordringer", "custom", "shuffle-all", "gaet"].includes(d.id) ||
     !id.test(d.group) ||
     !hash.test(d.hash) ||
     !Object.hasOwn(decks, d.color) ||
@@ -53,6 +54,7 @@ export function validateCards(deckId: string, cards: Question[], seen: Set<strin
   for (const q of cards) {
     if (
       !id.test(q.id) ||
+      /^(adult|hot)-/.test(q.id) ||
       seen.has(q.id) ||
       q.categoryId !== deckId ||
       !q.text.trim() ||

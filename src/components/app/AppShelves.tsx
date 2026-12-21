@@ -58,38 +58,47 @@ export function AppShelves({
   }
   return (
     <div className="space-y-6">
-      {shelves.map((g) => (
-        <section key={g.id} aria-labelledby={`gruppe-${g.id}`} data-bunkegruppe>
-          <h2
-            id={`gruppe-${g.id}`}
-            className="px-4 text-xl font-bold tracking-[-0.015em] android:text-lg android:font-semibold"
-          >
-            {g.title}
-          </h2>
-          <div className="app-shelf mt-2.5 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 pt-0.5">
-            {items(g).map((d) => {
-              const update = feed.get(d.id);
-              const name = update?.name ?? d.name;
-              const locked = isLocked(d.id);
-              return (
-                <DeckBox
-                  key={d.id}
-                  categoryId={d.id}
-                  name={name}
-                  badge={
-                    isNew(update?.addedAt ?? (dates as Record<string, string | null>)[d.id]) ? labels[site.lang] : undefined
-                  }
-                  count={update?.questions.length ?? d.count}
-                  href={locked ? `${unlockHref}?bunke=${encodeURIComponent(d.id)}` : d.href}
-                  familievenlig={d.familievenlig}
-                  locked={locked}
-                  lockedLabel={locked ? iap.lockedDeck(name) : undefined}
-                />
-              );
-            })}
-          </div>
-        </section>
-      ))}
+      {shelves.map((g) => {
+        const decks = items(g);
+        return (
+          <section key={g.id} aria-labelledby={`gruppe-${g.id}`} data-bunkegruppe>
+            <h2
+              id={`gruppe-${g.id}`}
+              className="px-4 text-xl font-bold tracking-[-0.015em] android:text-lg android:font-semibold"
+            >
+              {g.title}
+            </h2>
+            {/* Reset scroll snapping when a new first deck arrives after hydration. */}
+            <div
+              key={decks[0]?.id}
+              className="app-shelf mt-2.5 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 pt-0.5"
+            >
+              {decks.map((d) => {
+                const update = feed.get(d.id);
+                const name = update?.name ?? d.name;
+                const locked = isLocked(d.id);
+                return (
+                  <DeckBox
+                    key={d.id}
+                    categoryId={d.id}
+                    name={name}
+                    badge={
+                      isNew(update?.addedAt ?? (dates as Record<string, string | null>)[d.id])
+                        ? labels[site.lang]
+                        : undefined
+                    }
+                    count={update?.questions.length ?? d.count}
+                    href={locked ? `${unlockHref}?bunke=${encodeURIComponent(d.id)}` : d.href}
+                    familievenlig={d.familievenlig}
+                    locked={locked}
+                    lockedLabel={locked ? iap.lockedDeck(name) : undefined}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
