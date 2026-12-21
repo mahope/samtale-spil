@@ -6,7 +6,7 @@ Live at **https://snakkespil.dk**.
 
 ## Signed card updates
 
-Run `bun run feed` after editing decks or translations. Commit `public/content/v1/` and `src/feed/release.json`, then sign the branch with Forgejo’s **content-feed-sign** workflow. Native apps fetch verified changes for their selected language at startup, at most every six hours. Both websites stay free. See [Sådan udgiver du nye kort](docs/kortfeed.md).
+Run `bun run feed` after editing decks or translations. Commit `public/content/v1/` and `src/feed/release.json`, then sign the branch with Forgejo’s **content-feed-sign** workflow. Native apps fetch verified changes for their selected language at startup, at most every six hours. Only the Danish website exports `content/v1`. The app checks locally stored access rules before play and uses updated cards for daily picks and reminders. Both websites stay free. See [Sådan udgiver du nye kort](docs/kortfeed.md).
 
 ## What it is
 

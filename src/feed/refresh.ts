@@ -1,4 +1,4 @@
-import { digest, pathFor, validateCards, validateEntry, verifyManifest, type FeedDeck } from "./schema";
+import { digest, pathFor, validateCards, validateEntry, verifyManifest, type Entry, type FeedDeck } from "./schema";
 
 interface Cache {
   raw: string;
@@ -18,7 +18,8 @@ export async function refresh(
   release: Release,
   storage: Storage,
   read: Read,
-  key?: string
+  key?: string,
+  emit?: (decks: FeedDeck[], entries: Entry[]) => void
 ): Promise<FeedDeck[] | null> {
   const prefix = "snakkespil-feed-v1-" + lang;
   let version = release.contentVersion;
@@ -48,6 +49,7 @@ export async function refresh(
     bodies = next;
     cached = updated;
     version = manifest.contentVersion;
+    emit?.(updated, manifest.locales[lang]);
   }
   try {
     const saved = storage.getItem(prefix);
@@ -59,6 +61,7 @@ export async function refresh(
     /* Invalid cache: use bundled decks until the next successful check. */
   }
   try {
+    if (!cached) emit?.([], []);
     const now = Date.now();
     const last = Number(storage.getItem(prefix + "-checked"));
     if (last > 0 && now >= last && now - last < interval) return cached;

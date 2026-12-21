@@ -83,7 +83,7 @@ export function AppShelves({
                     categoryId={d.id}
                     name={name}
                     badge={
-                      isNew(update?.addedAt ?? (dates as Record<string, string | null>)[d.id])
+                      isNew(feed.dates.has(d.id) ? feed.dates.get(d.id) : (dates as Record<string, string | null>)[d.id])
                         ? labels[site.lang]
                         : undefined
                     }

@@ -22,6 +22,8 @@ Kun `APP_BUILD=1` med `isNative()` starter hentningen. Appen kontrollerer højst
 
 Appens klientruter er `/spil/ny/?id=…` og `/play/new/?id=…` under sprogets basePath. De bruger de samme spillere som de statiske sider. Køb og tidligere brugeres adgang afgøres i `src/purchases/`. Nginx tillader læsning fra Capacitor og sender manifest og signatur med 60 sekunders cache.
 
+Spillet venter på den lokale kontrol af adgang, mens netopdateringen kan fortsætte under spillet. Nyhedsdatoen følger manifestet, også når bunkefilen er uændret. Alle sprog husker besvarede kort, indtil du nulstiller bunken eller starter en ny runde. Dagens spørgsmål og påmindelser bruger de opdaterede lette og mellemste kort fra de udvalgte bunker. Kun den danske webeksport indeholder `content/v1`.
+
 ## Signeringsnøgle
 
 Ed25519-nøglen blev oprettet 21/12-2026. Den private PKCS#8 PEM findes kun i Forgejo-secret `SNAKKESPIL_FEED_SIGNING_KEY` og Bitwarden-posten »snakkespil: kortfeed-signeringsnøgle«. Den må aldrig komme i repoet, lokale filer, kommandolinjer eller logs. Appens offentlige nøgle i `src/feed/schema.ts` er `NPK2Rm1v8j/A57tbYXLtyGPrb3uwKdfknad7Ugo3klw=` (32 rå byte i base64).

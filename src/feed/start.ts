@@ -9,7 +9,7 @@ export async function startFeed(lang: string) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
-    const decks = await refresh(lang, release, window.localStorage, async (path) => {
+    await refresh(lang, release, window.localStorage, async (path) => {
       const response = await fetch("https://snakkespil.dk/content/v1/" + path, {
         signal: controller.signal,
         credentials: "omit",
@@ -17,8 +17,10 @@ export async function startFeed(lang: string) {
       });
       if (!response.ok) throw Error("Feed unavailable");
       return response.text();
-    });
-    publish(decks ?? []);
+    }, undefined, publish);
+  } catch {
+    // Accessing window.localStorage itself can throw.
+    publish([]);
   } finally {
     clearTimeout(timer);
   }

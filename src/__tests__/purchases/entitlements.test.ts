@@ -8,10 +8,8 @@ const OWNER: Unlocks = { selling: true, owned: true, legacy: false };
 const OLD_USER: Unlocks = { selling: true, owned: false, legacy: true };
 
 describe("what is free and what is paid", () => {
-  it("has 14 free and 22 paid decks that together are every deck in the app", () => {
-    expect(FREE_DECK_IDS).toHaveLength(14);
-    expect(LOCKED_DECK_IDS).toHaveLength(22);
-    expect(new Set([...FREE_DECK_IDS, ...LOCKED_DECK_IDS]).size).toBe(36);
+  it("classifies every app deck exactly once", () => {
+    expect(new Set([...FREE_DECK_IDS, ...LOCKED_DECK_IDS]).size).toBe(categories.length);
     // Every category of the app is classified exactly once, so a new deck cannot slip in unclassified
     expect([...FREE_DECK_IDS, ...LOCKED_DECK_IDS].sort()).toEqual(categories.map((c) => c.id).sort());
   });

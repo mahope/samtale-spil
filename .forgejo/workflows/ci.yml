@@ -267,6 +267,8 @@ jobs:
           bash scripts/ci-parallel.sh \
             "web-en::bash scripts/build-in-tree.sh web-en .ci-out/en SITE_LOCALE=en" \
             "app-voksen::bash scripts/build-in-tree.sh app-voksen .ci-out/voksen APP_VARIANT=voksen"
+          test ! -e .ci-out/en/content/v1
+          test ! -e .ci-out/voksen/content/v1
       - name: International build (Goodtalk, SITE_LOCALE=en)
         run: |
           set -euo pipefail

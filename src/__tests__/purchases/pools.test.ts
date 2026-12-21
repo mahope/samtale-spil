@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ALL_OPEN, isDeckLocked, LOCKED_DECK_IDS, type Unlocks } from "@/purchases/entitlements";
+import { ALL_OPEN, FREE_DECK_IDS, isDeckLocked, LOCKED_DECK_IDS, type Unlocks } from "@/purchases/entitlements";
 
 /** The pools ask src/purchases/runtime for the current unlocks; the tests set them here */
 let unlocks: Unlocks = ALL_OPEN;
@@ -25,8 +25,8 @@ describe("the mixed pools of a new user in the app", () => {
     unlocks = NEW_USER;
   });
 
-  it("playableCategories is the 14 free decks", () => {
-    expect(playableCategories()).toHaveLength(14);
+  it("playableCategories contains exactly the free decks", () => {
+    expect(playableCategories().map(c => c.id).sort()).toEqual([...FREE_DECK_IDS].sort());
     expect(playableCategories().some((c) => locked(c.id))).toBe(false);
   });
 
@@ -42,8 +42,9 @@ describe("the mixed pools of a new user in the app", () => {
     expect(getAllQuestions().some((q) => locked(q.categoryId))).toBe(false);
     const free = playableCategories().reduce((n, c) => n + c.questions.length, 0);
     expect(getTotalQuestionCount()).toBe(free);
-    expect(free).toBeGreaterThan(900);
-    expect(free).toBeLessThan(1400);
+    expect(getAllQuestions().map(q => q.id).sort()).toEqual(
+      categories.filter(c => !locked(c.id)).flatMap(c => c.questions.map(q => q.id)).sort()
+    );
     for (let i = 0; i < 400; i++) {
       expect(locked(getRandomQuestionFromAll()!.categoryId)).toBe(false);
       expect(locked(getRandomQuestionFromAllWithCustom([])!.categoryId)).toBe(false);
@@ -73,7 +74,7 @@ describe("owners, grandfathered users and websites keep every deck", () => {
     ["an owner", OWNER],
     ["a grandfathered user", OLD_USER],
     ["a website", ALL_OPEN],
-  ])("%s has all 34 decks in the pools", (_name, state) => {
+  ])("%s has all decks in the pools", (_name, state) => {
     unlocks = state;
     expect(playableCategories()).toHaveLength(categories.length);
     expect(getAllQuestions().some((q) => (LOCKED_DECK_IDS as readonly string[]).includes(q.categoryId))).toBe(true);

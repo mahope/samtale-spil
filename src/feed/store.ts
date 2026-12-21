@@ -1,6 +1,14 @@
-import type { FeedDeck } from "./schema";
+import type { Entry, FeedDeck } from "./schema";
 
-let active = new Map<string, FeedDeck>();
+function makeSnapshot(decks: FeedDeck[], entries: Entry[]) {
+  return Object.assign(new Map(decks.map((d) => [d.id, d])), {
+    dates: new Map(entries.map((d) => [d.id, d.addedAt])),
+  });
+}
+
+const initial = makeSnapshot([], []);
+let active = initial;
+export const localFeedReady = () => active !== initial;
 const listeners = new Set<() => void>();
 export const snapshot = () => active;
 export function subscribe(listener: () => void) {
@@ -9,7 +17,7 @@ export function subscribe(listener: () => void) {
     listeners.delete(listener);
   };
 }
-export function publish(decks: FeedDeck[]) {
-  active = new Map(decks.map((d) => [d.id, d]));
+export function publish(decks: FeedDeck[], entries: Entry[] = decks) {
+  active = makeSnapshot(decks, entries);
   listeners.forEach((listener) => listener());
 }

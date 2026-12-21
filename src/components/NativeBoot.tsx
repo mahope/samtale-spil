@@ -1,5 +1,6 @@
 "use client";
 
+import { publish } from "@/feed/store";
 import { startPurchases } from "@/purchases/access";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -33,7 +34,7 @@ export function NativeBoot() {
     if (!isNative()) return;
     startPurchases();
     if (process.env.APP_BUILD === "1") {
-      void import("@/feed/start").then(m => m.startFeed(document.documentElement.lang)).catch(() => {});
+      void import("@/feed/start").then(m => m.startFeed(document.documentElement.lang)).catch(() => publish([]));
     }
     const html = document.documentElement;
     html.classList.add("native");

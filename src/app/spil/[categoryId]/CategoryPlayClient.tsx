@@ -1,6 +1,6 @@
 "use client";
 
-import { useFeed } from "@/feed/useFeed";
+import { useFeed, useFeedReady } from "@/feed/useFeed";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { ui } from "@/locale/ui";
@@ -37,6 +37,8 @@ export default function CategoryPlayClient({ categoryId }: Props) {
   const question = useSearchParams().get("question") ?? "";
   const isLocked = useIsDeckLocked();
   const [framed, setFramed] = useState(categoryId !== "svaere-samtaler");
+  const ready = useFeedReady();
+  if (!ready) return <div className="filt min-h-dvh" />;
   // A paid deck opened by a link or reminder without the purchase (the apps only; websites are never locked)
   // (APP_BUILD is inlined, so the websites drop this branch and the LockedDeck code with it)
   if (process.env.APP_BUILD === "1" && isLocked(categoryId)) return <LockedDeck deckName={getCategory(categoryId)?.name ?? ""} unlockHref="/laas-op/" backHref="/" />;
