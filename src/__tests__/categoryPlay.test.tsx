@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCategory } from "@/data/categories";
+import { STORAGE_KEYS } from "@/constants";
 import { IAP_TRIAL_KEY } from "@/purchases/products";
 import { ui } from "@/locale/ui";
 
@@ -30,6 +31,7 @@ const flip = async () => {
   fireEvent.click(screen.getAllByRole("button", { name: ui.card.flip }).at(-1)!);
   await settle(100);
 };
+const played = (id: string): string[] => JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) ?? "{}")[id]?.answeredIds ?? [];
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -70,5 +72,20 @@ describe("reshuffling a locked deck whose trial cards are used up (apps)", () =>
     await settle();
     await reshuffleAfterTrial(ui.play.reshuffle);
     expect(h.push).toHaveBeenCalledWith("/unlock/?kilde=fjerde-kort");
+  });
+});
+
+describe("a joker on the table", () => {
+  it("is what the next-card key takes away, not the unseen card under it", async () => {
+    render(<CategoryPlayClient categoryId="parforhold" />);
+    await settle();
+    for (let i = 0; i < 9; i++) await next();
+    const before = played("parforhold");
+    expect(before).toHaveLength(9);
+    expect(screen.getAllByText("Joker").length).toBeGreaterThan(0);
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await settle(3000);
+    expect(played("parforhold")).toEqual(before);
+    expect(screen.queryByText("Joker")).toBeNull();
   });
 });

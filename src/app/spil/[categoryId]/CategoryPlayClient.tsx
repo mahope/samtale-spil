@@ -233,6 +233,14 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
   const handleNextQuestion = useCallback(() => {
     if (!category || isTransitioning) return;
 
+    // A joker lies on top of a card nobody has seen yet: take the joker away and leave that card
+    if (joker) {
+      setJoker(null);
+      setIsFlipped(false);
+      setTimerKey((prev) => prev + 1);
+      return;
+    }
+
     // The trial cards are used up: the next card is the purchase screen
     if (process.env.APP_BUILD === "1" && trial?.exhausted) {
       router.push("/laas-op/?kilde=fjerde-kort");
@@ -309,6 +317,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
     recordActivity,
     trial,
     router,
+    joker,
   ]);
 
   // Handle timer timeout - auto skip to next question
@@ -343,7 +352,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
   }, []);
 
   const handleToggleFavorite = useCallback(() => {
-    if (!currentQuestion) return;
+    if (!currentQuestion || joker) return;
     playSuccess();
     if (!isFavorite(currentQuestion.id)) {
       track("Favorit gemt", { kategori: currentQuestion.categoryId, dybde: currentQuestion.depth });
@@ -354,7 +363,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
       text: currentQuestion.text,
       depth: currentQuestion.depth,
     });
-  }, [currentQuestion, toggleFavorite, playSuccess, isFavorite]);
+  }, [currentQuestion, joker, toggleFavorite, playSuccess, isFavorite]);
 
   // Handle going back to category list
   const handleBack = useCallback(() => {
@@ -521,12 +530,8 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
               type="button"
               onClick={() => {
                 tap("fast");
-                if (joker) {
-                  setJoker(null);
-                  setIsFlipped(false);
-                  return;
-                }
                 handleNextQuestion();
+                if (joker) return;
                 const n = cardsThisSession + 1;
                 setCardsThisSession(n);
                 if ((jokerOn ?? true) && n % 9 === 0) setJoker(jokerCard(n / 9 - 1, categoryId));
