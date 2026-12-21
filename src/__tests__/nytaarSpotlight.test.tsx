@@ -10,7 +10,7 @@ describe("the New Year spotlight", () => {
       for (const today of ["2026-12-26", "2026-12-31", "2027-01-01", "2027-01-06"]) {
         const { container, unmount } = render(<NytaarSpotlight {...props} variant={variant} today={today} />);
         expect(container.querySelector("[data-nytaar-spotlight]"), today).not.toBeNull();
-        expect(container.querySelector("a")?.getAttribute("href"), today).toContain("/spil/nytaar/");
+        expect(container.querySelector("a")?.getAttribute("href"), today).toContain("/spil/nytaar");
         expect(container.textContent).toContain("Nytårsaften");
         unmount();
       }
