@@ -17,6 +17,19 @@ export interface IapTexts {
   /** What stays free; the number is the free decks */
   free: (decks: number) => string;
   once: string;
+  /** Heading over the example cards from the locked decks */
+  sampleTitle: string;
+  /** "34 kort": the number of cards in a deck */
+  deckCount: (n: number) => string;
+  /**
+   * The New Year note, shown through 6 January 2027 (src/purchases/offer.ts). Never a price, never a
+   * "normal" or "before" price: the price has always been the same.
+   */
+  newYear: string;
+  /** Under the card in a locked deck: how many of the three trial cards are left (1..3) */
+  trialLeft: (left: number) => string;
+  /** When the three trial cards are used up: the next card opens the purchase */
+  trialDone: string;
   buy: string;
   buyFor: (price: string) => string;
   restore: string;

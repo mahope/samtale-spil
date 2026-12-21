@@ -7,6 +7,9 @@
 import { Capacitor } from "@capacitor/core";
 import { ALL_OPEN, type Unlocks } from "./entitlements";
 import { takeDataSnapshot } from "./grandfather";
+import { notePurchaseUi } from "@/lib/review";
+import { track } from "@/utils/track";
+import { PURCHASE_EVENTS } from "./events";
 import { createGateway, ENV_KEYS, storeKeyFor } from "./index";
 import { createPurchaseStore, type AsyncKeyValue, type PurchaseStore, type SyncKeyValue } from "./store";
 
@@ -53,6 +56,11 @@ export function getPurchaseStore(): PurchaseStore | null {
       prefs: native ? prefsKv : null,
       data: DATA_SNAPSHOT,
       createGateway: () => createGateway(platform),
+      onEvent: (event, props) => {
+        track(event, props);
+        // No review request right after the purchase screen or a purchase (src/lib/review.ts)
+        if (event === PURCHASE_EVENTS.bought) notePurchaseUi();
+      },
     });
   }
   return store;

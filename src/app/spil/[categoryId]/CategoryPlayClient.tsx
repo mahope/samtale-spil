@@ -24,25 +24,50 @@ import { tap } from "@/lib/platform";
 import { HardTalkFrame } from "@/components/HardTalkFrame";
 import { JOKER_KEY, jokerCard } from "@/lib/joker";
 import { LockedDeck } from "@/components/app/LockedDeck";
-import { useIsDeckLocked } from "@/purchases/access";
+import { useDeckTrial, useIsDeckLocked } from "@/purchases/access";
+import { iap } from "@/locale/iap";
+import { noteDeckCompleted } from "@/lib/review";
 
 interface Props {
   categoryId: string;
+}
+
+/** The three trial cards of a locked deck (the apps only; null on websites and for decks that are open) */
+interface Trial {
+  left: number;
+  exhausted: boolean;
+  record: (cardId: string) => void;
 }
 
 // A new ?question (e.g. tapping today's question while this deck is open) starts a fresh game
 export default function CategoryPlayClient({ categoryId }: Props) {
   const question = useSearchParams().get("question") ?? "";
   const isLocked = useIsDeckLocked();
+  const deckTrial = useDeckTrial(categoryId);
+  // True once a trial card was turned in this visit: the deck then stays open until the person leaves
+  const [sawTrial, setSawTrial] = useState(false);
   const [framed, setFramed] = useState(categoryId !== "svaere-samtaler");
-  // A paid deck opened by a link or reminder without the purchase (the apps only; websites are never locked)
-  // (APP_BUILD is inlined, so the websites drop this branch and the LockedDeck code with it)
-  if (process.env.APP_BUILD === "1" && isLocked(categoryId)) return <LockedDeck deckName={getCategory(categoryId)?.name ?? ""} unlockHref="/laas-op/" backHref="/" />;
+  // (APP_BUILD is inlined, so the websites drop everything about locks and trials)
+  const locked = process.env.APP_BUILD === "1" && isLocked(categoryId);
+  // A paid deck whose three trial cards are used up, opened again by a link or reminder
+  if (locked && deckTrial.exhausted && !sawTrial) {
+    return <LockedDeck deckName={getCategory(categoryId)?.name ?? ""} unlockHref="/laas-op/?kilde=laast-bunke" backHref="/" />;
+  }
   if (!framed) return <HardTalkFrame onStart={() => setFramed(true)} />;
-  return <CategoryPlay key={question} categoryId={categoryId} />;
+  const trial: Trial | null = locked
+    ? {
+        left: deckTrial.left,
+        exhausted: deckTrial.exhausted,
+        record: (cardId) => {
+          setSawTrial(true);
+          deckTrial.record(cardId);
+        },
+      }
+    : null;
+  return <CategoryPlay key={question} categoryId={categoryId} trial={trial} />;
 }
 
-function CategoryPlay({ categoryId }: Props) {
+function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
   const category = getCategory(categoryId);
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -189,8 +214,10 @@ function CategoryPlay({ categoryId }: Props) {
       hasTrackedStartRef.current = true;
       track("Spil startet", { kategori: categoryId });
     }
+    // A card of a locked deck turned face up uses one of the three trial cards
+    if (trial && !isFlipped && !joker && currentQuestion) trial.record(currentQuestion.id);
     setIsFlipped((prev) => !prev);
-  }, [playFlip, categoryId]);
+  }, [playFlip, categoryId, trial, isFlipped, joker, currentQuestion]);
 
   // Handle timer tick for last 5 seconds
   const handleTimerTick = useCallback((secondsLeft: number) => {
@@ -204,6 +231,12 @@ function CategoryPlay({ categoryId }: Props) {
 
   const handleNextQuestion = useCallback(() => {
     if (!category || isTransitioning) return;
+
+    // The trial cards are used up: the next card is the purchase screen
+    if (trial?.exhausted) {
+      router.push("/laas-op/?kilde=fjerde-kort");
+      return;
+    }
 
     setIsTransitioning(true);
     playTap();
@@ -236,6 +269,7 @@ function CategoryPlay({ categoryId }: Props) {
       const isComplete = newAskedIds.length >= filteredQuestionCount;
       if (isComplete && newAskedIds.length > 0) {
         track("Spil gennemført", { kategori: categoryId, dybde: difficultyFilter });
+        noteDeckCompleted();
         triggerConfetti();
         setShowCelebration(true);
         setTimeout(() => setShowCelebration(false), TIMING.CELEBRATION_SHORT);
@@ -272,6 +306,8 @@ function CategoryPlay({ categoryId }: Props) {
     difficultyFilter,
     filteredQuestionCount,
     recordActivity,
+    trial,
+    router,
   ]);
 
   // Handle timer timeout - auto skip to next question
@@ -496,7 +532,9 @@ function CategoryPlay({ categoryId }: Props) {
               Næste kort
             </button>
             {/* Tastaturgenveje kun med mus eller trackpad: på en iPad uden tastatur (og i appen) giver de ingen mening */}
-            <p className="mt-3 text-center text-sm text-white/70 pointer-fine:sm:hidden">Tryk på kortet for at vende det</p>
+            <p className="mt-3 text-center text-sm text-white/70 pointer-fine:sm:hidden">
+              {trial ? (trial.left > 0 ? iap.trialLeft(trial.left) : iap.trialDone) : "Tryk på kortet for at vende det"}
+            </p>
             <div className="mt-3 hidden pointer-fine:sm:block">
               <KeyboardShortcutHints className="text-white/70" />
             </div>

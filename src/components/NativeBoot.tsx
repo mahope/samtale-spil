@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Capacitor } from "@capacitor/core";
 import { isNative } from "@/lib/platform";
+import { noteAppDay } from "@/lib/review";
 import { androidBack, registeredTabRoots } from "@/components/app/navState";
 import { notificationTarget, withoutBase } from "@/lib/appLang";
 
@@ -32,6 +33,7 @@ export function NativeBoot() {
   useEffect(() => {
     if (!isNative()) return;
     startPurchases();
+    noteAppDay();
     const html = document.documentElement;
     html.classList.add("native");
     // The root layout sets this before the first paint; this covers a bridge that loaded late

@@ -1,10 +1,14 @@
 "use client";
 
 /** React hooks over the purchase store (src/purchases/runtime.ts). On websites and without a store key everything is open. */
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { track } from "@/utils/track";
 import { ALL_OPEN, isDeckLocked, type Unlocks } from "./entitlements";
+import { PURCHASE_EVENTS } from "./events";
 import { getPurchaseStore } from "./runtime";
 import { INITIAL_STATE, type PurchaseState } from "./store";
+import { trialExhausted, trialLeft, trialUsed } from "./trial";
+import { getTrial, recordTrialCard, serverTrial, subscribeTrial } from "./trialStore";
 
 export { currentUnlocks, getPurchaseStore, startPurchases } from "./runtime";
 
@@ -32,6 +36,25 @@ function stableUnlocks(selling: boolean, owned: boolean, legacy: boolean): Unloc
     cache.set(key, u);
   }
   return u;
+}
+
+/**
+ * The free trial cards of one locked deck ("Prøv tre kort"). `record(cardId)` is called when a card is
+ * turned face up in a deck that is locked; `exhausted` means the next card needs the purchase.
+ */
+export function useDeckTrial(deckId: string) {
+  const map = useSyncExternalStore(subscribeTrial, getTrial, serverTrial);
+  const record = useCallback(
+    (cardId: string) => {
+      const nr = recordTrialCard(deckId, cardId);
+      if (nr !== null) track(PURCHASE_EVENTS.trialCard, { kategori: deckId, nr });
+    },
+    [deckId]
+  );
+  return useMemo(
+    () => ({ used: trialUsed(map, deckId), left: trialLeft(map, deckId), exhausted: trialExhausted(map, deckId), record }),
+    [map, deckId, record]
+  );
 }
 
 /** The lock check for one deck, re-evaluated when the purchase state changes */
