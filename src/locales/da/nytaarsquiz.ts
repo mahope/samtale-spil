@@ -102,7 +102,7 @@ export const nytaarsquiz: QuizTexts = {
   boern,
   par,
   web: {
-    metaTitle: "Nytårsquiz 2026: quiz til nytårsaften for børn, voksne og par",
+    metaTitle: "Nytårsquiz 2026: quiz til nytårsaften, for børn og par",
     metaDescription:
       "Gratis nytårsquiz 2026 til nytårsaften: året der gik for de voksne, en nytårsquiz for børn og en quiz for par, hvor I gætter hinandens svar. Spil på skærmen eller print den.",
     h1: "Nytårsquiz 2026",

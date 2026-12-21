@@ -21,6 +21,14 @@ export default function SpilTab() {
           play="Spil Nytår"
           variant="app"
         />
+      <NytaarSpotlight
+          buildKey={danishDateKey(new Date())}
+          href="/nytaarsquiz/"
+          title="Nytårsquiz"
+          text="Tre spor: året 2026, børn og par. Med pointtavle."
+          play="Spil nytårsquizzen"
+          variant="app"
+        />
       <AppChooserTools />
       <div className="mt-6">
         <GroupedDecks variant="app" />

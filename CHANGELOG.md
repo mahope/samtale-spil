@@ -8,6 +8,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ## [Unreleased]
 
 ### Added
+- The New Year quiz (J4, 2.3.0) with three tracks: "Året 2026" (30 fact-checked questions per site, each with its sources), kids (20 questions about New Year, winter and fireworks safety) and couples (20 "guess your partner" cards, points given by hand). Players or teams, scoreboard, one card at a time with the answer and an explanation, a "Godt nytår" end screen with a share button, progress in `samtale-spil-nytaarsquiz`. Free on both websites and in the apps, on all eight app languages
+- `snakkespil.dk/nytaarsquiz/` and `goodtalkcards.com/new-years-quiz/` (indexable, canonical, sitemap, hreflang, FAQPage JSON-LD, source links, `AppPromo` placement `quiz`) and print pages `/nytaarsquiz/print/` and `/new-years-quiz/print/` (CSS print to A4, all tracks and an answer key at the back, "Save as PDF" in the browser). Umami events `Nytårsquiz startet`, `Nytårsquiz gennemført` and `Nytårsquiz print åbnet`
 - Two Christmas Eve decks, "Juleaften med børn" and "Juleaften uden børn" (38 cards each), in all eight app languages and on both websites, free everywhere (also in the apps); featured on the front pages and the Spil/Play tab 21 to 25 December, with "Dagens spørgsmål" and a Christmas reminder greeting on 24 December
 - Landing pages `snakkespil.dk/juleaften/` and `goodtalkcards.com/christmas/` with a share image, canonical, sitemap and hreflang
 - Two decks in all eight app languages and on both websites: "Nytår" (40 cards, free everywhere) and "36 spørgsmål" (36 cards after Aron et al. 1997, in three sets; paid in the apps, free on the websites)

@@ -132,6 +132,13 @@ export default function Home() {
           text="En bunke til årsskiftet: kig tilbage på året, kig frem og tal rundt om bordet."
           play="Spil Nytår"
         />
+        <NytaarSpotlight
+          buildKey={danishDateKey(new Date())}
+          href="/nytaarsquiz/"
+          title="Nytårsquiz"
+          text="Året 2026 for de voksne, nytår og vinter for børnene og en quiz for par."
+          play="Spil nytårsquizzen"
+        />
 
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6" aria-labelledby="spil-overskrift">
           <div className="flex flex-wrap items-end justify-between gap-4">

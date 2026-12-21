@@ -104,7 +104,7 @@ Lavet i Danmark af Mahoje.
 
 Fra 2.2.0 er appen gratis med en brugbar kerne og ét billigt engangskøb, »Alle bunker« (ikke abonnement). Websitet snakkespil.dk er uændret og gratis. Produkt-id'er, visningsnavne på alle 8 sprog, reviewnoter, App Privacy-/Data safety-svar og klik-listen til butikkerne og RevenueCat står i **`docs/iap.md`**. Kort:
 
-- **Gratis:** 16 bunker (ca. 1.270 kort, inkl. Nytår og de to Juleaften-bunker fra 2.3.0), alle spiltilstande, favoritter, streak, påmindelser, deling, Rapportér, alle 8 sprog, »Når det bliver svært« og Dagens spørgsmål/Ugens kort (kun fra gratis bunker uden køb).
+- **Gratis:** 16 bunker (ca. 1.270 kort, inkl. Nytår og de to Juleaften-bunker fra 2.3.0), nytårsquizzen (fra 2.3.0), alle spiltilstande, favoritter, streak, påmindelser, deling, Rapportér, alle 8 sprog, »Når det bliver svært« og Dagens spørgsmål/Ugens kort (kun fra gratis bunker uden køb).
 - **Betalt:** de andre 22 bunker (ca. 1.570 kort, inkl. »36 spørgsmål« fra 2.3.0).
 - **Behold det du har:** alle med 2.1.x installeret får alle bunker for evigt.
 - Butikstekster nævner **ingen pris**; prisen sættes i App Store Connect og Play Console.

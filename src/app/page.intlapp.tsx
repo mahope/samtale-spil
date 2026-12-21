@@ -5,6 +5,7 @@ import { DeckBack } from "@/components/deck/DeckParts";
 import { intlDeckById, intlDecks, intlGroups } from "@/intl/data";
 import { PickForUs } from "@/intl/app/PickForUs";
 import { NytaarSpotlight } from "@/components/NytaarSpotlight";
+import { nytaarsquiz } from "@/locale/nytaarsquiz";
 import { JulSpotlightIntl } from "@/intl/JulSpotlightIntl";
 import { danishDateKey } from "@/lib/dagDato";
 import { ui } from "@/locale/ui";
@@ -16,6 +17,7 @@ const t = screens.play;
 const modes = [
   { href: "/play/guess/", deck: partner.id, title: t.guessTitle, text: t.guessText },
   { href: "/play/year-in-review/", deck: "aaret", title: t.yearTitle, text: t.yearText },
+  { href: "/new-years-quiz/", deck: "nytaar", title: nytaarsquiz.ui.name, text: nytaarsquiz.ui.rowText },
   { href: "/games/", deck: "venner", title: t.gamesTitle, text: t.gamesText },
 ];
 
@@ -30,6 +32,14 @@ export default function PlayTab() {
           title={screens.newYear.title}
           text={screens.newYear.text}
           play={screens.newYear.play}
+          variant="app"
+        />
+      <NytaarSpotlight
+          buildKey={danishDateKey(new Date())}
+          href="/new-years-quiz/"
+          title={nytaarsquiz.ui.name}
+          text={nytaarsquiz.ui.rowText}
+          play={nytaarsquiz.ui.start}
           variant="app"
         />
       <PickForUs decks={intlDecks.map((d) => ({ id: d.id, slug: d.slug }))} />
