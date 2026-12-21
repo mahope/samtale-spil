@@ -29,7 +29,7 @@ describe('registerCardTurn (the box after 10 cards)', () => {
     const session = memory();
     const local = memory();
     const results = Array.from({ length: 12 }, () => registerCardTurn(1_000, session, local));
-    expect(results.findIndex(Boolean)).toBe(NUDGE_AFTER_CARDS - 1);
+    expect(results.findIndex(Boolean)).toBe(9); // the tenth card, written out so a changed constant fails this test
     expect(results.filter(Boolean)).toHaveLength(1);
   });
   it('does not fire before ten cards', () => {
@@ -71,7 +71,7 @@ describe('AppNudge', () => {
 
   it('shows nothing until the tenth card, then a closable box that is not shown again within 7 days', () => {
     render(<AppNudge />);
-    for (let i = 0; i < NUDGE_AFTER_CARDS - 1; i++) act(() => cardTurned());
+    for (let i = 0; i < 9; i++) act(() => cardTurned());
     expect(screen.queryByText('Få kortene i appen')).toBeNull();
     act(() => cardTurned());
     expect(screen.getByText('Få kortene i appen')).not.toBeNull();

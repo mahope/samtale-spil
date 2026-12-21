@@ -11,7 +11,6 @@ import { tap } from "@/lib/platform";
 import { randomFollowUp } from "@/data/followUps";
 import { track } from "@/utils/track";
 import { cardTurned } from "@/lib/appPromo";
-import { SHOW_APP_PROMO } from "@/config/site";
 import { ReportCard } from "@/components/ReportCard";
 import { CARD_TYPE_HINT, CARD_TYPE_LABEL } from "@/data/cardTypes";
 import { ui } from "@/locale/ui";
@@ -85,7 +84,8 @@ export const QuestionCard = memo(function QuestionCard({
           if (!isFlipped && !flippedOnce) {
             setFlippedOnce(true);
             track("Kort vendt", { kort: question.id, kategori: question.categoryId });
-            if (SHOW_APP_PROMO) cardTurned();
+            // websites only; the env check is inlined so the app bundle drops the code
+            if (process.env.APP_BUILD !== "1") cardTurned();
           }
           onFlip();
         }}

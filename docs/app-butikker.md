@@ -139,6 +139,28 @@ Appen indeholder ingen voksenkort. Et par kort i de almindelige bunker nævner d
 - App Store "Data Not Linked to You": Usage Data (Product Interaction, formål Analytics), User Content (Other User Content, formål App Functionality, for rapportkommentaren) og fra 2.2.0 **Purchases (Purchase History)** og **Identifiers (Device ID)**, begge formål App Functionality. Ikke "Tracking", så ingen ATT-prompt. Det er IKKE længere »Data Not Collected«. Appen har `ios/App/App/PrivacyInfo.xcprivacy` med de to typer.
 - Google Play Datasikkerhed: App-aktivitet (Interaktioner med appen, Analyse), App-aktivitet (Andet brugergenereret indhold, App-funktionalitet, valgfrit) og fra 2.2.0 Økonomiske oplysninger (Købshistorik) og Enheds- eller andre id'er, begge App-funktionalitet, ikke delt (RevenueCat er databehandler), krypteret under overførsel. Se `docs/iap.md`.
 
+## Dybe links (web til app, J2, 21/12-2026)
+
+`snakkespil.dk/spil/…` og `goodtalkcards.com/play/…` åbner appen, når den er installeret. Appen tager imod linket i `NativeBoot` (`appUrlOpen`, `deepLinkTarget` i `src/lib/appLang.ts`) og åbner spillet i den rigtige halvdel (`/da/spil/…`, `/en/play/…`). Andre sider på hjemmesiderne åbner stadig i browseren.
+
+Delene, som skal sige det samme:
+
+- `public/.well-known/apple-app-site-association` (iOS, `appIDs`: `<Team-ID>.dk.snakkespil.app`) og `public/.well-known/assetlinks.json` (Android, `dk.mahoje.snakkespil`). nginx serverer begge som `application/json` fra den præcise sti uden redirect (`deploy/nginx.conf`); begge hjemmesider får filerne, for de ligger i `public/`.
+- iOS: `ios/App/App/App.entitlements` (`applinks:snakkespil.dk`, `applinks:goodtalkcards.com`), sat som `CODE_SIGN_ENTITLEMENTS` i projektet.
+- Android: to intent-filtre med `android:autoVerify="true"` i `AndroidManifest.xml` (`/spil/` på snakkespil.dk, `/play/` på goodtalkcards.com).
+
+**Pladsholdere, der skal skiftes, før dybe links virker:**
+
+1. `APPLE_TEAM_ID` i `apple-app-site-association`: Apple Developer, Membership, Team ID (10 tegn). Findes ikke i repoet.
+2. `PLAY_APP_SIGNING_SHA256_FINGERPRINT` i `assetlinks.json`: Play Console, appen `dk.mahoje.snakkespil`, Konfigurer, App-integritet, App-signeringsnøgle, SHA-256-certifikatfingeraftryk (med kolon). Det er Googles nøgle, ikke upload-nøglen; har du også en intern-test-nøgle, så tilføj dens fingeraftryk ved siden af.
+3. Associated Domains skal slås til på App ID'et `dk.snakkespil.app` i Apple Developer (og profilen genskabes), ellers afviser signeringen entitlementet.
+
+Efter ændring: tjek `https://snakkespil.dk/.well-known/apple-app-site-association` og `https://goodtalkcards.com/.well-known/assetlinks.json` med `curl -i` (status 200, `content-type: application/json`, ingen redirect), og for Android `adb shell pm get-app-links dk.mahoje.snakkespil` (alle fire domæner `verified`).
+
+## Web til app: butikslinks og måling (J2)
+
+Butiks-URL'erne står kun i `src/locales/<sprog>/site.ts` (`apps`); `storeUrl()` i `src/config/stores.ts` lægger kampagnen på: App Store `ct=<placement>` (og `pt=<provider token>`, når `APPLE_PROVIDER_TOKEN` er sat, den findes ikke i repoet), Play `referrer=utm_source%3D<domæne>%26utm_medium%3Dweb%26utm_campaign%3D<placement>`. Placeringer: `banner`, `footer`, `app-side`, `efter-10-kort`, `quiz`, `36`. Klik er Umami-eventet `App butik klik` (`butik`, `placement`); banneret på computer går til `/app/` og tæller som `App banner klik`, og lukning som `App banner lukket`.
+
 ## Screenshots
 
 Ligger i `assets/store/screenshots/` (iPhone 6,9" 1290×2796 og Android 1080×2340). Rækkefølge: forside, valg af spil, et vendt kort, Spørg videre, Trappen.

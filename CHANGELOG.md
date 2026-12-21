@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+- The websites now lead to the app (J2): both stores are live (`STORES_LIVE`), the store URLs in `src/locales/*/site.ts` point at App Store id6825365746 and Google Play `dk.mahoje.snakkespil` on every language, and "Kommer snart"/"Coming soon" is gone (a test and CI fail if it returns)
+- Store links carry campaigns (`src/config/stores.ts`): App Store `ct=<placement>`, Play `referrer=utm_source…&utm_campaign=<placement>`; each click is the Umami event `App butik klik` with `butik` and `placement` (banner, footer, app-side, efter-10-kort, quiz, 36)
+- `AppPromo` (`placement` prop) for the 36 page and the quiz, `AppBanner` (closable, Android and desktop, fixed so there is no layout shift, content pages only) and `AppNudge` (one box after 10 cards turned in a session, at most once every 7 days). None of them exist in app builds
+- `<meta name="apple-itunes-app">` with `app-argument` on both websites
+- `/app/` landing pages (da, en): three benefits, store buttons, a QR code drawn as SVG at build time (`src/lib/qr.ts`, no package and no external service) and an FAQ with "Er appen gratis?"
+- Deep links: `public/.well-known/apple-app-site-association` and `assetlinks.json` (placeholders for Team ID and Play signing fingerprint, see docs/app-butikker.md), the iOS Associated Domains entitlement, the Android intent filters with `autoVerify`, nginx serving both files as JSON, and the app opening `snakkespil.dk/spil/…` and `goodtalkcards.com/play/…` in the right half (`deepLinkTarget`)
+
 ### Changed
 - Plausible is removed everywhere: the websites and apps only report to the self-hosted Umami (stats.mahoje.dk). Every pageview goes through `data-before-send`, which keeps only the path plus utm_* and ref, and the websites set `data-domains`
 - The public stats page (`GET /api/stats` in the Worker) reads the Umami REST API instead of the Plausible Stats API. The Worker needs the secret `UMAMI_API_KEY`
