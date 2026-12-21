@@ -8,12 +8,17 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ## [Unreleased]
 
 ### Added
+- Two Christmas Eve decks, "Juleaften med børn" and "Juleaften uden børn" (38 cards each), in all eight app languages and on both websites, free everywhere (also in the apps); featured on the front pages and the Spil/Play tab 21 to 25 December, with "Dagens spørgsmål" and a Christmas reminder greeting on 24 December
+- Landing pages `snakkespil.dk/juleaften/` and `goodtalkcards.com/christmas/` with a share image, canonical, sitemap and hreflang
+- Two decks in all eight app languages and on both websites: "Nytår" (40 cards, free everywhere) and "36 spørgsmål" (36 cards after Aron et al. 1997, in three sets; paid in the apps, free on the websites)
+- New Year week: "Nytår" is featured on the front pages and the Spil/Play tab 26 December to 6 January, "Dagens spørgsmål" draws from it 26 December to 1 January, and the reminder on 31 December has a New Year title
+- Landing pages `snakkespil.dk/36-spoergsmaal/` and `goodtalkcards.com/36-questions/` about the study, with the questions, canonical, sitemap and hreflang
 - The websites now lead to the app (J2): both stores are live (`STORES_LIVE`), the store URLs in `src/locales/*/site.ts` point at App Store id6825365746 and Google Play `dk.mahoje.snakkespil` on every language, and "Kommer snart"/"Coming soon" is gone (a test and CI fail if it returns)
-- Store links carry campaigns (`src/config/stores.ts`): App Store `ct=<placement>`, Play `referrer=utm_source…&utm_campaign=<placement>`; each click is the Umami event `App butik klik` with `butik` and `placement` (banner, footer, app-side, efter-10-kort, quiz, 36)
+- Store links carry campaigns (`src/config/stores.ts`): App Store `ct=<placement>`, Play `referrer=utm_source…&utm_campaign=<placement>`; each click is the Umami event `app_butik_klik` with `butik` and `placering` (banner, footer, app-side, efter-10-kort, quiz, 36); the banner sends `app_banner_vist` and the box after 10 cards `app_skub_vist` (the locked event contract)
 - `AppPromo` (`placement` prop) for the 36 page and the quiz, `AppBanner` (closable, Android and desktop, fixed so there is no layout shift, content pages only) and `AppNudge` (one box after 10 cards turned in a session, at most once every 7 days). None of them exist in app builds
 - `<meta name="apple-itunes-app">` with `app-argument` on both websites
 - `/app/` landing pages (da, en): three benefits, store buttons, a QR code drawn as SVG at build time (`src/lib/qr.ts`, no package and no external service) and an FAQ with "Er appen gratis?"
-- Deep links: `public/.well-known/apple-app-site-association` and `assetlinks.json` (placeholders for Team ID and Play signing fingerprint, see docs/app-butikker.md), the iOS Associated Domains entitlement, the Android intent filters with `autoVerify`, nginx serving both files as JSON, and the app opening `snakkespil.dk/spil/…` and `goodtalkcards.com/play/…` in the right half (`deepLinkTarget`)
+- Deep links: `public/.well-known/apple-app-site-association` and `assetlinks.json` (placeholders for Team ID and Play signing fingerprint, see docs/app-butikker.md), the iOS Associated Domains entitlement file (not wired into signing until the capability is on for the App ID), the Android intent filters with `autoVerify`, nginx serving both files as JSON, and the app opening `snakkespil.dk/spil/…` and `goodtalkcards.com/play/…` in the right half (`deepLinkTarget`)
 
 ### Changed
 - Plausible is removed everywhere: the websites and apps only report to the self-hosted Umami (stats.mahoje.dk). Every pageview goes through `data-before-send`, which keeps only the path plus utm_* and ref, and the websites set `data-domains`

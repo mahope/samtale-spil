@@ -85,7 +85,11 @@ export const screens: Screens = {
     appearance: "Weergave",
     appearanceFooter: "Instellingen worden alleen op deze telefoon bewaard.",
   },
-  reminders: { daily: "Vraag van de dag", weekly: "Kaart van de week" },
+  reminders: { daily: "Vraag van de dag", weekly: "Kaart van de week", newYearsEve: "Gelukkig nieuwjaar", christmasEve: "Fijne kerst" },
+  /** The Christmas spotlight on the Play tab and the front page, 21 to 25 December (src/lib/jul.ts); the decks bring their own descriptions */
+  christmas: { title: "Kerstavond", text: "Twee gratis sets voor de avond: één voor gezinnen met kinderen en één voor volwassenen.", play: "Speel" },
+  /** The New Year spotlight on the Play tab and the front page, 26 December to 6 January (src/lib/nytaar.ts) */
+  newYear: { title: "Oud en nieuw", text: "Een set voor de jaarwisseling: kijk terug, kijk vooruit en praat met elkaar aan tafel.", play: "Speel Oud en nieuw" },
   year: {
     title: "Het jaar dat was",
     metaTitle: "Het jaar dat was: vier rondes voor oud en nieuw en verjaardagen",

@@ -2,9 +2,9 @@
  * What is free and what is paid in the apps. This is the one place that says so; everything else asks
  * isDeckLocked(). The websites are free and never call a lock: there `selling` is false.
  *
- * Free core: 13 decks, every game mode, favourites, streak, reminders, sharing, all 8 languages, and
+ * Free core: 16 decks ("Nytår" and the two "Juleaften" decks among them), every game mode, favourites, streak, reminders, sharing, all 8 languages, and
  * "Dagens spørgsmål"/"Ugens kort" (drawn from free decks only for someone who has not bought).
- * Paid, "Alle bunker": the 21 decks below. All cards are in the bundle, so the lock is only UI (19 kr.).
+ * Paid, "Alle bunker": the 22 decks below ("36 spørgsmål" is one of them; "Nytår" and "Juleaften" stay free). All cards are in the bundle, so the lock is only UI (19 kr.).
  */
 export const FREE_DECK_IDS = [
   "parforhold",
@@ -20,6 +20,9 @@ export const FREE_DECK_IDS = [
   "filosofiske",
   "droemme",
   "fremtid",
+  "nytaar",
+  "juleaften-boern",
+  "juleaften-uden-boern",
 ] as const;
 
 export const LOCKED_DECK_IDS = [
@@ -44,6 +47,7 @@ export const LOCKED_DECK_IDS = [
   "udskolingen",
   "spejder",
   "gilwell",
+  "36-spoergsmaal",
 ] as const;
 
 const LOCKED = new Set<string>(LOCKED_DECK_IDS);

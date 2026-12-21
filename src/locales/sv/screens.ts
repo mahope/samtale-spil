@@ -85,7 +85,11 @@ export const screens: Screens = {
     appearance: "Utseende",
     appearanceFooter: "Inställningarna sparas bara på den här telefonen.",
   },
-  reminders: { daily: "Dagens fråga", weekly: "Veckans kort" },
+  reminders: { daily: "Dagens fråga", weekly: "Veckans kort", newYearsEve: "Gott nytt år", christmasEve: "God jul" },
+  /** The Christmas spotlight on the Play tab, 21 to 25 December (src/lib/jul.ts); the decks bring their own descriptions */
+  christmas: { title: "Julafton", text: "Två gratis kortlekar för kvällen: en för familjer med barn och en för vuxna.", play: "Spela" },
+  /** The New Year spotlight on the Play tab, 26 December to 6 January (src/lib/nytaar.ts) */
+  newYear: { title: "Nyårsafton", text: "En kortlek för årsskiftet: blicka tillbaka, blicka framåt och prata runt bordet.", play: "Spela Nyår" },
   year: {
     title: "Året som gått",
     metaTitle: "Året som gått: fyra rundor för nyår och födelsedagar",
