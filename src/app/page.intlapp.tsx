@@ -4,6 +4,8 @@ import { AppShelves } from "@/components/app/AppShelves";
 import { DeckBack } from "@/components/deck/DeckParts";
 import { intlDeckById, intlDecks, intlGroups } from "@/intl/data";
 import { PickForUs } from "@/intl/app/PickForUs";
+import { NytaarSpotlight } from "@/components/NytaarSpotlight";
+import { danishDateKey } from "@/lib/dagDato";
 import { ui } from "@/locale/ui";
 import { screens } from "@/locale/screens";
 
@@ -20,6 +22,14 @@ const modes = [
 export default function PlayTab() {
   return (
     <AppScreen title={t.title} route="forside">
+      <NytaarSpotlight
+          buildKey={danishDateKey(new Date())}
+          href={`/play/${intlDeckById.get("nytaar")!.slug}/`}
+          title={screens.newYear.title}
+          text={screens.newYear.text}
+          play={screens.newYear.play}
+          variant="app"
+        />
       <PickForUs decks={intlDecks.map((d) => ({ id: d.id, slug: d.slug }))} />
       <div className="mt-6">
         <AppShelves

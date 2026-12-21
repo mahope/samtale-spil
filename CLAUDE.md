@@ -28,7 +28,11 @@ Gratis danske samtalekort: https://snakkespil.dk. Mads' eget produkt uden kunder
 
 ## Engangskøb i appen (2.2.0)
 
-Apparne er gratis med 13 bunker og alle spil, og ét engangskøb, »Alle bunker« (`snakkespil_alle`, RevenueCat), åbner de 21 andre. Websitet er gratis og uændret: al gating ligger i `src/purchases/` og bag `APP_BUILD`/`isNative()`. Listen over gratis og betalte bunker står kun i `src/purchases/entitlements.ts`; blandede puljer går gennem `playableCategories()`. Uden RevenueCat-nøgle sælges intet, og alt er åbent; release-workflowene afviser et signeret build uden nøgle. Alle med 2.1.x beholder alle bunker (grandfather, `src/purchases/grandfather.ts`). Alt til butikkerne står i `docs/iap.md`; ingen pris i butikstekster eller kode.
+Apparne er gratis med 14 bunker og alle spil, og ét engangskøb, »Alle bunker« (`snakkespil_alle`, RevenueCat), åbner de 22 andre. Websitet er gratis og uændret: al gating ligger i `src/purchases/` og bag `APP_BUILD`/`isNative()`. Listen over gratis og betalte bunker står kun i `src/purchases/entitlements.ts`; blandede puljer går gennem `playableCategories()`. Uden RevenueCat-nøgle sælges intet, og alt er åbent; release-workflowene afviser et signeret build uden nøgle. Alle med 2.1.x beholder alle bunker (grandfather, `src/purchases/grandfather.ts`). Alt til butikkerne står i `docs/iap.md`; ingen pris i butikstekster eller kode.
+
+## Nytår og »36 spørgsmål« (2.3.0)
+
+To bunker i `src/data/questions/saeson.ts`, på alle 8 app-sprog (`src/locales/<kode>/decks/seasonal.ts`, kort-id'er `nytaar-N` og `s36-N`). »Nytår« (`nytaar`) er gratis overalt; datoerne står kun i `src/lib/nytaar.ts`: fremhævet øverst i Spil/Play-fanen og på forsiderne 26/12-6/1 (`NytaarSpotlight`, datoen læses i browseren), Dagens spørgsmål og Ugens kort trækker kun fra bunken 26/12-1/1 (`dagensPulje`, aldrig ellers), og påmindelsen 31/12 har en nytårstitel (`reminders.newYearsEve`). »36 spørgsmål« (`36-spoergsmaal`) er omformuleret efter Aron et al. (1997) og står på den betalte liste i apperne, men er gratis på websitene, hvor `/36-spoergsmaal/` og `/36-questions/` (`StudyLanding`, hreflang i `alternates.ts`) forklarer studiet. Siderne har et appbanner-område (`data-app-promo="36"`), som J2's `AppPromo` kan overtage.
 
 ## Arbejdsgang uden aftryk på PC'en
 

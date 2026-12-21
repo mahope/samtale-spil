@@ -6,6 +6,8 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { CardDraw, type DrawCard } from "@/components/home/CardDraw";
 import { GroupedDecks } from "@/components/deck/GroupedDecks";
+import { NytaarSpotlight } from "@/components/NytaarSpotlight";
+import { danishDateKey } from "@/lib/dagDato";
 import { homeLanguages } from "@/locales/alternates";
 
 export const metadata: Metadata = {
@@ -120,6 +122,14 @@ export default function Home() {
             <CardDraw cards={heroCards()} />
           </div>
         </section>
+
+        <NytaarSpotlight
+          buildKey={danishDateKey(new Date())}
+          href="/spil/nytaar/"
+          title="Nytårsaften"
+          text="En bunke til årsskiftet: kig tilbage på året, kig frem og tal rundt om bordet."
+          play="Spil Nytår"
+        />
 
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6" aria-labelledby="spil-overskrift">
           <div className="flex flex-wrap items-end justify-between gap-4">

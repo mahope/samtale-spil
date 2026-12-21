@@ -85,7 +85,9 @@ export const screens: Screens = {
     appearance: "Utseende",
     appearanceFooter: "Innstillingene lagres bare på denne telefonen.",
   },
-  reminders: { daily: "Dagens spørsmål", weekly: "Ukens kort" },
+  reminders: { daily: "Dagens spørsmål", weekly: "Ukens kort", newYearsEve: "Godt nytt år" },
+  /** The New Year spotlight on the Play tab, 26 December to 6 January */
+  newYear: { title: "Nyttårsaften", text: "En kortstokk til årsskiftet: se tilbake, se framover og snakk rundt bordet.", play: "Spill Nyttår" },
   year: {
     title: "Året som gikk",
     metaTitle: "Året som gikk: fire runder til nyttår og bursdager",

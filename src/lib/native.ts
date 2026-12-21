@@ -5,6 +5,8 @@
  * on demand (await import("@/lib/native")) rather than from shared components.
  */
 import { dagensKort } from "@/lib/dagensKort";
+import { danishDateKey } from "@/lib/dagDato";
+import { erNytaarsaften } from "@/lib/nytaar";
 import { APP_BASE } from "@/lib/appLang";
 import type { Reminder } from "@/lib/reminder";
 import { cancelReminders, scheduleReminders } from "@/lib/reminderSchedule";
@@ -19,7 +21,7 @@ export async function scheduleDailyQuestion(
     (at) => {
       const { q, c } = dagensKort(at);
       return {
-        title: reminder.frequency === "uge" ? "Ugens kort" : "Dagens spørgsmål",
+        title: erNytaarsaften(danishDateKey(at)) ? "Godt nytår" : reminder.frequency === "uge" ? "Ugens kort" : "Dagens spørgsmål",
         body: q.text,
         url: `${APP_BASE}/spil/${c.id}/?question=${q.id}`,
       };

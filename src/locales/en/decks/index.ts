@@ -5,6 +5,7 @@ import { family } from "./family";
 import { friends } from "./friends";
 import { more } from "./more";
 import { school } from "./school";
+import { seasonal } from "./seasonal";
 
 /** Goodtalk's decks: Danish deck id -> English deck (issue #30) */
-export const localeDecks: Record<string, LocaleDeck> = { ...couples, ...family, ...friends, ...deep, ...more, ...school };
+export const localeDecks: Record<string, LocaleDeck> = { ...couples, ...family, ...friends, ...deep, ...more, ...school, ...seasonal };

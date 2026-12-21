@@ -88,7 +88,9 @@ export const screens = {
     appearance: "Appearance",
     appearanceFooter: "Settings are saved on this phone only.",
   },
-  reminders: { daily: "Question of the day", weekly: "Card of the week" },
+  reminders: { daily: "Question of the day", weekly: "Card of the week", newYearsEve: "Happy New Year" },
+  /** The New Year spotlight on the Play tab and the front page, 26 December to 6 January (src/lib/nytaar.ts) */
+  newYear: { title: "New Year's Eve", text: "A deck for the turn of the year: look back, look ahead and talk around the table.", play: "Play New Year" },
   year: {
     title: "Year in review",
     metaTitle: "Year in review: four rounds for New Year's and birthdays",

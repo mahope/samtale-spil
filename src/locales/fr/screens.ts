@@ -85,7 +85,9 @@ export const screens: Screens = {
     appearance: "Apparence",
     appearanceFooter: "Les réglages sont enregistrés sur ce téléphone uniquement.",
   },
-  reminders: { daily: "La question du jour", weekly: "La carte de la semaine" },
+  reminders: { daily: "La question du jour", weekly: "La carte de la semaine", newYearsEve: "Bonne année" },
+  /** Le projecteur Nouvel An sur l'onglet Jouer et la page d'accueil, du 26 décembre au 6 janvier (src/lib/nytaar.ts) */
+  newYear: { title: "Réveillon du Nouvel An", text: "Un jeu pour passer à la nouvelle année : regarder en arrière, regarder devant et parler autour de la table.", play: "Jouer au Nouvel An" },
   year: {
     title: "L'année écoulée",
     metaTitle: "L'année écoulée : quatre manches pour le Nouvel An et les anniversaires",
