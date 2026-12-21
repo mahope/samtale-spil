@@ -84,6 +84,10 @@ After deploy, check the live site directly: `/`, `/spil/`, `/spil/parforhold/`, 
 - `ios/`: Swift Package Manager project; `.forgejo/workflows/ios.yml` compiles it unsigned on the Mac runner. Signing and TestFlight need the Apple team's certificates.
 - After changing web code for the apps: `bun run cap:sync` (runs `scripts/build-app.sh` with `APP_BUILD=1`, which leaves out the 18+ deck so the app can carry a 13+ rating). Icons and splash screens: `bun run cap:assets`.
 
+## Store texts and screenshots
+
+`store/ios/<code>/`, `store/android/<code>/` and `store/iap/<code>.json` hold the App Store and Google Play texts for the eight app languages, one field per file; `store/locales.json` maps them to the stores' locale codes. `bun run check:store` (and the test `storeTexts.test.ts`) checks the character limits and the product rules. `scripts/store/screenshots.mjs` makes six screenshots per language and device (iPhone 6.9", iPad 13", Play phone) from the app export, on agent-worker. Details: `docs/app-butikker.md`, "Butikstekster som filer".
+
 ## In-app purchase (apps only, 2.2.0)
 
 The apps are free with a real core and sell **one** non-consumable purchase, "Alle bunker" (no subscription; the price is set in the stores, never in code). The websites are free and unchanged: every lock is behind `APP_BUILD`/`isNative()` and is dead code in the web build.

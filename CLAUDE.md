@@ -26,6 +26,10 @@ Gratis danske samtalekort: https://snakkespil.dk. Mads' eget produkt uden kunder
 - Hjemmesiderne viser appen på `/app/` og i footeren. Butiks-URL'erne står i `src/locales/<sprog>/site.ts` (`apps`), men vises først, når det tilsvarende butiksflag i `STORES_LIVE` i `src/config/site.ts` er `true`; indtil da står der "Kommer snart". Goodtalk har endnu ingen URL'er (`null`).
 - Menuen på hjemmesiderne (`src/components/site/SiteNav.tsx`) deles af den danske header og Goodtalks `src/intl/Chrome.tsx`: menupunkter inline fra `lg`, ellers et fuldskærmsark (modal `<dialog>`). Spilskærmene har deres egen header.
 
+## Butikstekster (2.3.0)
+
+Butikstekster ligger som filer i `store/` (iOS, Android, købet) for alle 8 app-sprog, og `src/__tests__/storeTexts.test.ts` tjekker tegngrænser og regler (ingen pris, ingen AI-leverandør, ingen urimelige påstande, butiksnavn starter med hjemmeskærmsnavnet). Ret teksten i filerne og kør `bun run check:store`. Skærmbilleder genereres af `scripts/store/screenshots.mjs` (ikke i git). Se `docs/app-butikker.md`.
+
 ## Engangskøb i appen (2.2.0)
 
 Apparne er gratis med 13 bunker og alle spil, og ét engangskøb, »Alle bunker« (`snakkespil_alle`, RevenueCat), åbner de 21 andre. Websitet er gratis og uændret: al gating ligger i `src/purchases/` og bag `APP_BUILD`/`isNative()`. Listen over gratis og betalte bunker står kun i `src/purchases/entitlements.ts`; blandede puljer går gennem `playableCategories()`. Uden RevenueCat-nøgle sælges intet, og alt er åbent; release-workflowene afviser et signeret build uden nøgle. Alle med 2.1.x beholder alle bunker (grandfather, `src/purchases/grandfather.ts`). Alt til butikkerne står i `docs/iap.md`; ingen pris i butikstekster eller kode.

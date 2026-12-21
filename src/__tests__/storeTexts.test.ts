@@ -93,6 +93,17 @@ describe("store texts", () => {
       expect(t).toContain("store/ios/nl/subtitle.txt: dash or arrow");
       expect(t).toContain("store/ios/fr/promotional_text.txt: emoji");
     });
+    it("a missing or too long screenshot headline", () => {
+      const e = withBroken((d) => {
+        const p = join(d, "store/screenshots/headlines.json");
+        const h = JSON.parse(readFileSync(p, "utf8"));
+        h.sv = h.sv.slice(0, 5);
+        h.es[0] = "x".repeat(49);
+        writeFileSync(p, JSON.stringify(h));
+      });
+      expect(e).toContain("store/screenshots/headlines.json: sv needs 6 headlines");
+      expect(e).toContain("store/screenshots/headlines.json: es[0] is 49 characters, max 48");
+    });
     it("a store name that does not fit the home screen name, and a missing file", () => {
       const e = withBroken((d) => {
         set(d, "store/ios/de/name.txt", "Gesprächskarten");

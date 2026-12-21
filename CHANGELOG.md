@@ -7,6 +7,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+- Store texts for 2.3.0 in all eight app languages as files under `store/` (App Store and Google Play fields, the purchase "Alle bunker"), a limits check (`bun run check:store`, tested) and a screenshot script (`scripts/store/screenshots.mjs`). No app code changed
+
 ### Changed
 - Plausible is removed everywhere: the websites and apps only report to the self-hosted Umami (stats.mahoje.dk). Every pageview goes through `data-before-send`, which keeps only the path plus utm_* and ref, and the websites set `data-domains`
 - The public stats page (`GET /api/stats` in the Worker) reads the Umami REST API instead of the Plausible Stats API. The Worker needs the secret `UMAMI_API_KEY`

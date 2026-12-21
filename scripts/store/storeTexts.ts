@@ -19,6 +19,9 @@ export const LIMITS = {
   iap: { ios: { name: 30, description: 45 }, play: { name: 55, description: 80 } },
 } as const;
 
+export const SCREENSHOT_COUNT = 6;
+export const HEADLINE_MAX = 48;
+
 export const IOS_FILES = Object.keys(LIMITS.ios) as (keyof typeof LIMITS.ios)[];
 export const ANDROID_FILES = Object.keys(LIMITS.android) as (keyof typeof LIMITS.android)[];
 
@@ -118,6 +121,24 @@ export function checkStoreTexts(root: string, locales: StoreLocale[]): string[] 
       if (len(iap.descriptionAppStore) > LIMITS.iap.ios.description) errors.push(`${iapRel}: App Store description ${len(iap.descriptionAppStore)} > ${LIMITS.iap.ios.description}`);
       if (len(iap.descriptionPlay) > LIMITS.iap.play.description) errors.push(`${iapRel}: Play description ${len(iap.descriptionPlay)} > ${LIMITS.iap.play.description}`);
       if (len(iap.name) > LIMITS.iap.play.name) errors.push(`${iapRel}: Play title ${len(iap.name)} > ${LIMITS.iap.play.name}`);
+    }
+  }
+
+  // Screenshot headlines: six per language, short enough for two lines
+  const headRel = "store/screenshots/headlines.json";
+  const headRaw = read(root, headRel, errors);
+  if (headRaw !== null) {
+    const heads = JSON.parse(headRaw) as Record<string, string[]>;
+    for (const { code } of locales) {
+      const list = heads[code];
+      if (!list || list.length !== SCREENSHOT_COUNT) {
+        errors.push(`${headRel}: ${code} needs ${SCREENSHOT_COUNT} headlines`);
+        continue;
+      }
+      list.forEach((h, i) => {
+        if (len(h) === 0 || len(h) > HEADLINE_MAX) errors.push(`${headRel}: ${code}[${i}] is ${len(h)} characters, max ${HEADLINE_MAX}`);
+        textsOf.set(`${headRel}#${code}[${i}]`, h);
+      });
     }
   }
 
