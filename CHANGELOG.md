@@ -7,7 +7,18 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-23
+
+More people should be able to try and buy "Alle bunker", and Android gets the purchase for the first time (2.2.0 was never uploaded to Play). The websites are unchanged: free, no purchase screen, no lock.
+
 ### Added
+- Try three cards of every locked deck in the apps: the first three cards turned face up are free, the fourth opens the purchase screen. The three cards are remembered per deck. Everyone who had 2.1.x still has every deck
+- A better purchase screen: example cards from the locked decks, every deck with its card count (from the data), "one-time purchase, no subscription", Restore purchase, and the price from the store
+- A note on the purchase screen through 6 January 2027 (all eight languages): the New Year price ends and the price goes up afterwards. It disappears by itself from 7 January and never shows a "normal" price
+- Purchase funnel events in Umami, named after the locked event contract: `laast_bunke_aabnet`, `proevekort_vendt`, `koebsskaerm_vist` (with where from: fourth card, locked deck or More), `koeb_klik`, `koeb_gennemfoert` (no revenue), `koeb_afbrudt`, `koeb_gendan` and `anmeldelse_spurgt`. No personal data
+- The store review sheet (`@capacitor-community/in-app-review` 8.0.0), at a good moment only: asked when a deck is played through, once that is the third deck or the fifth day of use has passed, at most once every 60 days and never right after the purchase screen or a purchase. Apps only
+- Purchase texts for the new parts in all eight app languages, checked by tests
+- Android: the BILLING permission is stated in the manifest, and Android users of 2.1.x are grandfathered the same way as on iOS (tested)
 - Two Christmas Eve decks, "Juleaften med børn" and "Juleaften uden børn" (38 cards each), in all eight app languages and on both websites, free everywhere (also in the apps); featured on the front pages and the Spil/Play tab 21 to 25 December, with "Dagens spørgsmål" and a Christmas reminder greeting on 24 December
 - Landing pages `snakkespil.dk/juleaften/` and `goodtalkcards.com/christmas/` with a share image, canonical, sitemap and hreflang
 - Two decks in all eight app languages and on both websites: "Nytår" (40 cards, free everywhere) and "36 spørgsmål" (36 cards after Aron et al. 1997, in three sets; paid in the apps, free on the websites)
@@ -21,6 +32,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Deep links: `public/.well-known/apple-app-site-association` and `assetlinks.json` (placeholders for Team ID and Play signing fingerprint, see docs/app-butikker.md), the iOS Associated Domains entitlement file (not wired into signing until the capability is on for the App ID), the Android intent filters with `autoVerify`, nginx serving both files as JSON, and the app opening `snakkespil.dk/spil/…` and `goodtalkcards.com/play/…` in the right half (`deepLinkTarget`)
 
 ### Changed
+- Locked decks on the shelves now open the deck (with the trial) instead of going straight to the purchase screen
+- The Google Play upload in `android.yml` is no longer paused: every master build uploads to the closed test track again (`PLAY_UPLOAD_PAUSE` is gone)
 - Plausible is removed everywhere: the websites and apps only report to the self-hosted Umami (stats.mahoje.dk). Every pageview goes through `data-before-send`, which keeps only the path plus utm_* and ref, and the websites set `data-domains`
 - The public stats page (`GET /api/stats` in the Worker) reads the Umami REST API instead of the Plausible Stats API. The Worker needs the secret `UMAMI_API_KEY`
 - Outbound links, file downloads and form submissions are still counted on snakkespil.dk and in the Danish apps, now as Umami events with the same names (`Outbound Link: Click`, `File Download`, `Form: Submission`)

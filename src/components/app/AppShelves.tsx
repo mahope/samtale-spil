@@ -14,15 +14,12 @@ export interface ShelfDeck {
 
 /**
  * The decks as shelves of card boxes that scroll sideways, one shelf per audience (each app's first tab).
- * A paid deck without the purchase shows a lock and opens the purchase window (`unlockHref`) instead.
+ * A paid deck without the purchase shows a lock mark; it still opens, because three cards can be tried (src/purchases/trial.ts).
  */
 export function AppShelves({
   shelves,
-  unlockHref,
 }: {
   shelves: { id: string; title: string; decks: ShelfDeck[] }[];
-  /** The purchase window of this app half ("/laas-op/", "/unlock/") */
-  unlockHref: string;
 }) {
   const isLocked = useIsDeckLocked();
   return (
@@ -41,7 +38,7 @@ export function AppShelves({
                   categoryId={d.id}
                   name={d.name}
                   count={d.count}
-                  href={locked ? `${unlockHref}?bunke=${encodeURIComponent(d.id)}` : d.href}
+                  href={d.href}
                   familievenlig={d.familievenlig}
                   locked={locked}
                   lockedLabel={locked ? iap.lockedDeck(d.name) : undefined}
