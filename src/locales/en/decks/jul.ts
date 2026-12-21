@@ -10,7 +10,7 @@ export const jul: Record<string, LocaleDeck> = {
     description: "For Christmas with children: at the table, while you wait and after dinner",
     mark: "Jb",
     seoTitle: "Christmas Questions for Kids and Families: 38 Cards",
-    metaDescription: "38 free Christmas conversation cards for families with children: questions kids can answer, memories from the grown-ups' childhood and small games for the waiting. Christmas Eve and Christmas Day.",
+    metaDescription: "38 free Christmas cards for families with children: questions kids can answer, grown-ups' childhood memories and small games for the waiting.",
     intro: "Christmas Eve can feel long when you are small: first the food, then the tree, then the waiting. These cards turn the time into something you do together. Some questions the children answer, some they put to the grown-ups about Christmases long ago, and some are small games that work right at the table.",
     fitsFor: "Families with children from about five, and everyone sitting at a Christmas table with them. The questions are easy and warm.",
     tips: ["Put the deck in the middle of the table and let the children draw the cards.", "Save the small games for the waiting before and after the presents.", "Let the children ask the grown-ups: that is where the best stories come from."],

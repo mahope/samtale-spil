@@ -80,7 +80,7 @@ const JULEAFTEN_UDEN_BOERN_KORT = [
   uden(4, "Hvilken julesang kan du ikke lade være med at synge med på?"),
   uden(5, "Hvad hører til en rigtig juleaften, og hvad kunne du godt undvære?"),
   uden(6, "Hvad gør I til jul, som andre måske synes er lidt mærkeligt?"),
-  uden(7, "Hvilken tradition ville du savne mest, hvis den forsvandt?", "medium"),
+  uden(7, "Hvilken tradition kunne du allermindst undvære?", "medium"),
   uden(8, "Hvilken ny tradition skulle vi starte næste år?"),
   // Memories and anecdotes
   uden(9, "Hvad er dit tidligste juleminde?"),
@@ -140,14 +140,14 @@ export const julCategories: Category[] = [
 export const julTexts: Record<string, CategoryText> = {
   "juleaften-boern": {
     seoTitle: "Juleaften med børn: 38 samtalekort og julespil til familien",
-    metaDescription: "38 gratis samtalekort til juleaften med børn: spørgsmål, børn kan svare på, minder fra de voksnes barndom og små julespil, mens I venter. Uden spørgsmål om gaver.",
+    metaDescription: "38 gratis samtalekort til juleaften med børn: spørgsmål, børn kan svare på, de voksnes barndomsminder og små julespil.",
     intro: "Juleaften kan være lang, når man er lille: først maden, så træet, så ventetiden. Kortene her gør tiden til noget, I gør sammen. Nogle spørgsmål svarer børnene på, andre stiller de til de voksne om deres egen barndoms jul, og nogle er små julespil, der kan klares ved bordet.",
     passerTil: "Familier med børn fra ca. 5 år, og alle, der skal sidde ved et juleaftensbord med dem. Spørgsmålene er lette og varme.",
     tips: ["Læg bunken midt på bordet, og lad børnene trække kortene.", "Gem de små julespil til ventetiden før og efter dansen om træet.", "Lad børnene spørge de voksne: det er dér, de bedste historier kommer."],
   },
   "juleaften-uden-boern": {
-    seoTitle: "Juleaften uden børn: 38 samtalekort til voksne, par og venner",
-    metaDescription: "38 gratis samtalekort til juleaften for voksne: traditioner, minder, året der gik og taknemmelighed. Ikke 18+, så de kan også bruges ved et bord med svigerforældre.",
+    seoTitle: "Juleaften uden børn: 38 samtalekort til par og venner",
+    metaDescription: "38 gratis samtalekort til juleaften for voksne: traditioner, minder og året der gik. Ikke 18+, så de også kan bruges ved et bord med svigerforældre.",
     intro: "Når julebordet er dækket for voksne, er der plads til lidt mere end smalltalk. Kortene her handler om traditioner, minder og sjove juleanekdoter, om året der gik og om, hvad jul egentlig betyder for den enkelte. Spørgsmålene er varme og ligetil og kan bruges ved et bord med svigerforældre.",
     passerTil: "Par, venner, voksne familier og alle, der holder jul sammen uden børn. Ikke 18+: ingen drilske eller frække spørgsmål.",
     tips: ["Læg et kort ved hver tallerken, og lad gæsterne trække selv.", "Start med traditioner og anekdoter, og gem året der gik og taknemmeligheden til efter hovedretten.", "Det er helt i orden at sige »pas«. Nogle har det svært med julen."],

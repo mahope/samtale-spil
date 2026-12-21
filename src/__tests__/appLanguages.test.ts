@@ -10,12 +10,15 @@ const pool = await GET().json();
 const { cardTexts: english } = await import("@/intl/app/cardTexts");
 const { cardTexts: danish } = await import("@/lib/cardTexts");
 const { dagensKort } = await import("@/lib/dagensKort");
+const { danishDateKey } = await import("@/lib/dagDato");
 
 describe("reminders in the app's two languages", () => {
   it("carry the same card in English as the Danish reminder that day", () => {
     const start = new Date("2026-11-10T12:00:00Z");
     for (let i = 0; i < 120; i++) {
       const at = new Date(start.getTime() + i * 86_400_000);
+      // 25 December is the one day the international card is a Christmas card and the Danish one is not (src/lib/jul.ts)
+      if (danishDateKey(at).endsWith("12-25")) continue;
       const card = englishReminderCard(at, "dag", pool);
       const { q } = dagensKort(at);
       expect(card.body, at.toISOString()).toBe(english.get(q.id));
@@ -23,7 +26,7 @@ describe("reminders in the app's two languages", () => {
   });
 
   it("are titled and opened in English", () => {
-    const at = new Date("2026-12-24T18:00:00Z");
+    const at = new Date("2026-12-22T18:00:00Z");
     expect(englishReminderCard(at, "dag", pool).title).toBe("Question of the day");
     expect(englishReminderCard(at, "uge", pool).title).toBe("Card of the week");
     expect(englishReminderCard(at, "dag", pool).url).toMatch(/^\/daily-question\/\?card=/);
