@@ -51,6 +51,7 @@ describe("the websites have no purchase screen and no lock", () => {
       expect(source, file).toMatch(/process\.env\.APP_BUILD === "1" && trial\?\.exhausted/);
     }
     const review = readFileSync("src/lib/review.ts", "utf8");
-    expect(review).toContain('process.env.APP_BUILD !== "1") throw');
+    // The import sits inside the APP_BUILD branch, so the websites' bundles do not contain the plugin
+    expect(review).toMatch(/if \(process\.env\.APP_BUILD === "1"\) \{\s+const \{ InAppReview \} = await import\("@capacitor-community\/in-app-review"\)/);
   });
 });
