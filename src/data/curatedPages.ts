@@ -498,7 +498,7 @@ const basePages: CuratedPage[] = [
   },
   {
     "slug": "laer-hinanden-at-kende",
-    "seoTitle": "Spørgsmål til at lære hinanden at kende: 60 fra let til dyb",
+    "seoTitle": "Spørgsmål til at lære hinanden at kende: 60",
     "metaDescription": "60 spørgsmål til at lære et andet menneske at kende, delt op i lette, personlige og dybe. Til nye venner, kolleger og dates.",
     "h1": "Spørgsmål til at lære hinanden at kende",
     "intro": "Det er svært at komme forbi »hvad laver du?«, når man ikke kender hinanden. Spørgsmålene her er bygget op i tre trin. De første kan stilles til hvem som helst. De næste kræver lidt tillid, og de sidste er til, når I har snakket et stykke tid og har lyst til at gå tættere på.",

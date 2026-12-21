@@ -51,14 +51,10 @@ export default function PrintPage() {
           </p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {childDecks.map((d) => (
-              <li key={d.fil}>
+              <li key={d.fil} className="flex flex-wrap gap-2">
                 <a href={`/print/${d.fil}.pdf`} download className="inline-flex min-h-11 items-center rounded-full bg-flade px-4 font-semibold ring-1 ring-streg hover:bg-flade-2">
                   {d.title} (PDF)
                 </a>
-              </li>
-            ))}
-            {childDecks.map((d) => (
-              <li key={`${d.fil}-side`}>
                 <Link href={d.href} className="inline-flex min-h-11 items-center rounded-full px-4 font-semibold underline">
                   Læs kortene: {d.title}
                 </Link>

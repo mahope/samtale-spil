@@ -30,7 +30,7 @@ describe("curated pages", () => {
       // "10 … (og 40 mere)" names the first ten and the rest, so the total is the sum
       const total = questionCount(p);
       if (nums.length && !p.slug.startsWith(String(nums[0]))) {
-        const ok = nums.includes(total) || nums.reduce((a, b) => a + b, 0) === total;
+        const ok = nums.includes(total) || (nums.length === 2 && nums.reduce((a, b) => a + b, 0) === total);
         expect(ok, `${p.slug}: ${nums} vs ${total}`).toBe(true);
       }
     }
@@ -38,7 +38,8 @@ describe("curated pages", () => {
 
   it("keep titles and descriptions within search-result length", () => {
     for (const p of curatedPages) {
-      expect(p.seoTitle.length, p.slug).toBeLessThanOrEqual(60);
+      // the layout appends " | Snakkespil" (13 characters)
+      expect(p.seoTitle.length + 13, p.slug).toBeLessThanOrEqual(70);
       expect(p.metaDescription.length, p.slug).toBeLessThanOrEqual(160);
     }
   });

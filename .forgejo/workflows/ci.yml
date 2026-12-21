@@ -99,6 +99,10 @@ jobs:
             if [ -z "$img" ] || [ ! -f "out$img" ]; then echo "$u: og:image missing or not built ($img)"; missing=1; fi
           done
           [ "$missing" = 0 ] || exit 1
+          # curated pages keep their own share image, not the site-wide one (#131)
+          for s in graenseoverskridende laer-hinanden-at-kende; do
+            grep -q "og:image\" content=\"https://snakkespil.dk/spoergsmaal/$s/opengraph-image" "out/spoergsmaal/$s/index.html" || { echo "$s: lost its own og:image"; exit 1; }
+          done
 
       - name: New site pages (app, dinner, not-therapy) and the menu
         run: |

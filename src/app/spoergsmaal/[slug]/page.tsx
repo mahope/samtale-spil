@@ -37,8 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: url, languages: text ? deckLanguages(slug) : undefined },
-    // Decks get their own share image from ./opengraph-image.tsx; pages without one fall back to the site image
-    openGraph: { ...(text ? ogWithoutImage : OG_BASE), url, title, description },
+    // Decks and curated pages both get their own share image from ./opengraph-image.tsx
+    openGraph: { ...ogWithoutImage, url, title, description },
   };
 }
 
