@@ -195,6 +195,27 @@ describe("(c) bought and restored", () => {
     expect(store.getState().notice).toBe("nothing-to-restore");
   });
 
+  // RevenueCat knows the original app version only after a purchase or a restore, not at a fresh install's first start
+  it.each([
+    [LAST_FREE_IOS_BUILD, true, "restored"],
+    [LAST_FREE_IOS_BUILD + 1, false, "nothing-to-restore"],
+  ])("a restore on a reinstalled iPhone that first got build %i: legacy is %s", async (build_, legacy, notice) => {
+    let restored = false;
+    const gateway = fakeGateway({
+      restore: async () => {
+        restored = true;
+        return false;
+      },
+      ownership: async () => ({ owned: false, originalAppVersion: restored ? String(build_) : null }),
+    });
+    const { store } = build({ createGateway: async () => gateway });
+    await store.start();
+    expect(lockedNow(store)).toHaveLength(LOCKED_DECK_IDS.length);
+    await store.restore();
+    expect(store.getState()).toMatchObject({ legacy, notice, busy: "none" });
+    expect(lockedNow(store)).toHaveLength(legacy ? 0 : LOCKED_DECK_IDS.length);
+  });
+
   it("says when the restore itself fails", async () => {
     const gateway = fakeGateway({
       restore: async () => {
