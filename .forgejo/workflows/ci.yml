@@ -139,6 +139,18 @@ jobs:
           grep -rqE '"adult-[0-9]+"' out/ || { echo "guard finds no adult cards in the web build"; exit 1; }
           # the dares (hot-N) belong to the Snakkespil 18+ app only (issue #57)
           if grep -rqE '"hot-[0-9]+"' out/; then echo "18+-app dares in the web build"; exit 1; fi
+      - name: App promotion has live store links, no "coming soon", app links and a QR code
+        run: |
+          set -euo pipefail
+          for f in out/app/index.html out/index.html; do
+            grep -q 'apps.apple.com/dk/app/id6825365746' "$f" || { echo "no App Store link in $f"; exit 1; }
+            grep -q 'id=dk.mahoje.snakkespil' "$f" || { echo "no Google Play link in $f"; exit 1; }
+          done
+          if grep -rqE 'Kommer snart|Indtil da' out/ --include=*.html; then echo "coming soon left on the website"; exit 1; fi
+          grep -q 'name="apple-itunes-app"' out/index.html || { echo "no Smart App Banner tag"; exit 1; }
+          grep -q 'aria-label="QR-kode til appen' out/app/index.html || { echo "no QR code on /app/"; exit 1; }
+          grep -q 'dk.snakkespil.app' out/.well-known/apple-app-site-association || { echo "apple-app-site-association is missing"; exit 1; }
+          grep -q 'dk.mahoje.snakkespil' out/.well-known/assetlinks.json || { echo "assetlinks.json is missing"; exit 1; }
       - name: Verify nginx config
         run: |
           set -euo pipefail
@@ -309,6 +321,10 @@ jobs:
           # no Danish cards or UI words in the English client code or pages
           if grep -rlqE 'categoryId:"dybe",text:"Hvis|Tryk for at vende|Næste kort' out/; then echo "Danish text in the English build"; exit 1; fi
           if grep -rqE '"adult-[0-9]+"' out/; then echo "adult cards in the English build"; exit 1; fi
+          if grep -rqE 'Coming soon|Until then' out/ --include=*.html; then echo "coming soon left on the English website"; exit 1; fi
+          grep -q 'apps.apple.com/app/id6825365746' out/app/index.html || { echo "no App Store link on the English /app/"; exit 1; }
+          grep -q 'id=dk.mahoje.snakkespil' out/app/index.html || { echo "no Google Play link on the English /app/"; exit 1; }
+          grep -q 'aria-label="QR code for the app' out/app/index.html || { echo "no QR code on the English /app/"; exit 1; }
 
       - name: 18+ app build is the app shell behind the age gate
         run: |

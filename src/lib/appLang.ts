@@ -69,6 +69,31 @@ export function notificationTarget(url: string, base: string = APP_BASE): { push
   return { load: asFile(full) };
 }
 
+/** The games the website's links open in the app (universal links: assetlinks.json, the apple-app-site-association file and the Android intent filter say the same) */
+export const DEEP_LINK_HOSTS: Record<string, { lang: AppLang; prefix: string }> = {
+  "snakkespil.dk": { lang: "da", prefix: "/spil/" },
+  "www.snakkespil.dk": { lang: "da", prefix: "/spil/" },
+  "goodtalkcards.com": { lang: "en", prefix: "/play/" },
+  "www.goodtalkcards.com": { lang: "en", prefix: "/play/" },
+};
+
+/**
+ * What opening a website link in the installed app does: https://snakkespil.dk/spil/trappen/ opens that
+ * game in the Danish half, https://goodtalkcards.com/play/guess/ in the English one. Any other link
+ * (or another host) leaves the app where it is.
+ */
+export function deepLinkTarget(link: string, base: string = APP_BASE): { push: string } | { load: string } | null {
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return null;
+  }
+  const host = url.protocol === "https:" ? DEEP_LINK_HOSTS[url.hostname] : undefined;
+  if (!host || !url.pathname.startsWith(host.prefix)) return null;
+  return notificationTarget(`/${host.lang}${url.pathname}${url.search}`, base);
+}
+
 interface StartWindow {
   location: { pathname: string; search: string; hash: string; replace(url: string): void };
   localStorage: { getItem(key: string): string | null };

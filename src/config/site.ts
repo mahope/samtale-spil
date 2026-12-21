@@ -16,17 +16,10 @@ export const OG_BASE = {
   ...(site.lang !== "da" && { images: [{ url: "/og.png", width: 1200, height: 630 }] }),
 };
 
-/** Store availability is independent for each locale and platform. */
-export const STORES_LIVE = { ios: site.lang === "da", android: false };
-
-/** Store links to show on the website: null for a store that is not live (yet). */
-export const APP_STORE_LINKS = {
-  ios: STORES_LIVE.ios ? site.apps.ios : null,
-  android: STORES_LIVE.android ? site.apps.android : null,
-};
-
-/** The app's own build (APP_BUILD=1) should not advertise the app or link to /app/ */
-export const SHOW_APP_PROMO = process.env.APP_BUILD !== "1";
+// The store flags live in src/config/stores.ts, which imports no question data: client components
+// (AppBanner, AppNudge, StoreButtons) import them from there, or every Danish card ends up in the
+// English bundles (CI greps the English builds for Danish cards).
+export { STORES_LIVE, APP_STORE_LINKS, SHOW_APP_PROMO } from "./stores";
 
 /** Totals derived from the question data, so copy never drifts from reality. */
 export const CATEGORY_COUNT = categories.length;
