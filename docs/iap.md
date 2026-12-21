@@ -92,7 +92,7 @@ Eventnavnene står i `src/purchases/events.ts` og følger den låste eventkontra
 
 ## Familiedeling (iOS)
 
-Ingen kode. Familiedeling er en indstilling på selve In-App Purchase-produktet i **App Store Connect** (produktet `snakkespil_alle` > Family Sharing > Turn On). RevenueCat læser familiemedlemmernes adgang som almindelig entitlement, så appen er uændret. **Slås til af Mads/hovedsessionen; kan ikke slås fra igen, når den først er på.** Google Play har sin egen familiebibliotek-indstilling for engangsprodukter, som styres i Play Console.
+Ingen kode. Familiedeling er en indstilling på selve In-App Purchase-produktet i **App Store Connect** (produktet `snakkespil_alle` > Family Sharing > Turn On). RevenueCat læser familiemedlemmernes adgang som almindelig entitlement, så appen er uændret. **Slået til 21/12-2026** (Mads' beslutning) via App Store Connect API'et (`PATCH /v2/inAppPurchases/<id>`, `familySharable: true`); det kan ikke slås fra igen. Appens tekster nævner ikke deling, så intet er ændret i appen. Google Play har sin egen familiebibliotek-indstilling for engangsprodukter, som styres i Play Console.
 
 ## Tekster til App Store Connect (In-App Purchase)
 
