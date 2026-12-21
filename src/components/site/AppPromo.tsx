@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SHOW_APP_PROMO } from "@/config/site";
+import { SHOW_APP_PROMO } from "@/config/stores";
 import type { StorePlacement } from "@/config/stores";
 import { site } from "@/locale/site";
 import { StoreButtons } from "./StoreButtons";

@@ -2,8 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { SHOW_APP_PROMO, APP_STORE_LINKS } from "@/config/site";
-import { storeUrl } from "@/config/stores";
+import { APP_STORE_LINKS, SHOW_APP_PROMO, storeUrl } from "@/config/stores";
 import { site } from "@/locale/site";
 import { track } from "@/utils/track";
 import { BANNER_KEY, BANNER_PAUSE_MS, isPaused, pause } from "@/lib/appPromo";

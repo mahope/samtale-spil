@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SHOW_APP_PROMO } from "@/config/site";
+import { SHOW_APP_PROMO } from "@/config/stores";
 import { site } from "@/locale/site";
 import { NUDGE_EVENT } from "@/lib/appPromo";
 import { track } from "@/utils/track";

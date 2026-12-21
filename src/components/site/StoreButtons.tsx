@@ -1,5 +1,5 @@
 import { DeviceStoreButtons } from "./DeviceStoreButtons";
-import { APP_STORE_LINKS, SHOW_APP_PROMO } from "@/config/site";
+import { APP_STORE_LINKS, SHOW_APP_PROMO } from "@/config/stores";
 import type { StorePlacement } from "@/config/stores";
 
 export type StoreTexts = { ios: string; android: string };

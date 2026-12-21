@@ -1,5 +1,17 @@
 import { site } from "@/locale/site";
 
+/** Store availability is independent for each platform (both live since 9/11-2026 and the Play release). */
+export const STORES_LIVE = { ios: true, android: true };
+
+/** Store links to show on the website: null for a store that is not live (yet). */
+export const APP_STORE_LINKS = {
+  ios: STORES_LIVE.ios ? site.apps.ios : null,
+  android: STORES_LIVE.android ? site.apps.android : null,
+};
+
+/** The app's own build (APP_BUILD=1) should not advertise the app or link to /app/ */
+export const SHOW_APP_PROMO = process.env.APP_BUILD !== "1";
+
 /** Where on the website a store link sits: the `placement` property of the click event and the campaign in the store URL. */
 export const STORE_PLACEMENTS = ["banner", "footer", "app-side", "efter-10-kort", "quiz", "36"] as const;
 export type StorePlacement = (typeof STORE_PLACEMENTS)[number];
