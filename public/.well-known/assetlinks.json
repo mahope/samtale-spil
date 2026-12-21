@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "dk.mahoje.snakkespil",
-      "sha256_cert_fingerprints": ["PLAY_APP_SIGNING_SHA256_FINGERPRINT"]
+      "sha256_cert_fingerprints": ["25:76:70:EB:99:25:6B:25:43:5C:B8:D1:90:DA:79:9E:D7:AF:30:83:20:56:D7:91:A3:6D:77:00:5F:BB:69:E4"]
     }
   }
 ]
