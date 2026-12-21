@@ -16,7 +16,7 @@ More people should be able to try and buy "Alle bunker", and Android gets the pu
 - A better purchase screen: example cards from the locked decks, every deck with its card count (from the data), "one-time purchase, no subscription", Restore purchase, and the price from the store
 - A note on the purchase screen through 6 January 2027 (all eight languages): the New Year price ends and the price goes up afterwards. It disappears by itself from 7 January and never shows a "normal" price
 - Purchase funnel events in Umami: screen shown (with where from: fourth card, locked deck or More), buy click, purchase completed, purchase cancelled or failed, restore, and trial card turned. No personal data
-- The store review sheet (`@capacitor-community/in-app-review` 8.0.0), at a good moment only: after the third deck played through or on the fifth day of use, at most once every 60 days and never right after the purchase screen or a purchase. Apps only
+- The store review sheet (`@capacitor-community/in-app-review` 8.0.0), at a good moment only: asked when a deck is played through, once that is the third deck or the fifth day of use has passed, at most once every 60 days and never right after the purchase screen or a purchase. Apps only
 - Purchase texts for the new parts in all eight app languages, checked by tests
 - Android: the BILLING permission is stated in the manifest, and Android users of 2.1.x are grandfathered the same way as on iOS (tested)
 
