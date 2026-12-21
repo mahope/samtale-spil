@@ -37,7 +37,7 @@ export function DeviceStoreButtons({ texts, tone, links, placement }: {
         <li key={s.store}>
           <a
             href={s.href}
-            onClick={() => track("App butik klik", { butik: s.store, placement })}
+            onClick={() => track("app_butik_klik", { butik: s.store, placering: placement })}
             className={`inline-flex min-h-12 items-center gap-2.5 rounded-xl px-5 font-semibold ${
               tone === "filt" ? "bg-white text-bord-dyb hover:bg-white/90" : "bg-blaek text-papir hover:opacity-90"
             }`}

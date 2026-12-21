@@ -46,9 +46,9 @@ describe('store devices', () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Desktop');
     render(<DeviceStoreButtons {...props} placement="app-side" />);
     fireEvent.click(screen.getByRole('link', { name: 'Hent på Google Play' }));
-    expect(track).toHaveBeenCalledWith('App butik klik', expect.objectContaining({ butik: 'android', placement: 'app-side' }));
+    expect(track).toHaveBeenCalledWith('app_butik_klik', expect.objectContaining({ butik: 'android', placering: 'app-side' }));
     fireEvent.click(screen.getByRole('link', { name: 'Hent i App Store' }));
-    expect(track).toHaveBeenCalledWith('App butik klik', expect.objectContaining({ butik: 'ios', placement: 'app-side' }));
+    expect(track).toHaveBeenCalledWith('app_butik_klik', expect.objectContaining({ butik: 'ios', placering: 'app-side' }));
   });
   it('omits promotions from APP_BUILD=1', async () => {
     vi.stubEnv('APP_BUILD', '1');

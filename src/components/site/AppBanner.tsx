@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { SHOW_APP_PROMO, APP_STORE_LINKS } from "@/config/site";
 import { storeUrl } from "@/config/stores";
@@ -28,14 +28,17 @@ export function AppBanner() {
   const pathname = usePathname() ?? "";
   const eligible = useSyncExternalStore(subscribeNever, shouldShow, hiddenOnServer);
   const [closed, setClosed] = useState(false);
-  if (!SHOW_APP_PROMO || !texts || !eligible || closed || /^\/app\/?$/.test(pathname)) return null;
+  const visible = SHOW_APP_PROMO && !!texts && eligible && !closed && !/^\/app\/?$/.test(pathname);
+  useEffect(() => {
+    if (visible) track("app_banner_vist", { placering: "banner" });
+  }, [visible]);
+  if (!visible || !texts) return null;
 
   const android = detectStoreDevice(navigator.userAgent, navigator.maxTouchPoints) === "android" && APP_STORE_LINKS.android;
   const href = android ? storeUrl(APP_STORE_LINKS.android as string, "android", "banner") : "/app/?ref=banner";
   const close = () => {
     pause(BANNER_KEY);
     setClosed(true);
-    track("App banner lukket");
   };
 
   return (
@@ -53,7 +56,7 @@ export function AppBanner() {
         </div>
         <a
           href={href}
-          onClick={() => track(android ? "App butik klik" : "App banner klik", android ? { butik: "android", placement: "banner" } : { placement: "banner" })}
+          onClick={android ? () => track("app_butik_klik", { butik: "android", placering: "banner" }) : undefined}
           className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-blaek px-5 text-[0.95rem] font-semibold text-papir hover:opacity-90"
         >
           {android ? texts.android : texts.more}

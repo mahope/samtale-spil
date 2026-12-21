@@ -70,11 +70,16 @@ describe('AppNudge', () => {
   afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.resetModules(); });
 
   it('shows nothing until the tenth card, then a closable box that is not shown again within 7 days', () => {
+    const track = vi.fn();
+    (window as unknown as { umami: { track: typeof track } }).umami = { track };
     render(<AppNudge />);
     for (let i = 0; i < 9; i++) act(() => cardTurned());
     expect(screen.queryByText('Få kortene i appen')).toBeNull();
+    expect(track).not.toHaveBeenCalled();
     act(() => cardTurned());
     expect(screen.getByText('Få kortene i appen')).not.toBeNull();
+    expect(track).toHaveBeenCalledTimes(1);
+    expect(track).toHaveBeenCalledWith('app_skub_vist', expect.anything());
     expect(screen.getByRole('link', { name: 'Hent i App Store' }).getAttribute('href')).toContain('ct=efter-10-kort');
 
     fireEvent.click(screen.getByRole('button', { name: 'Luk' }));
@@ -85,6 +90,8 @@ describe('AppNudge', () => {
     window.sessionStorage.clear();
     for (let i = 0; i < NUDGE_AFTER_CARDS + 2; i++) act(() => cardTurned());
     expect(screen.queryByText('Få kortene i appen')).toBeNull();
+    expect(track).toHaveBeenCalledTimes(1);
+    delete (window as { umami?: unknown }).umami;
   });
 
   it('is not rendered in the app build, and the event does nothing there', async () => {

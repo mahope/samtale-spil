@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { SHOW_APP_PROMO } from "@/config/site";
 import { site } from "@/locale/site";
 import { NUDGE_EVENT } from "@/lib/appPromo";
+import { track } from "@/utils/track";
 import { StoreButtons } from "./StoreButtons";
 
 /**
@@ -17,7 +18,10 @@ export function AppNudge() {
 
   useEffect(() => {
     if (!SHOW_APP_PROMO) return;
-    const show = () => setOpen(true);
+    const show = () => {
+      setOpen(true);
+      track("app_skub_vist");
+    };
     window.addEventListener(NUDGE_EVENT, show);
     return () => window.removeEventListener(NUDGE_EVENT, show);
   }, []);

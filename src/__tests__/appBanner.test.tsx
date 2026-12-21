@@ -13,9 +13,35 @@ function device(ua: string, touch = 0) {
   Object.defineProperty(navigator, 'maxTouchPoints', { value: touch, configurable: true });
 }
 
+function umami() {
+  const track = vi.fn();
+  (window as unknown as { umami: { track: typeof track } }).umami = { track };
+  return track;
+}
+
 describe('AppBanner', () => {
   beforeEach(() => { window.localStorage.clear(); pathname = '/spoergsmaal/parforhold/'; });
-  afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); delete (window as { umami?: unknown }).umami; });
+
+  it('sends app_banner_vist when shown and app_butik_klik for the Google Play link (event contract)', () => {
+    const track = umami();
+    device('Mozilla/5.0 (Linux; Android 14; Pixel 8)', 5);
+    render(<AppBanner />);
+    expect(track).toHaveBeenCalledWith('app_banner_vist', expect.objectContaining({ placering: 'banner' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Hent på Google Play' }));
+    expect(track).toHaveBeenCalledWith('app_butik_klik', expect.objectContaining({ butik: 'android', placering: 'banner' }));
+    expect(track.mock.calls.map((c) => c[0])).toEqual(['app_banner_vist', 'app_butik_klik']);
+  });
+  it('sends no events when it is not shown, and no store click from desktop', () => {
+    const track = umami();
+    device('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 5);
+    render(<AppBanner />).unmount();
+    expect(track).not.toHaveBeenCalled();
+    device('Mozilla/5.0 (X11; Linux x86_64)');
+    render(<AppBanner />);
+    fireEvent.click(screen.getByRole('link', { name: 'Læs om appen' }));
+    expect(track.mock.calls.map((c) => c[0])).toEqual(['app_banner_vist']);
+  });
 
   it('renders nothing on the server, so the page cannot shift', () => {
     expect(renderToString(<AppBanner />)).toBe('');

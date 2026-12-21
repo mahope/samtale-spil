@@ -159,7 +159,7 @@ Efter ændring: tjek `https://snakkespil.dk/.well-known/apple-app-site-associati
 
 ## Web til app: butikslinks og måling (J2)
 
-Butiks-URL'erne står kun i `src/locales/<sprog>/site.ts` (`apps`); `storeUrl()` i `src/config/stores.ts` lægger kampagnen på: App Store `ct=<placement>` (og `pt=<provider token>`, når `APPLE_PROVIDER_TOKEN` er sat, den findes ikke i repoet), Play `referrer=utm_source%3D<domæne>%26utm_medium%3Dweb%26utm_campaign%3D<placement>`. Placeringer: `banner`, `footer`, `app-side`, `efter-10-kort`, `quiz`, `36`. Klik er Umami-eventet `App butik klik` (`butik`, `placement`); banneret på computer går til `/app/` og tæller som `App banner klik`, og lukning som `App banner lukket`.
+Butiks-URL'erne står kun i `src/locales/<sprog>/site.ts` (`apps`); `storeUrl()` i `src/config/stores.ts` lægger kampagnen på: App Store `ct=<placement>` (og `pt=<provider token>`, når `APPLE_PROVIDER_TOKEN` er sat, den findes ikke i repoet), Play `referrer=utm_source%3D<domæne>%26utm_medium%3Dweb%26utm_campaign%3D<placement>`. Placeringer: `banner`, `footer`, `app-side`, `efter-10-kort`, `quiz`, `36`. Klik er Umami-eventet `app_butik_klik` (`butik`, `placering`). Banneret sender `app_banner_vist` (`placering: banner`), når det vises, og boksen efter 10 kort sender `app_skub_vist`. Banneret på computer går til `/app/?ref=banner`, så det klik ses som sidevisning med `ref`; lukning måles ikke.
 
 ## Screenshots
 
