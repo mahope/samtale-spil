@@ -34,6 +34,10 @@ Apparne er gratis med 14 bunker og alle spil, og ét engangskøb, »Alle bunker�
 
 To bunker i `src/data/questions/saeson.ts`, på alle 8 app-sprog (`src/locales/<kode>/decks/seasonal.ts`, kort-id'er `nytaar-N` og `s36-N`). »Nytår« (`nytaar`) er gratis overalt; datoerne står kun i `src/lib/nytaar.ts`: fremhævet øverst i Spil/Play-fanen og på forsiderne 26/12-6/1 (`NytaarSpotlight`, datoen læses i browseren), Dagens spørgsmål og Ugens kort trækker kun fra bunken 26/12-1/1 (`dagensPulje`, aldrig ellers), og påmindelsen 31/12 har en nytårstitel (`reminders.newYearsEve`). »36 spørgsmål« (`36-spoergsmaal`) er omformuleret efter Aron et al. (1997) og står på den betalte liste i apperne, men er gratis på websitene, hvor `/36-spoergsmaal/` og `/36-questions/` (`StudyLanding`, hreflang i `alternates.ts`) forklarer studiet. Siderne har et appbanner-område (`data-app-promo="36"`), som J2's `AppPromo` kan overtage.
 
+## Juleaften (2.3.0)
+
+To gratis bunker i `src/data/questions/jul.ts`, på alle 8 app-sprog (`src/locales/<kode>/decks/jul.ts`, kort-id'er `julboern-N` og `julvoksne-N`): »Juleaften med børn« (`juleaften-boern`, børn fra ca. 5, også spørgsmål børnene stiller de voksne og små opgaver) og »Juleaften uden børn« (`juleaften-uden-boern`, ikke 18+, kan bruges med svigerforældre, forsigtigt om svær jul og aldrig som første kort). Ingen gaver, julemand, penge eller tab som tvungne emner (testen i `src/__tests__/jul.test.ts` vogter det). Begge står på den gratis liste i `src/purchases/entitlements.ts`. Datoerne står kun i `src/lib/jul.ts`: fremhævning 21/12-25/12 (`JulSpotlight`, `JulSpotlightDa`, `src/intl/JulSpotlightIntl.tsx`; nytårsbunken overtager 26/12), Dagens spørgsmål 24/12 (25/12 på intl, parameteren `intl` i `dagensPulje`), påmindelsen 24/12 har en julehilsen (`reminders.christmasEve`). Landingssiderne `/juleaften/` og `/christmas/` er `JulLanding` med OG-billede fra `renderJulOgImage`; hreflang i `julLanguages`.
+
 ## Arbejdsgang uden aftryk på PC'en
 
 Byg aldrig lokalt. Rediger og commit lokalt; byg og test på agent-worker (Tailscale) eller i CI:
