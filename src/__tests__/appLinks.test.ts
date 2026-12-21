@@ -72,7 +72,6 @@ describe('.well-known files', () => {
     const entitlements = readFileSync(join(root, 'ios/App/App/App.entitlements'), 'utf8');
     expect(entitlements).toContain('applinks:snakkespil.dk');
     expect(entitlements).toContain('applinks:goodtalkcards.com');
-    expect(readFileSync(join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8')).toContain('CODE_SIGN_ENTITLEMENTS = App/App.entitlements');
   });
   it('nginx serves both files as JSON from their exact paths', () => {
     const conf = readFileSync(join(root, 'deploy/nginx.conf'), 'utf8');

@@ -146,14 +146,14 @@ Appen indeholder ingen voksenkort. Et par kort i de almindelige bunker nævner d
 Delene, som skal sige det samme:
 
 - `public/.well-known/apple-app-site-association` (iOS, `appIDs`: `<Team-ID>.dk.snakkespil.app`) og `public/.well-known/assetlinks.json` (Android, `dk.mahoje.snakkespil`). nginx serverer begge som `application/json` fra den præcise sti uden redirect (`deploy/nginx.conf`); begge hjemmesider får filerne, for de ligger i `public/`.
-- iOS: `ios/App/App/App.entitlements` (`applinks:snakkespil.dk`, `applinks:goodtalkcards.com`), sat som `CODE_SIGN_ENTITLEMENTS` i projektet.
+- iOS: `ios/App/App/App.entitlements` (`applinks:snakkespil.dk`, `applinks:goodtalkcards.com`). Filen er **endnu ikke sat** som `CODE_SIGN_ENTITLEMENTS` i `project.pbxproj`: App Store-profilen, som `scripts/store/ios-release.sh` genbruger, har ikke Associated Domains, så et signeret master-build ville fejle og stoppe 2.3.0. Linjen `CODE_SIGN_ENTITLEMENTS = App/App.entitlements;` tilføjes i begge App-konfigurationer (Debug og Release), når punkt 3 nedenfor er gjort.
 - Android: to intent-filtre med `android:autoVerify="true"` i `AndroidManifest.xml` (`/spil/` på snakkespil.dk, `/play/` på goodtalkcards.com).
 
 **Pladsholdere, der skal skiftes, før dybe links virker:**
 
 1. `APPLE_TEAM_ID` i `apple-app-site-association`: Apple Developer, Membership, Team ID (10 tegn). Findes ikke i repoet.
 2. `PLAY_APP_SIGNING_SHA256_FINGERPRINT` i `assetlinks.json`: Play Console, appen `dk.mahoje.snakkespil`, Konfigurer, App-integritet, App-signeringsnøgle, SHA-256-certifikatfingeraftryk (med kolon). Det er Googles nøgle, ikke upload-nøglen; har du også en intern-test-nøgle, så tilføj dens fingeraftryk ved siden af.
-3. Associated Domains skal slås til på App ID'et `dk.snakkespil.app` i Apple Developer (og profilen genskabes), ellers afviser signeringen entitlementet.
+3. Associated Domains skal slås til på App ID'et `dk.snakkespil.app` i Apple Developer. Den eksisterende App Store-profil (»Snakkespil App Store <cert>«) har ikke capabilityen, så den skal genskabes; slet den i Apple Developer, så laver `ios-release.sh` en ny ved næste build. Sæt derefter `CODE_SIGN_ENTITLEMENTS` i projektet (se ovenfor); før det afviser signeringen entitlementet.
 
 Efter ændring: tjek `https://snakkespil.dk/.well-known/apple-app-site-association` og `https://goodtalkcards.com/.well-known/assetlinks.json` med `curl -i` (status 200, `content-type: application/json`, ingen redirect), og for Android `adb shell pm get-app-links dk.mahoje.snakkespil` (alle fire domæner `verified`).
 
