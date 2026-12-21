@@ -5,6 +5,8 @@
  * - "Dagens spørgsmål" draws from the "Nytår" deck 26 December to 1 January.
  * - The reminder on 31 December gets a New Year title.
  */
+import { erJulDeck, erJulekort } from "@/lib/jul";
+
 export const NYTAAR_DECK = "nytaar";
 
 const monthDay = (key: string): string => key.slice(5, 10);
@@ -27,11 +29,18 @@ export function erNytaarsaften(key: string): boolean {
 }
 
 /**
- * The cards "Dagens spørgsmål" may draw from on a day: only the New Year deck on the New Year days, and never
- * that deck otherwise. Falls back to the whole pool when a pool has no such cards (a language without the deck).
+ * The cards "Dagens spørgsmål" may draw from on a day: only the New Year deck on the New Year days, only the two
+ * Juleaften decks on 24 December (also 25 December where `intl` is true, src/lib/jul.ts), and never those decks
+ * otherwise. Falls back to the whole pool when a pool has no such cards (a language without the decks).
  */
-export function dagensPulje<T>(key: string, pool: T[], deckOf: (item: T) => string): T[] {
+export function dagensPulje<T>(key: string, pool: T[], deckOf: (item: T) => string, intl = false): T[] {
   const nytaar = erNytaarsKort(key);
-  const picked = pool.filter((item) => (deckOf(item) === NYTAAR_DECK) === nytaar);
+  const jul = erJulekort(key, intl);
+  const picked = pool.filter((item) => {
+    const deck = deckOf(item);
+    const seasonal = deck === NYTAAR_DECK || erJulDeck(deck);
+    if (!nytaar && !jul) return !seasonal;
+    return (nytaar && deck === NYTAAR_DECK) || (jul && erJulDeck(deck));
+  });
   return picked.length > 0 ? picked : pool;
 }

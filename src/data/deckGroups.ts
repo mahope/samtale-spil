@@ -21,7 +21,7 @@ export const deckGroups: DeckGroup[] = [
   {
     id: "familie",
     title: "Familien",
-    decks: ["familie", "boern", "foelelseskort", "familiehistorier", "nye-foraeldre", "foraeldre-igen", "barndom", "hoejtider", "nytaar"],
+    decks: ["familie", "boern", "foelelseskort", "familiehistorier", "nye-foraeldre", "foraeldre-igen", "barndom", "hoejtider", "nytaar", "juleaften-boern", "juleaften-uden-boern"],
   },
   { id: "venner", title: "Venner, fest og arbejde", decks: ["venner", "sjove", "dilemmaer", "kollegaer"] },
   {

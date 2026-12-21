@@ -30,6 +30,7 @@ export const FAMILY_FRIENDLY_DECKS = new Set([
   "udskolingen",
   "spejder",
   "nytaar",
+  "juleaften-boern",
 ]);
 
 /** Decks that suit colleagues: nothing about partners, family secrets or the body */
