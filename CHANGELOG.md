@@ -30,6 +30,7 @@ More people should be able to try and buy "Alle bunker", and Android gets the pu
 - `<meta name="apple-itunes-app">` with `app-argument` on both websites
 - `/app/` landing pages (da, en): three benefits, store buttons, a QR code drawn as SVG at build time (`src/lib/qr.ts`, no package and no external service) and an FAQ with "Er appen gratis?"
 - Deep links: `public/.well-known/apple-app-site-association` and `assetlinks.json` (placeholders for Team ID and Play signing fingerprint, see docs/app-butikker.md), the iOS Associated Domains entitlement file (not wired into signing until the capability is on for the App ID), the Android intent filters with `autoVerify`, nginx serving both files as JSON, and the app opening `snakkespil.dk/spil/…` and `goodtalkcards.com/play/…` in the right half (`deepLinkTarget`)
+- Store texts for 2.3.0 in all eight app languages as files under `store/` (App Store and Google Play fields, the purchase "Alle bunker"), a limits check (`bun run check:store`, tested) and a screenshot script (`scripts/store/screenshots.mjs`). No app code changed
 
 ### Changed
 - Locked decks on the shelves now open the deck (with the trial) instead of going straight to the purchase screen
