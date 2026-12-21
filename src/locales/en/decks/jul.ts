@@ -58,7 +58,7 @@ export const jul: Record<string, LocaleDeck> = {
   "juleaften-uden-boern": {
     slug: "christmas-questions-for-adults",
     name: "Christmas without Kids",
-    description: "For couples, friends and grown-up families: traditions, memories, the year and what Christmas means",
+    description: "For couples, friends and grown-ups: traditions, memories and the year that went",
     mark: "Ju",
     seoTitle: "Christmas Questions for Adults: 38 Cards for the Table",
     metaDescription: "38 free Christmas conversation cards for adults: traditions, memories, the year that went and gratitude. Not 18+, so they work at a table with the in-laws too.",

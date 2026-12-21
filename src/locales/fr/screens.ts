@@ -85,7 +85,9 @@ export const screens: Screens = {
     appearance: "Apparence",
     appearanceFooter: "Les réglages sont enregistrés sur ce téléphone uniquement.",
   },
-  reminders: { daily: "La question du jour", weekly: "La carte de la semaine", newYearsEve: "Bonne année" },
+  reminders: { daily: "La question du jour", weekly: "La carte de la semaine", newYearsEve: "Bonne année", christmasEve: "Joyeux Noël" },
+  /** Le projecteur Noël sur l'onglet Jouer et la page d'accueil, du 21 au 25 décembre (src/lib/jul.ts) ; les jeux portent leurs propres descriptions */
+  christmas: { title: "Réveillon de Noël", text: "Deux jeux gratuits pour la soirée : un pour les familles avec enfants et un pour les adultes.", play: "Jouer" },
   /** Le projecteur Nouvel An sur l'onglet Jouer et la page d'accueil, du 26 décembre au 6 janvier (src/lib/nytaar.ts) */
   newYear: { title: "Réveillon du Nouvel An", text: "Un jeu pour passer à la nouvelle année : regarder en arrière, regarder devant et parler autour de la table.", play: "Jouer au Nouvel An" },
   year: {

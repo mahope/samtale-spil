@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { DeckBack } from "@/components/deck/DeckParts";
 import { GroupedDecks } from "@/components/deck/GroupedDecks";
 import { NytaarSpotlight } from "@/components/NytaarSpotlight";
+import { JulSpotlightDa } from "@/components/JulSpotlightDa";
 import { danishDateKey } from "@/lib/dagDato";
 import { ChooserTools } from "./ChooserTools";
 import { modes } from "./modes";
@@ -35,6 +36,7 @@ export default function ChooserPage() {
           <ChooserTools />
         </div>
 
+        <JulSpotlightDa flush />
         <NytaarSpotlight
           buildKey={danishDateKey(new Date())}
           href="/spil/nytaar/"

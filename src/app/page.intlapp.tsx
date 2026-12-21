@@ -5,6 +5,7 @@ import { DeckBack } from "@/components/deck/DeckParts";
 import { intlDeckById, intlDecks, intlGroups } from "@/intl/data";
 import { PickForUs } from "@/intl/app/PickForUs";
 import { NytaarSpotlight } from "@/components/NytaarSpotlight";
+import { JulSpotlightIntl } from "@/intl/JulSpotlightIntl";
 import { danishDateKey } from "@/lib/dagDato";
 import { ui } from "@/locale/ui";
 import { screens } from "@/locale/screens";
@@ -22,6 +23,7 @@ const modes = [
 export default function PlayTab() {
   return (
     <AppScreen title={t.title} route="forside">
+      <JulSpotlightIntl variant="app" />
       <NytaarSpotlight
           buildKey={danishDateKey(new Date())}
           href={`/play/${intlDeckById.get("nytaar")!.slug}/`}
