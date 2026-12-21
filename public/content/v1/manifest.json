@@ -1,0 +1,2832 @@
+{
+  "contentVersion": 1,
+  "contentHash": "a3f75783522f9953bd7e0a282633eeb666e47bc439e9977af39e22cd37b12b61",
+  "locales": {
+    "da": [
+      {
+        "id": "parforhold",
+        "name": "Parforhold",
+        "description": "Til jer to, når I vil tale om andet end hverdagen",
+        "color": "parforhold",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "e60f3b3d97f7da6876986b6fc7db7c052810dc1e65e211d224645df4ae8982a7"
+      },
+      {
+        "id": "familie",
+        "name": "Familie",
+        "description": "Til søndagsmiddagen, bilturen og besøget hos bedsteforældrene",
+        "color": "familie",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "b35083fb6b18b7c07ce756ad00702eac44d0462ab11a9a939430ae1d7796b5c5"
+      },
+      {
+        "id": "intimitet",
+        "name": "Intimitet",
+        "description": "Nære og ærlige spørgsmål til par, der stoler på hinanden",
+        "color": "intimitet",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "a9bd74b4b79c8bc80c67e0f1951a77f299dac422363be99b5138cd07814f9309"
+      },
+      {
+        "id": "fremtid",
+        "name": "Fremtid",
+        "description": "Hvor vil du hen, og hvad håber du at nå?",
+        "color": "fremtid",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "e19cf44920a8cd1c260baa356ab75c980c7c302a77ac64d5fcd102a7a972c47f"
+      },
+      {
+        "id": "fortid",
+        "name": "Fortid",
+        "description": "Historierne fra dengang, og hvad de lærte dig",
+        "color": "fortid",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "4a418ed74b1d22eb7e6d206806f01dfe7e8829d4f49920d311a5633affcbc1ea"
+      },
+      {
+        "id": "sjove",
+        "name": "Sjove",
+        "description": "Lette spørgsmål, der får bordet til at grine",
+        "color": "sjove",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "f0fc6dfa4b83839cd6f8af50169bdbbc0ecb41785d4914f339fd05cde26537c9"
+      },
+      {
+        "id": "dybe",
+        "name": "Dybe",
+        "description": "Personlige spørgsmål, der kræver lidt mod at svare på",
+        "color": "dybe",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "6cd74140a122e93ed0223efa6b0f7ea6659af8bb20c5ffcdffd6ffc98be46468"
+      },
+      {
+        "id": "filosofiske",
+        "name": "Filosofiske",
+        "description": "Store spørgsmål om tid, valg og hvad der er rigtigt",
+        "color": "filosofiske",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "fc82400f865ebe9d94765da64a00bb78609b53852a1b980fc223ae41bf5cce32"
+      },
+      {
+        "id": "barndom",
+        "name": "Barndom",
+        "description": "Legetøj, lugte, lærere og sommerferier",
+        "color": "barndom",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "373895f9fca2401e8b41dfe42a0494e931b98cdc1572037bf3b1a94058e34124"
+      },
+      {
+        "id": "droemme",
+        "name": "Drømme",
+        "description": "Hvis alt var muligt, hvad ville du så?",
+        "color": "droemme",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "6cd8c5b8f42ee4d6d50f373873efd53345d7ad9d626cb427c61135527b2f6e1d"
+      },
+      {
+        "id": "venner",
+        "name": "Venner",
+        "description": "Til vennegruppen, middagen og den lange køretur",
+        "color": "venner",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "ada439c56c7f236d5258739d765979975bed3048069953ce5da586fc3a8791db"
+      },
+      {
+        "id": "foerste-date",
+        "name": "Første date",
+        "description": "Nysgerrige spørgsmål, når I skal lære hinanden at kende",
+        "color": "foerste-date",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "f3c6b1e4d1415b11c721aa08da45739bcb5980162b728b9e7681b44e8ebc8763"
+      },
+      {
+        "id": "boern",
+        "name": "Børn",
+        "description": "Til spisebordet med børn fra 6 til 12 år",
+        "color": "boern",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "966332e46b476c5a3a69b2aa4abec525b4f75986fc8a101e516c19f084f4fac8"
+      },
+      {
+        "id": "kollegaer",
+        "name": "Kollegaer og team",
+        "description": "Til teamdagen, fredagsbaren og det nye hold",
+        "color": "kollegaer",
+        "group": "venner",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "37dada75ce1d716e32e872815c3198534c85db3d94bee171ce62b5683d285bc0"
+      },
+      {
+        "id": "hoejtider",
+        "name": "Højtider",
+        "description": "Til julebordet, nytårsaften, påskefrokosten og fødselsdagen",
+        "color": "hoejtider",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "5ae78af8a7a1e2a4dbe505bb7072ea995b9a4b6ec2e6bf219bb394acd4a40841"
+      },
+      {
+        "id": "selvindsigt",
+        "name": "Selvindsigt",
+        "description": "Til at tænke over alene eller tale om med en, du stoler på",
+        "color": "selvindsigt",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "71859c006039b0a11285515faa717a38977e716ee2a5b0f5bafa803c4e191c61"
+      },
+      {
+        "id": "dilemmaer",
+        "name": "Hvad vil du helst",
+        "description": "Dilemmaer uden rigtige svar, til middagen, bilen og fredagsbaren",
+        "color": "dilemmaer",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "c2b9f0850c8cbd3e77de2deac15f78478255baf10a54eab867b92a9b620e9711"
+      },
+      {
+        "id": "tak",
+        "name": "Tak",
+        "description": "Sig tak for de små og store ting, og hør, hvad de andre sætter pris på",
+        "color": "tak",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "7f8bb9d08e8d872f5d7197ac8bb5b4fb0e6e9f7b9d463f53aeb64ff03a3688cd"
+      },
+      {
+        "id": "kend-din-partner",
+        "name": "Kend din partner",
+        "description": "Gæt den andens svar, hør det rigtige, og spørg videre",
+        "color": "kend-din-partner",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "d78e796ac4a574798ddb8459817f83c417c4ed50a69b1df3d0ede2f21de846c9"
+      },
+      {
+        "id": "gode-nyheder",
+        "name": "Gode nyheder",
+        "description": "Fortæl det, der gik godt, og øv jer i at glæde jer på hinandens vegne",
+        "color": "gode-nyheder",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "7bba84a1a7212dfec89a45a891cc94ed52064432cdf2111e5626144187976612"
+      },
+      {
+        "id": "nyt-og-ukendt",
+        "name": "Nyt og ukendt",
+        "description": "Planer for eventyr i hverdagen og ting, I aldrig har prøvet",
+        "color": "nyt-og-ukendt",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "6a96d83819fa6cf923fb822d02dda4b753fd1d71a01a7e6484029bed8a89da7c"
+      },
+      {
+        "id": "svaere-samtaler",
+        "name": "Svære samtaler",
+        "description": "Til de vigtige snakke, med en fast ramme og plads til pauser",
+        "color": "svaere-samtaler",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "5171280ba41f67e5d5a71f7160ed00e0a23b0d46db0f0acc77aeee4b88000ca8"
+      },
+      {
+        "id": "familiehistorier",
+        "name": "Familiehistorier",
+        "description": "Interview de ældste ved bordet om familiens historie",
+        "color": "familiehistorier",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "046c411c8568b5a857d609d88916ff08d9051c5fd08789c16c1f58b076c570c0"
+      },
+      {
+        "id": "nye-foraeldre",
+        "name": "Nye forældre",
+        "description": "Til jer, der venter eller lige har fået jeres første barn",
+        "color": "nye-foraeldre",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "086d0d5ecd86234c8b474e63033c8bad44474bcdaf63235786906fa713e411bb"
+      },
+      {
+        "id": "foraeldre-igen",
+        "name": "Forældre igen",
+        "description": "Til forældre med flere børn: søskende, retfærdighed og tid til jer to",
+        "color": "foraeldre-igen",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "67e7c5029f71872d2f41774d14c87c018c4b0837ef0079f02a44ce6e151378f9"
+      },
+      {
+        "id": "studieliv",
+        "name": "Studieliv",
+        "description": "Til studiestart, rusturen, studiegruppen og vennerne fra studiet",
+        "color": "studieliv",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "f68594fb0c99143a4879f06fcde8d70b68c652e42bb2ba74e169423118eb3798"
+      },
+      {
+        "id": "gymnasiet",
+        "name": "Gymnasiet",
+        "description": "Til klassen, mentorgruppen og vennerne på STX, HHX, HTX og HF",
+        "color": "gymnasiet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "4118013795b1fea5ba2066d4eebfc348e7a5ed8d188e1208792460e8a11c5140"
+      },
+      {
+        "id": "efterskolen",
+        "name": "Efterskolen",
+        "description": "Til værelset, kontaktgruppen og snakken derhjemme efter efterskoleåret",
+        "color": "efterskolen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "484a99d016471e2b4447deba39182d14e47750d7765840f6a5c6df215cffed5a"
+      },
+      {
+        "id": "indskolingen",
+        "name": "Indskolingen",
+        "description": "Korte, trygge spørgsmål til 0.-3. klasse og klassens tid",
+        "color": "indskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "85463225ac0467408668a64877b4bbdec265ff9a7431ae88a39dbd7f0cc399cb"
+      },
+      {
+        "id": "mellemtrinnet",
+        "name": "Mellemtrinnet",
+        "description": "Spørgsmål til 4.-6. klasse om venskab, retfærdighed og god tone",
+        "color": "mellemtrinnet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "f2cf94c65ca2934f33399b65dd9070c85624d63111222ead3e73cda991a92146"
+      },
+      {
+        "id": "udskolingen",
+        "name": "Udskolingen",
+        "description": "Spørgsmål til 7.-9. klasse om meninger, venskab og fremtid",
+        "color": "udskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "ea9c519da40d3cf6af1689539512cb38fb55a1a7b0cfa972bb2c23dfd3bcc9ed"
+      },
+      {
+        "id": "spejder",
+        "name": "Spejder",
+        "description": "Til patruljen, lejrbålet og lederne: om ansvar, mod, natur og fællesskab",
+        "color": "spejder",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "e189a32f5b25bebabc78dc9c30b52a43c03f005559d584a22e71e8a74c20f050"
+      },
+      {
+        "id": "gilwell",
+        "name": "Gilwell",
+        "description": "Refleksion for spejderledere på Gilwell, i ledergruppen og alene",
+        "color": "gilwell",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "560fc2f2611f2116be1b2b858b204a335f23021b86c071d00c11adc3b107a1f9"
+      },
+      {
+        "id": "foelelseskort",
+        "name": "Følelseskort",
+        "description": "En følelse og to spørgsmål på hvert kort, til børn derhjemme og i klassen",
+        "color": "foelelseskort",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "6009eb22fcf84cd05c6a6096a9748824d9b7a1b7e73546c788a477e1b84f0fb6"
+      },
+      {
+        "id": "nytaar",
+        "name": "Nytår",
+        "description": "Til nytårsaften og årsskiftet: året der gik, forsæt og ønsker og samtalen ved bordet",
+        "color": "nytaar",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "2378d1d776fff7adaf3caccb5a6dd638e91d80fbd532627e0b4c1a0de19f18e1"
+      },
+      {
+        "id": "36-spoergsmaal",
+        "name": "36 spørgsmål",
+        "description": "Tre sæt, der bliver dybere, efter Aron m.fl. (1997). Til to, der vil komme tæt på",
+        "color": "36-spoergsmaal",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "f092eaf512dff782b4a1aed8ce46e1f0f2bd04afb6803c579a087f1fbbfa4313"
+      }
+    ],
+    "en": [
+      {
+        "id": "parforhold",
+        "name": "Couples",
+        "description": "For when you want to talk about more than the daily routine",
+        "color": "parforhold",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "26ec7965816049f453fbb7f32e824a6c388a57d99ab7c39979d9494a2253aaa8"
+      },
+      {
+        "id": "familie",
+        "name": "Family",
+        "description": "For Sunday dinner, road trips and visits to Grandma and Grandpa",
+        "color": "familie",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "8b07b46d28d15ffacbbf6397601f53b242195648161cd2b41c0f1ecd9e9995eb"
+      },
+      {
+        "id": "intimitet",
+        "name": "Intimacy",
+        "description": "Personal questions for couples about closeness and feeling safe together",
+        "color": "intimitet",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "437553d5e4e0eeb53d163cf7c0ea295100bbb964e17cda94aab4e0a4c3f0137e"
+      },
+      {
+        "id": "fremtid",
+        "name": "Future",
+        "description": "Where you're headed and what you're hoping for",
+        "color": "fremtid",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "00d91b1a1aa9b615b145122a0780b57b68a8ae784560c7c1a72847531621afae"
+      },
+      {
+        "id": "fortid",
+        "name": "Memories",
+        "description": "The stories from back then, and what they taught you",
+        "color": "fortid",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "222d6c71c6ca4c29c6a39c5464706f82705f11b9ff467e2f9691f8e37470838f"
+      },
+      {
+        "id": "sjove",
+        "name": "Funny",
+        "description": "Light questions that get the whole table laughing",
+        "color": "sjove",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "6dbf938c15a32b93d416487a6fd258012e3184224ad07be61e6dd0ccd5bb7224"
+      },
+      {
+        "id": "dybe",
+        "name": "Deep",
+        "description": "Questions about life, love, fear and meaning for long talks",
+        "color": "dybe",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "fbbc0313081321f30fc1ac07b2de493980d513ad2a5444ce3d053a73bfbe2491"
+      },
+      {
+        "id": "filosofiske",
+        "name": "Philosophy",
+        "description": "Big questions with no answer key, for people who love a good debate",
+        "color": "filosofiske",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "20923c88bd09c3be16095cef1724ab8e60e7357f94618f10e660be8c58e5683a"
+      },
+      {
+        "id": "barndom",
+        "name": "Childhood",
+        "description": "Toys, smells, teachers and summer vacations",
+        "color": "barndom",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "fcb14b9a6664818dfa4ae450f1300f2e71b368b34cde6a216b4c8693be14f126"
+      },
+      {
+        "id": "droemme",
+        "name": "Dreams",
+        "description": "Big and small dreams, wishes and the things you've always wanted",
+        "color": "droemme",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "624a9adcf90512398479546f5ddc7e0ed22e4535638d8642f6fdc336a3bb3e0a"
+      },
+      {
+        "id": "venner",
+        "name": "Friends",
+        "description": "For your friend group, dinner nights and long car rides",
+        "color": "venner",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "64f49d724ec4d0513172614e251517ac760673be72166bfedaa45072993a2ddf"
+      },
+      {
+        "id": "foerste-date",
+        "name": "First Date",
+        "description": "Easy, curious questions for a first or second date, without the awkward pauses",
+        "color": "foerste-date",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "7b3444d306d6fb7be026cf4459515d7dc8a54d387b35861cb515df3a7539ace0"
+      },
+      {
+        "id": "boern",
+        "name": "Kids",
+        "description": "For the dinner table with kids aged 6 to 12",
+        "color": "boern",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "1f3485ccc1cd80e558a2ed809a74544d035f1fdd26cc3a05c10d3e50b1dccbff"
+      },
+      {
+        "id": "kollegaer",
+        "name": "Coworkers",
+        "description": "For team days, coffee breaks and getting to know the new hire",
+        "color": "kollegaer",
+        "group": "venner",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "447d004e13e01ca06be0d1053de6ab5e0b0fa4ef6e4497ea25edde366c28d389"
+      },
+      {
+        "id": "hoejtider",
+        "name": "Holidays",
+        "description": "For the holiday table, New Year's Eve, Easter and birthdays",
+        "color": "hoejtider",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "68dd6cb7699fe221b8503d4480b0e40134f38d0abc815ea490e962ded8f2421d"
+      },
+      {
+        "id": "selvindsigt",
+        "name": "Self-reflection",
+        "description": "Questions to ask yourself, for your journal or a trusted friend",
+        "color": "selvindsigt",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "44bd4bc0300f06eda7768e9094929638334ae7e0888245e60cd46a7e8ac3c451"
+      },
+      {
+        "id": "dilemmaer",
+        "name": "Would You Rather",
+        "description": "Dilemmas with no right answer, for dinner, road trips and game night",
+        "color": "dilemmaer",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "738c89ed12706e18bdb701fc54b5373c586e10886a456da49491da1538399696"
+      },
+      {
+        "id": "tak",
+        "name": "Gratitude",
+        "description": "Questions about saying thank you, for couples, families and friends",
+        "color": "tak",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "82d9be613290f15b6d3f670d88c2627d2d62b44e1b1219fec1c84533ea09c2f5"
+      },
+      {
+        "id": "kend-din-partner",
+        "name": "Know Your Partner",
+        "description": "Guess the other person's answer, hear the real one, then ask a follow-up",
+        "color": "kend-din-partner",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "ff4f8e13fd7f4b0fe3807f5bb971fa10af02215ae5783e9c0758cb2590dda137"
+      },
+      {
+        "id": "gode-nyheder",
+        "name": "Good News",
+        "description": "Share what's going well and celebrate each other's wins, big and small",
+        "color": "gode-nyheder",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "7f526bfa557728d694ff0a7b753fa7b3161633a7b03167838575f9587856ee23"
+      },
+      {
+        "id": "nyt-og-ukendt",
+        "name": "Something New",
+        "description": "Questions about the things you haven't tried together yet, big and small",
+        "color": "nyt-og-ukendt",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "80e7e0ec5a348f15dcd2ee2f02976269a10ba91bacabe6be77b5f03009ccb5e6"
+      },
+      {
+        "id": "svaere-samtaler",
+        "name": "Hard Talks",
+        "description": "For couples who want to talk about hard things and both feel heard",
+        "color": "svaere-samtaler",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "9bdc7d32743cd7d6316f113787afcfa2264f91cbc66aca4a84598f8c5aeef2c1"
+      },
+      {
+        "id": "familiehistorier",
+        "name": "Family Stories",
+        "description": "Kids interview parents and grandparents about the family's past",
+        "color": "familiehistorier",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "8d29674bb5e0e3612761b90742f73cdd446b84a8b021432167e41a16a9f5252d"
+      },
+      {
+        "id": "nye-foraeldre",
+        "name": "New Parents",
+        "description": "For couples who are expecting or just had their first baby",
+        "color": "nye-foraeldre",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "4590b5f645cf3cde1cdf840468683cbe798a854314c876b76cf710046bcf3277"
+      },
+      {
+        "id": "foraeldre-igen",
+        "name": "Growing Family",
+        "description": "For parents of two or more: siblings, fairness and time for the two of you",
+        "color": "foraeldre-igen",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "713d114ae21d138298ebc5317572350ed4694fb7ffb7c9ab8ebc98001d5c5f6d"
+      },
+      {
+        "id": "studieliv",
+        "name": "College Life",
+        "description": "For orientation week, study groups and your new college friends",
+        "color": "studieliv",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "c74f8d73c1ea03c397a2385d5ba6b09d7efa31b357efa8c35c6575410447669b"
+      },
+      {
+        "id": "gymnasiet",
+        "name": "High School",
+        "description": "For homeroom, advisory groups and friends in high school",
+        "color": "gymnasiet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "7fc14fe82ef1f4b7635b703e5635802f55f81b804eee335bac9d72f8d06b2444"
+      },
+      {
+        "id": "indskolingen",
+        "name": "Early Elementary",
+        "description": "Short, safe questions for ages 6 to 9, read aloud by the teacher",
+        "color": "indskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "4b49e41ecedbcab87e728f1c1dcd72a23d5a879c2f7cdc9bb84796f26b88c989"
+      },
+      {
+        "id": "mellemtrinnet",
+        "name": "Upper Elementary",
+        "description": "Class talk for ages 10 to 12: ideas, group work, fairness and being kind online",
+        "color": "mellemtrinnet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "ba62c13e85be3b197bc4bdca584393143d9aaeac941c3c5c39105aeeadef5423"
+      },
+      {
+        "id": "udskolingen",
+        "name": "Middle School",
+        "description": "For ages 13 to 15: opinions, screens, the future and a class that works together",
+        "color": "udskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "84b5bbb8e398de1b3ddebe2539ce372b635d65402887bc564f158cdaf4c29299"
+      },
+      {
+        "id": "spejder",
+        "name": "Scouts",
+        "description": "For the patrol, the campfire and the leaders: trust, courage, nature and friendship",
+        "color": "spejder",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "248b1c4e87a947f23765c9ce1e27e1074c943038f9d8d7b9aaa34bf3b4e481e5"
+      },
+      {
+        "id": "gilwell",
+        "name": "Wood Badge",
+        "description": "Reflection for scout leaders on Wood Badge, in the leader team and on your own",
+        "color": "gilwell",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "d5f56bb6948d888439ac4e0510328e5ee8479ab11269c56fcebdbf408dc120f1"
+      },
+      {
+        "id": "foelelseskort",
+        "name": "Feelings",
+        "description": "One feeling and two questions on each card, for kids at home and in class",
+        "color": "foelelseskort",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "e7365f4cd9226f9b4ed4211362905de0a8981b70a40ed0f12cb9981675c0f66d"
+      },
+      {
+        "id": "nytaar",
+        "name": "New Year",
+        "description": "For New Year's Eve: the year that was, resolutions and wishes, and the table",
+        "color": "nytaar",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "6f6f81911415333755d8ea64179d1bbca62dfa088f133574164418da997e4326"
+      },
+      {
+        "id": "36-spoergsmaal",
+        "name": "36 Questions",
+        "description": "Three sets that grow deeper, after Aron et al. (1997). For two who want to get close",
+        "color": "36-spoergsmaal",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "dac3914d73e181fbadb14466d769c3fe3cbd95e8d0df8867fa6842b5475d719f"
+      }
+    ],
+    "sv": [
+      {
+        "id": "parforhold",
+        "name": "Par",
+        "description": "När ni vill prata om mer än vardagslogistiken",
+        "color": "parforhold",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "eb3b89150831677d220d37164af549a8e26873fd2adb4763ed37e7f539339cfa"
+      },
+      {
+        "id": "familie",
+        "name": "Familj",
+        "description": "För söndagsmiddagen, bilresan och besöket hos mormor och morfar",
+        "color": "familie",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "c23058aae312e6e7722291bb65e76cdb5c83ebb8e012db2e5c725fecb4c43a16"
+      },
+      {
+        "id": "intimitet",
+        "name": "Intimitet",
+        "description": "Personliga frågor för par om närhet och att känna sig trygga tillsammans",
+        "color": "intimitet",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "af48320409e4fc6b18b7a40ee5c9cdaeac90039fd27511f9cdbb6571f10e391e"
+      },
+      {
+        "id": "fremtid",
+        "name": "Framtid",
+        "description": "Vart du är på väg och vad du hoppas på",
+        "color": "fremtid",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "15d6cca2ce2a703d355949be464f58878ab0b660617c712e34d03c67bfe84b78"
+      },
+      {
+        "id": "fortid",
+        "name": "Minnen",
+        "description": "Berättelserna från förr och vad de lärde dig",
+        "color": "fortid",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "50ef44953d093d21308ac4096fcce2f4096762e53b8935b1314789bb16f11444"
+      },
+      {
+        "id": "sjove",
+        "name": "Roliga",
+        "description": "Lätta frågor som får hela bordet att skratta",
+        "color": "sjove",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "b5b1aafd422dcb73b3c4712784e03aacefd087df8b52debbd05ce6e2510a4d18"
+      },
+      {
+        "id": "dybe",
+        "name": "Djupa",
+        "description": "Frågor om liv, kärlek, rädsla och mening för långa samtal",
+        "color": "dybe",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "23660b049628f78dcccf517659bc97c6563585959c3c4b915c528988df551645"
+      },
+      {
+        "id": "filosofiske",
+        "name": "Filosofi",
+        "description": "Stora frågor utan facit, för dig som älskar en bra debatt",
+        "color": "filosofiske",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "53491a002be9eb6a13ea29ce9a79b7c3b3570320859ed4198ac2eb577a52229a"
+      },
+      {
+        "id": "barndom",
+        "name": "Barndom",
+        "description": "Leksaker, dofter, lärare och sommarlov",
+        "color": "barndom",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "b68b8bba0f5a7a0db59e3f56bc2ae001ae85302ae694804532b8736875899350"
+      },
+      {
+        "id": "droemme",
+        "name": "Drömmar",
+        "description": "Stora och små drömmar, önskningar och sånt du alltid velat",
+        "color": "droemme",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "d10f4bc959753cbee093b00d8e72b73ccb44fb56499a03d0bb438cab3a4ebbc9"
+      },
+      {
+        "id": "venner",
+        "name": "Vänner",
+        "description": "För vängänget, middagar och långa bilresor",
+        "color": "venner",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "936617f3a4c076da08441c8218de8a3c6fb8eea6e3e07ccf56fe2481a8a4b96f"
+      },
+      {
+        "id": "foerste-date",
+        "name": "Första dejten",
+        "description": "Enkla, nyfikna frågor för en första eller andra dejt, utan pinsamma tystnader",
+        "color": "foerste-date",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "af7651d149e6ecab82c1692406312468f8262e1037e745e429a16ea4fbe65880"
+      },
+      {
+        "id": "boern",
+        "name": "Barn",
+        "description": "För middagsbordet med barn mellan 6 och 12 år",
+        "color": "boern",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "c864bffd498bec1518274a1cee8ce4bd48bed489b620b97185f200b5b295d7af"
+      },
+      {
+        "id": "kollegaer",
+        "name": "Kollegor",
+        "description": "För teamdagar, fikapauser och när en ny kollega ska bli en i gänget",
+        "color": "kollegaer",
+        "group": "venner",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "235d5ef68128929fd55014341373ef648d2dcab92e81055f9d695413cd75c295"
+      },
+      {
+        "id": "hoejtider",
+        "name": "Högtider",
+        "description": "För julbordet, nyårsafton, påsken, midsommar och födelsedagar",
+        "color": "hoejtider",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "70e16715047242a71bdbcd3419f1987a873b2c4e1e5d9bbcbfcc0b060ae45fc3"
+      },
+      {
+        "id": "selvindsigt",
+        "name": "Självinsikt",
+        "description": "Frågor att ställa till dig själv, till dagboken eller en nära vän",
+        "color": "selvindsigt",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "b1157737505d7756f456400e8efca8ca90b93e5fbe31d945505e5db80e789e03"
+      },
+      {
+        "id": "dilemmaer",
+        "name": "Hellre",
+        "description": "Dilemman utan rätt svar, för middagen, bilresan och spelkvällen",
+        "color": "dilemmaer",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "4102c6f63ef1c519401b9f349fc9c5a33f0c89cb55b5803499319d53063492f6"
+      },
+      {
+        "id": "tak",
+        "name": "Tacksamhet",
+        "description": "Frågor om att säga tack, för par, familjer och vänner",
+        "color": "tak",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "ef6aa1188c5d77a2bd0025e72155327d451c45d6344af0fdff1be6d27fbb541d"
+      },
+      {
+        "id": "kend-din-partner",
+        "name": "Känn din partner",
+        "description": "Gissa den andras svar, hör det riktiga och ställ en följdfråga",
+        "color": "kend-din-partner",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "e7098472ea58a36854f5559dcea6299d087526785a02917235cdbd7495e9e436"
+      },
+      {
+        "id": "gode-nyheder",
+        "name": "Goda nyheter",
+        "description": "Dela det som går bra och fira varandras framgångar, stora som små",
+        "color": "gode-nyheder",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "a2b67c95eff52d9da5bd68fc1962bb2c3da6bdf1b7d665b345b40da2738f4d0c"
+      },
+      {
+        "id": "nyt-og-ukendt",
+        "name": "Något nytt",
+        "description": "Frågor om sådant ni inte har provat tillsammans än, stort och smått",
+        "color": "nyt-og-ukendt",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "b819f90dff653ced4bd80c4121600873d36cec9c53cd2906123108a058cc5f3d"
+      },
+      {
+        "id": "svaere-samtaler",
+        "name": "Svåra samtal",
+        "description": "För par som vill prata om svåra saker och båda känna sig hörda",
+        "color": "svaere-samtaler",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "6c008ae65fb799704334f87d0f6e7bb24d3179f5d8a9ced58ba3698dc48e43d6"
+      },
+      {
+        "id": "familiehistorier",
+        "name": "Släkthistorier",
+        "description": "Barnen intervjuar föräldrar och morföräldrar om familjens förflutna",
+        "color": "familiehistorier",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "13a1ceae248d38fb9c6041d841bbe73aa468cc702db797fe33b1f580d21753f3"
+      },
+      {
+        "id": "nye-foraeldre",
+        "name": "Nya föräldrar",
+        "description": "För par som väntar eller nyss fått sitt första barn",
+        "color": "nye-foraeldre",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "46bc441f81f74c0158eb0247947526d243ec48ef97ccd4d7f410bfc4e03fbeb4"
+      },
+      {
+        "id": "foraeldre-igen",
+        "name": "Växande familj",
+        "description": "För föräldrar till två eller fler: syskon, rättvisa och tid för er två",
+        "color": "foraeldre-igen",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "e5d854853d8d0763c47595836b8578a3d603603072d7e7c8eb1833775dc74a01"
+      },
+      {
+        "id": "studieliv",
+        "name": "Studentliv",
+        "description": "För nollning, studiegrupper och dina nya kursare på högskolan",
+        "color": "studieliv",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "9597257f6e20c867e6f7549c94d6035dc28f73817ec6c3b365a3cb53b928d2ea"
+      },
+      {
+        "id": "gymnasiet",
+        "name": "Gymnasiet",
+        "description": "För mentorstid, klassen och kompisar på gymnasiet",
+        "color": "gymnasiet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "3ba0ac616cee605d544276a02f69b985000a5698bb1e4ea70c4c9a2b7ece12e6"
+      },
+      {
+        "id": "indskolingen",
+        "name": "Lågstadiet",
+        "description": "Korta, trygga frågor för 6-9 år, som läraren läser högt",
+        "color": "indskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "7c76ead4afa36536fefe8f9373ecd64f37108b03042b8dc81b85a4c8c406c02f"
+      },
+      {
+        "id": "mellemtrinnet",
+        "name": "Mellanstadiet",
+        "description": "Klasssamtal för 10-12 år: idéer, grupparbete, rättvisa och snällhet på nätet",
+        "color": "mellemtrinnet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "a56f6215d268bef2e6c616d4f8878e3c2d6069345c8a6ab867cf6719adb1a97a"
+      },
+      {
+        "id": "udskolingen",
+        "name": "Högstadiet",
+        "description": "För 13-15 år: åsikter, skärmar, framtiden och en klass som håller ihop",
+        "color": "udskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "9040ff5da70784cf6aa8e031e618025e018fc6f3b3ac1a457b3552120cffcef5"
+      },
+      {
+        "id": "spejder",
+        "name": "Scout",
+        "description": "För patrullen, lägerbålet och ledarna: tillit, mod, natur och vänskap",
+        "color": "spejder",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "d400c90d31905dbfa81e56c7f5a382da9b5216f2a7f43b8daffcafa324c5f41c"
+      },
+      {
+        "id": "gilwell",
+        "name": "Gilwell",
+        "description": "Reflektion för scoutledare på Gilwell, i ledargruppen och på egen hand",
+        "color": "gilwell",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "5e054af2329adbc32343170548057d4914a3b218f249fdc785a3cfd0329fa589"
+      },
+      {
+        "id": "foelelseskort",
+        "name": "Känslor",
+        "description": "En känsla och två frågor på varje kort, för barn hemma och i klassen",
+        "color": "foelelseskort",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "92c7b3f531c724b3fa03ffd5868d214783d68792c1ba676f5c5743a1fa85f121"
+      },
+      {
+        "id": "nytaar",
+        "name": "Nyår",
+        "description": "För nyårsafton: året som gått, löften och önskningar, och bordet",
+        "color": "nytaar",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "f2ee56da745ffe0f548bbaa3de947effa9fd2fab2f093fa1cee9341648001ed4"
+      },
+      {
+        "id": "36-spoergsmaal",
+        "name": "36 frågor",
+        "description": "Tre omgångar som blir djupare, efter Aron et al. (1997). För två som vill komma nära",
+        "color": "36-spoergsmaal",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "1a537df140450c312aafeeb9a7bfb5759c6b93488265f800975a7a753efc5430"
+      }
+    ],
+    "nb": [
+      {
+        "id": "parforhold",
+        "name": "Par",
+        "description": "Når dere vil snakke om mer enn hverdagslogistikken",
+        "color": "parforhold",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "4d7fbaa2e565f22e99b312bca2e7efc5ff5a4a137a877d20881d7c545c8dffb2"
+      },
+      {
+        "id": "familie",
+        "name": "Familie",
+        "description": "Til søndagsmiddagen, bilturen og besøket hos bestemor og bestefar",
+        "color": "familie",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "e09b0b2a54c7ff092cace09256e17673fd3a63ee952476351c48390701679a9b"
+      },
+      {
+        "id": "intimitet",
+        "name": "Intimitet",
+        "description": "Personlige spørsmål for par om nærhet og om å føle seg trygge sammen",
+        "color": "intimitet",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "4331d91946f6a97b4b5c04cde26a7870ff59579b7d51dd8233508b2759478b58"
+      },
+      {
+        "id": "fremtid",
+        "name": "Framtid",
+        "description": "Hvor du er på vei, og hva du håper på",
+        "color": "fremtid",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "0517c4911ef4f2fc2c43c530c1ded0204788b247f337e8699cb9563314b8dd8b"
+      },
+      {
+        "id": "fortid",
+        "name": "Minner",
+        "description": "Historiene fra før, og hva de lærte deg",
+        "color": "fortid",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "3d1c70c4da3b12618c7333acfed655e6b30ff6b701c57112f6d5ce411949cf9a"
+      },
+      {
+        "id": "sjove",
+        "name": "Morsomme",
+        "description": "Lette spørsmål som får hele bordet til å le",
+        "color": "sjove",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "a39d4c5d90e18b6e997be6d6851a67c5ca12ec268cf7eafac4477a3c1beac19a"
+      },
+      {
+        "id": "dybe",
+        "name": "Dype",
+        "description": "Spørsmål om liv, kjærlighet, frykt og mening til lange samtaler",
+        "color": "dybe",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "8e55b290a3b7ffcb883a21166f60d7425e7d267a1fd2d1ad77bbf565c7c5a2c7"
+      },
+      {
+        "id": "filosofiske",
+        "name": "Filosofi",
+        "description": "Store spørsmål uten fasit, for deg som elsker en god diskusjon",
+        "color": "filosofiske",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "6fe2b13e4dca78d15d5dc0bea925f0a72cf5228c354bedb334c2b12027cc8782"
+      },
+      {
+        "id": "barndom",
+        "name": "Barndom",
+        "description": "Leker, lukter, lærere og sommerferier",
+        "color": "barndom",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "176459fbdaeb35f063cd0eab8412b829cbaeb1f4ce45f83aa9ec80d1ce222c0a"
+      },
+      {
+        "id": "droemme",
+        "name": "Drømmer",
+        "description": "Store og små drømmer, ønsker og det du alltid har villet",
+        "color": "droemme",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "3ae80cb9a86339f8993b29911e76c707b8bb8146527824adc0a7aa73eec14e7a"
+      },
+      {
+        "id": "venner",
+        "name": "Venner",
+        "description": "For vennegjengen, middager og lange bilturer",
+        "color": "venner",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "815e0c68eccf6aa8952b16dc84feeeb0bea0f0078e1399e85dadd09ac8a3fe45"
+      },
+      {
+        "id": "foerste-date",
+        "name": "Første date",
+        "description": "Enkle, nysgjerrige spørsmål til en første eller andre date, uten pinlig stillhet",
+        "color": "foerste-date",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "c9341907e866f11cde6bb6f62cc89828509d01b6e419ef7fbc5fbe966a2bb000"
+      },
+      {
+        "id": "boern",
+        "name": "Barn",
+        "description": "Til middagsbordet med barn mellom 6 og 12 år",
+        "color": "boern",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "2154ea4a282d24b740a19f0b6c143a5c06fce37a51303837e1717a34f7e1a9ab"
+      },
+      {
+        "id": "kollegaer",
+        "name": "Kolleger",
+        "description": "For fagdager, kaffepauser og når en ny kollega skal bli en del av gjengen",
+        "color": "kollegaer",
+        "group": "venner",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "b759845455d5f2233bb75da156939b8ff2a48ba4d37d9dc0b8aa761ae2651814"
+      },
+      {
+        "id": "hoejtider",
+        "name": "Høytider",
+        "description": "For julemiddagen, nyttårsaften, påsken, 17. mai og bursdager",
+        "color": "hoejtider",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "81f500f137302ece785ae5e1677900dc57bc37dd62ed3d9261f3f24ab3c29725"
+      },
+      {
+        "id": "selvindsigt",
+        "name": "Selvinnsikt",
+        "description": "Spørsmål til deg selv, til dagboka eller en nær venn",
+        "color": "selvindsigt",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "317a0b3e63b7fad8013cea2e5d1bf0f078cdf576aa995186e303cca11d009bd2"
+      },
+      {
+        "id": "dilemmaer",
+        "name": "Vil du heller",
+        "description": "Dilemmaer uten riktig svar, til middagen, bilturen og spillkvelden",
+        "color": "dilemmaer",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "5cfaae34947600f7bd5fdb00bb1f0a800f2d24313dce0437ca4e16001b327377"
+      },
+      {
+        "id": "tak",
+        "name": "Takknemlighet",
+        "description": "Spørsmål om å si takk, for par, familier og venner",
+        "color": "tak",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "6e909ddfc5e92b73456a8367a2d0609e1e7e6c755e542827ad2ffa0ad53074b9"
+      },
+      {
+        "id": "kend-din-partner",
+        "name": "Kjenn din partner",
+        "description": "Gjett den andres svar, hør det ekte svaret og still et oppfølgingsspørsmål",
+        "color": "kend-din-partner",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "26ac5d5ac8d8ec082bde3f92fb85505ba819b047587b14c40254c991c178de27"
+      },
+      {
+        "id": "gode-nyheder",
+        "name": "Gode nyheter",
+        "description": "Del det som går bra, og feir hverandres seire, store som små",
+        "color": "gode-nyheder",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "d1b5f3b23a0fe0a381a8e6a99d5946de45c4da5b5c7812fd0141b4fcbd5083ff"
+      },
+      {
+        "id": "nyt-og-ukendt",
+        "name": "Noe nytt",
+        "description": "Spørsmål om det dere ikke har prøvd sammen ennå, stort og smått",
+        "color": "nyt-og-ukendt",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "46354f776346c3ead0cc6c92a4ff37a29fdc9204964deb48ec943092d5ff3d6b"
+      },
+      {
+        "id": "svaere-samtaler",
+        "name": "Vanskelige samtaler",
+        "description": "For par som vil snakke om vanskelige ting og begge føle seg hørt",
+        "color": "svaere-samtaler",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "302bb0fce9e1b18a97bc00f48550595d581142b818620bca5190b542d5f54043"
+      },
+      {
+        "id": "familiehistorier",
+        "name": "Familiehistorier",
+        "description": "Barna intervjuer foreldre og besteforeldre om familiens fortid",
+        "color": "familiehistorier",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "2e59cbe75122f0889543838882ac95bb27b9c28d5d06e1fe76f63cfc12b7286f"
+      },
+      {
+        "id": "nye-foraeldre",
+        "name": "Nybakte foreldre",
+        "description": "For par som venter barn eller nettopp har fått sitt første",
+        "color": "nye-foraeldre",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "8208588e0159651289197f354affd2887bc4244ebd5c100ff468ca53302c20f2"
+      },
+      {
+        "id": "foraeldre-igen",
+        "name": "Familien vokser",
+        "description": "For foreldre til to eller flere: søsken, rettferdighet og tid for dere to",
+        "color": "foraeldre-igen",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "db74bb8f7c2260421aa5e10506457530e78ed06ef7eab6e400bf9434d1b9cc05"
+      },
+      {
+        "id": "studieliv",
+        "name": "Studentliv",
+        "description": "For fadderuka, kollokviegrupper og de nye studievennene dine",
+        "color": "studieliv",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "ddf7ce224d675783b59dd9946e04c3072f0f8e5e3a4108e60248e3bc2577bc58"
+      },
+      {
+        "id": "gymnasiet",
+        "name": "Videregående",
+        "description": "For klassetimen, klassen og vennene dine på videregående",
+        "color": "gymnasiet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "cce0c866ed7abe67f896f11335aa9b938232a1845a91804d94767b3eec420776"
+      },
+      {
+        "id": "indskolingen",
+        "name": "Småtrinnet",
+        "description": "Korte, trygge spørsmål for 6-9 år, som læreren leser høyt",
+        "color": "indskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "46769f4687ad3628e01200a55186ba8e07b10b070c583d6a5d623fcdbf8a071c"
+      },
+      {
+        "id": "mellemtrinnet",
+        "name": "Mellomtrinnet",
+        "description": "Klassesamtaler for 10-12 år: ideer, gruppearbeid, rettferdighet og vennlighet på nett",
+        "color": "mellemtrinnet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "aebaa63fe122ea9bb3dcdb3792c62ddab3b91dcf7a9be3ed82be15f75f78a3de"
+      },
+      {
+        "id": "udskolingen",
+        "name": "Ungdomsskolen",
+        "description": "For 13-15 år: meninger, skjermer, framtiden og en klasse som holder sammen",
+        "color": "udskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "71360b8dfe969dbb56ad1c2cec35b4f4b56bb0b8e34683e7db9bdd613fc7eb52"
+      },
+      {
+        "id": "spejder",
+        "name": "Speider",
+        "description": "For patruljen, leirbålet og lederne: tillit, mot, natur og vennskap",
+        "color": "spejder",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "82a87890dcfaaff4652e65304af607777beb206b9c13465f30fb095a80cfedb7"
+      },
+      {
+        "id": "gilwell",
+        "name": "Gilwell",
+        "description": "Refleksjon for speiderledere på Gilwell, i ledergruppa og på egen hånd",
+        "color": "gilwell",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "275d34991525936f4d977c0e631196c1d883aee907ad12e08a40859795870d38"
+      },
+      {
+        "id": "foelelseskort",
+        "name": "Følelser",
+        "description": "En følelse og to spørsmål på hvert kort, for barn hjemme og i klassen",
+        "color": "foelelseskort",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "da3d1b1d6d4764d76778a32f16d755540ea934ab15e66a29421afe57a0cc79b1"
+      },
+      {
+        "id": "nytaar",
+        "name": "Nyttår",
+        "description": "Til nyttårsaften: året som gikk, forsetter og ønsker, og bordet",
+        "color": "nytaar",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "e4dbd54de77f7f944cf31d68c398b13523f9986a196c609311cec36e3ad78025"
+      },
+      {
+        "id": "36-spoergsmaal",
+        "name": "36 spørsmål",
+        "description": "Tre sett som går dypere, etter Aron et al. (1997). For to som vil bli kjent",
+        "color": "36-spoergsmaal",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "1d5de8afd96d7f3f6fe33395ebc94ebf616d87035ce7fbca45ad54a25f9e6d61"
+      }
+    ],
+    "de": [
+      {
+        "id": "parforhold",
+        "name": "Paare",
+        "description": "Für Abende, an denen ihr über mehr als den Alltag reden wollt",
+        "color": "parforhold",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "8ef8602ee507472d2c3fedf6455b78e2db378fc4f028d6472cbe7bb9819ee71d"
+      },
+      {
+        "id": "familie",
+        "name": "Familie",
+        "description": "Für Kaffee und Kuchen am Sonntag, lange Autofahrten und Besuche bei Oma und Opa",
+        "color": "familie",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "faa12b5281610e3712c46a036a2cce01ebe03fe3c974947a66ba5e248a38532f"
+      },
+      {
+        "id": "intimitet",
+        "name": "Intimität",
+        "description": "Persönliche Fragen für Paare über Nähe und Geborgenheit",
+        "color": "intimitet",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "24141ace45d9688c1c7402906f6417b6f7357b9309588aaa1a834af5ba9dea68"
+      },
+      {
+        "id": "fremtid",
+        "name": "Zukunft",
+        "description": "Wohin du unterwegs bist und worauf du hoffst",
+        "color": "fremtid",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "82a3c408c37705da2041e78f52ccdf96bf272def1fa4fe132a59ec4b482de424"
+      },
+      {
+        "id": "fortid",
+        "name": "Erinnerungen",
+        "description": "Die Geschichten von früher und was sie dich gelehrt haben",
+        "color": "fortid",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "1c998de44507234ab135ee3f0a503d2d93e1e8464518d4e3c1d9c598f0a97497"
+      },
+      {
+        "id": "sjove",
+        "name": "Zum Lachen",
+        "description": "Leichte Fragen, bei denen der ganze Tisch lacht",
+        "color": "sjove",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "c1ec79b409fa1c96432ec8a3c269aced4388b4df6d180475109ff66464393b1c"
+      },
+      {
+        "id": "dybe",
+        "name": "Tiefgang",
+        "description": "Fragen über Leben, Liebe, Angst und Sinn für lange Gespräche",
+        "color": "dybe",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "78824eadaf2a204cb67a16dddc15a2bff5d99fb3c927eb5efbcfe2240909d1b3"
+      },
+      {
+        "id": "filosofiske",
+        "name": "Philosophie",
+        "description": "Große Fragen ohne Lösungsheft, für alle, die gern diskutieren",
+        "color": "filosofiske",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "f67957d8dff6f2b74ff4424e0f6d6031069ab19c4cc41ce7cfddff07378d06ea"
+      },
+      {
+        "id": "barndom",
+        "name": "Kindheit",
+        "description": "Spielsachen, Gerüche, Lehrkräfte und Sommerferien",
+        "color": "barndom",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "bee4acaf64e817f965d19e4f3f214ac5a1daed8fea69bf389c5dc124aa3a08ff"
+      },
+      {
+        "id": "droemme",
+        "name": "Träume",
+        "description": "Große und kleine Träume, Wünsche und alles, was du schon immer wolltest",
+        "color": "droemme",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "ca9443dc25597f1ec1a7841f90d12cd642c71158b458d32fb3ba6c5a58a67791"
+      },
+      {
+        "id": "venner",
+        "name": "Freunde",
+        "description": "Für den Freundeskreis, gemeinsame Abendessen und lange Autofahrten",
+        "color": "venner",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "835db9a5d27ee53823bcb49c59978eee32b8b5488bc5326ef77f5e7e243dd5de"
+      },
+      {
+        "id": "foerste-date",
+        "name": "Erstes Date",
+        "description": "Leichte, neugierige Fragen für das erste oder zweite Date, ohne peinliche Stille",
+        "color": "foerste-date",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "5081dd70d7eebf6cd260d37dfa118df1d8ce04cd05aba652dd99f0bbca8636d3"
+      },
+      {
+        "id": "boern",
+        "name": "Kinder",
+        "description": "Für den Abendbrottisch mit Kindern zwischen 6 und 12 Jahren",
+        "color": "boern",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "ed43e169cb5a099189078ed1c6d02725359496647e413b9acc68b681e3914ef3"
+      },
+      {
+        "id": "kollegaer",
+        "name": "Kollegen",
+        "description": "Für Teamtage, Kaffeepausen und wenn jemand Neues ins Team kommt",
+        "color": "kollegaer",
+        "group": "venner",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "41dcf89fc5ed5d697cb6b217897f7731257725ac8a2e6756f78c1fc881a12b5f"
+      },
+      {
+        "id": "hoejtider",
+        "name": "Feiertage",
+        "description": "Für Weihnachten, Silvester, Ostern und Geburtstage",
+        "color": "hoejtider",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "075d432d38d7250b71e19a80e1f37e8588d93eda5068c756812020125076d57d"
+      },
+      {
+        "id": "selvindsigt",
+        "name": "Selbstreflexion",
+        "description": "Fragen an dich selbst, fürs Tagebuch oder für einen vertrauten Menschen",
+        "color": "selvindsigt",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "68262813b206d882541d1a7321b2597e1194856ea12fdc82be470c7f9d7fd007"
+      },
+      {
+        "id": "dilemmaer",
+        "name": "Würdest du lieber",
+        "description": "Dilemmas ohne richtige Antwort, für Abendessen, Autofahrten und Spieleabende",
+        "color": "dilemmaer",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "884e4b765995a49691aee6454efaeac72b0cc1d6f2a2b2975758d6da48934358"
+      },
+      {
+        "id": "tak",
+        "name": "Dankbarkeit",
+        "description": "Fragen übers Dankesagen, für Paare, Familien und Freunde",
+        "color": "tak",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "b628be8b9f5234a6272b3f71f9a3f17f50c6c887b11835cd5a9580d9da9effc4"
+      },
+      {
+        "id": "kend-din-partner",
+        "name": "Kennst du mich?",
+        "description": "Rate die Antwort der anderen Person, hör die echte und frag nach",
+        "color": "kend-din-partner",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "0f7b74d5dfa15155b8505325b366b8cc3ba08e761fdf0dea34bada3381d68722"
+      },
+      {
+        "id": "gode-nyheder",
+        "name": "Gute Nachrichten",
+        "description": "Teilt, was gut läuft, und feiert eure Erfolge, große wie kleine",
+        "color": "gode-nyheder",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "2919ef13875e0bdea4e02fae09395c6ff597ce083a40d0b300d177a02ca46d90"
+      },
+      {
+        "id": "nyt-og-ukendt",
+        "name": "Etwas Neues",
+        "description": "Fragen über das, was ihr noch nie zusammen ausprobiert habt, groß und klein",
+        "color": "nyt-og-ukendt",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "222cad71bf1626d3970f66b9f9151a67299b6ff12f6fa844de8e076846701536"
+      },
+      {
+        "id": "svaere-samtaler",
+        "name": "Schwierige Gespräche",
+        "description": "Für Paare, die über Schwieriges reden wollen, sodass sich beide gehört fühlen",
+        "color": "svaere-samtaler",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "ee496bd302816874210774abc520ff763ec0a9715e95a8022a35614f568f7c1c"
+      },
+      {
+        "id": "familiehistorier",
+        "name": "Familiengeschichten",
+        "description": "Kinder befragen Eltern und Großeltern über die Vergangenheit der Familie",
+        "color": "familiehistorier",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "dcfc69b2a8fe3d1045b7f1aa89ec1fc1f0c123e1cf926c5b13d6a0949a0812cd"
+      },
+      {
+        "id": "nye-foraeldre",
+        "name": "Neue Eltern",
+        "description": "Für Paare, die ein Baby erwarten oder gerade ihr erstes Kind bekommen haben",
+        "color": "nye-foraeldre",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "b8673a2a1a14efeb0427271514d741057e3f3979f7f6c21243c43a8f6ba7aa4c"
+      },
+      {
+        "id": "foraeldre-igen",
+        "name": "Die Familie wächst",
+        "description": "Für Eltern von zwei oder mehr Kindern: Geschwister, Gerechtigkeit und Zeit für euch",
+        "color": "foraeldre-igen",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "942e845bf0e30d5b69fa969cc6b3b71a51ae4d739eaeac772f5e5e0c9ded839a"
+      },
+      {
+        "id": "studieliv",
+        "name": "Studium",
+        "description": "Für die Erstiwoche, Lerngruppen und deine neuen Leute an der Uni",
+        "color": "studieliv",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "a6bf34e6b9816fd3c6ea06fc7e5bdffe2e865d8c170e94e0019814b916221087"
+      },
+      {
+        "id": "gymnasiet",
+        "name": "Oberstufe",
+        "description": "Für die Tutorstunde, die Stufe und Freunde in der Oberstufe",
+        "color": "gymnasiet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "85392e6ad49e2c91f4e9ce9e55426844fb349ec0f3ed08482c9e42daa8dcd79c"
+      },
+      {
+        "id": "indskolingen",
+        "name": "Grundschule",
+        "description": "Kurze, sichere Fragen für 6-9 Jahre, die die Lehrkraft vorliest",
+        "color": "indskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "7b7163204cba2e85611ce4e5b45419ffb437bda45e8f8d30267ee536f76f812f"
+      },
+      {
+        "id": "mellemtrinnet",
+        "name": "Unterstufe",
+        "description": "Für 10-12 Jahre: Ideen, Gruppenarbeit, Fairness und Freundlichkeit im Netz",
+        "color": "mellemtrinnet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "95d5a517e1a967ed4c41ea3a762fb062f949378798d8e223f62ae8aafd1bd40f"
+      },
+      {
+        "id": "udskolingen",
+        "name": "Mittelstufe",
+        "description": "Für 13-15 Jahre: Meinungen, Bildschirme, Zukunft und eine Klasse, die zusammenhält",
+        "color": "udskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "e565dac648b102f93a16500b4c830847aa177b5d7bd6e5f31cae6e3c4e9327c5"
+      },
+      {
+        "id": "spejder",
+        "name": "Pfadfinder",
+        "description": "Für Gruppe, Lagerfeuer und Leitung: Vertrauen, Mut, Natur und Freundschaft",
+        "color": "spejder",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "6f321bcfdaea3e039c116b88967a027d8809a059a101e389e85b592858e2fe7b"
+      },
+      {
+        "id": "gilwell",
+        "name": "Woodbadge",
+        "description": "Reflexion für Leitende: im Woodbadge-Kurs, in der Leiterrunde und für dich allein",
+        "color": "gilwell",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "057b1d8a15c1d38a90543ddb3a408894d25da2fcf76c4262073fbda2c59d547b"
+      },
+      {
+        "id": "foelelseskort",
+        "name": "Gefühle",
+        "description": "Ein Gefühl und zwei Fragen auf jeder Karte, für Kinder zu Hause und in der Klasse",
+        "color": "foelelseskort",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "1669cefb008b0ac802e6ac7ca149338bad94ff98b0b296cb5c4967d6371db005"
+      },
+      {
+        "id": "nytaar",
+        "name": "Silvester",
+        "description": "Für den Jahreswechsel: Rückblick, Vorsätze, Wünsche und die Runde am Tisch",
+        "color": "nytaar",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "38a02a594b0efbc82c062a5e21fa5d2c574afe7d4950465b51d4693504db6707"
+      },
+      {
+        "id": "36-spoergsmaal",
+        "name": "36 Fragen",
+        "description": "Drei immer tiefere Runden nach Aron et al. (1997). Für zwei, die sich näherkommen",
+        "color": "36-spoergsmaal",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "c798186bc0415a43533d4f1282229461b3bc8768bbd1070f42a3cd7020ca482a"
+      }
+    ],
+    "nl": [
+      {
+        "id": "parforhold",
+        "name": "Samen",
+        "description": "Voor als jullie over meer willen praten dan boodschappen en planning",
+        "color": "parforhold",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "b0dc39aa64dc6a69295c1160156cfe597adffcf76ba45c576dcfa7c98e36a0e4"
+      },
+      {
+        "id": "familie",
+        "name": "Familie",
+        "description": "Voor het zondagse eten, lange autoritten en een bezoek aan opa en oma",
+        "color": "familie",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "8cc2c2abb0fac8f00163708c3b614f4e95912ead5144a1f52ba49406683d5ac1"
+      },
+      {
+        "id": "intimitet",
+        "name": "Intimiteit",
+        "description": "Persoonlijke vragen voor stellen over nabijheid en je veilig voelen bij elkaar",
+        "color": "intimitet",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "54d504d4076e028d70a1979f4dec7ab23a56955ae9c0a9dd58d24f6f1fce1f0c"
+      },
+      {
+        "id": "fremtid",
+        "name": "Toekomst",
+        "description": "Waar je naartoe gaat en waar je op hoopt",
+        "color": "fremtid",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "02042544bf11d38b4e34e88fde4fdfcfc9ea48742c17b0cedb8fac1811acc3ec"
+      },
+      {
+        "id": "fortid",
+        "name": "Herinneringen",
+        "description": "De verhalen van vroeger en wat ze je hebben geleerd",
+        "color": "fortid",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "6e5d992dab068087704d606261a07784b712f525029a44cddf6a4d32478b2c62"
+      },
+      {
+        "id": "sjove",
+        "name": "Grappig",
+        "description": "Luchtige vragen waar de hele tafel om moet lachen",
+        "color": "sjove",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "1566f49c7df9e703b19cca34bc3a7f4eeb37b1763da5df15e68e5a8f1ddb5c6a"
+      },
+      {
+        "id": "dybe",
+        "name": "Diep",
+        "description": "Vragen over leven, liefde, angst en zin, voor lange gesprekken",
+        "color": "dybe",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "aa1cd032064c68f5bf50afa3bd09491fef8e73369ba62dc2384832e3111715d1"
+      },
+      {
+        "id": "filosofiske",
+        "name": "Filosofie",
+        "description": "Grote vragen zonder antwoordmodel, voor wie houdt van een goede discussie",
+        "color": "filosofiske",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "fcc251cf70bbb7b5346dc1e8257010e824867067199de120089af2c311ddd33e"
+      },
+      {
+        "id": "barndom",
+        "name": "Jeugd",
+        "description": "Speelgoed, geuren, juffen en meesters en de zomervakantie",
+        "color": "barndom",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "dbf0510927671a33399a3904ab41ac3b5b30006f6cb564f96ee83b68a26a92c8"
+      },
+      {
+        "id": "droemme",
+        "name": "Dromen",
+        "description": "Grote en kleine dromen, wensen en dingen die je altijd al wilde",
+        "color": "droemme",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "72e4e8a554c5b523c02e0f45a1d1411ecb41077dc5560da4e9959ac2399616bf"
+      },
+      {
+        "id": "venner",
+        "name": "Vrienden",
+        "description": "Voor je vriendengroep, etentjes en lange autoritten",
+        "color": "venner",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "5f654deae3cc7473fd6c51017a955ad1031389f6edeef755c0cc3bfa885c75d6"
+      },
+      {
+        "id": "foerste-date",
+        "name": "Eerste date",
+        "description": "Luchtige, nieuwsgierige vragen voor een eerste of tweede date, zonder pijnlijke stiltes",
+        "color": "foerste-date",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "515ac57be46258772a284031bafeaab2203d5cb2f3e8d0639c16e8b0c6541e3e"
+      },
+      {
+        "id": "boern",
+        "name": "Kinderen",
+        "description": "Voor aan tafel met kinderen van 6 tot 12 jaar",
+        "color": "boern",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "ad72b241afb7981b8016cca1c2db83d4fad19622f5d7328668f1a7ad7ebe8d98"
+      },
+      {
+        "id": "kollegaer",
+        "name": "Collega's",
+        "description": "Voor teamdagen, koffiepauzes en om de nieuwe collega beter te leren kennen",
+        "color": "kollegaer",
+        "group": "venner",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "98e33becabb1c48f5adc3d270f15d473d5267a0ce352d7fb1f3455e438d4dfdc"
+      },
+      {
+        "id": "hoejtider",
+        "name": "Feestdagen",
+        "description": "Voor Sinterklaas, het kerstdiner, oud en nieuw, Pasen en verjaardagen",
+        "color": "hoejtider",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "1bb5b79c2ed2ca2ce2093d315ac37cf425e1c479ee84bb3ccca8908366191a2b"
+      },
+      {
+        "id": "selvindsigt",
+        "name": "Zelfinzicht",
+        "description": "Vragen aan jezelf, voor je dagboek of een goede vriend",
+        "color": "selvindsigt",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "72f0e5e4162540206c6b4e6bc18b04245b49c6338a00865391292f9ae3e956de"
+      },
+      {
+        "id": "dilemmaer",
+        "name": "Wat zou je liever",
+        "description": "Dilemma's zonder goed antwoord, voor aan tafel, in de auto en op spelletjesavond",
+        "color": "dilemmaer",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "18d03edcbaaea1b696695b24123d4a71f88fe374fbf9c504ce94bafebaa7470b"
+      },
+      {
+        "id": "tak",
+        "name": "Dankbaarheid",
+        "description": "Vragen over dankjewel zeggen, voor stellen, gezinnen en vrienden",
+        "color": "tak",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "863d83a42817aec674f3ed51421453038b84d95a0d21d01c911834995b57994c"
+      },
+      {
+        "id": "kend-din-partner",
+        "name": "Ken je partner",
+        "description": "Raad het antwoord van de ander, hoor het echte en stel een vervolgvraag",
+        "color": "kend-din-partner",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "ce2e176e04010925e4ba41b22b0a81ba65b35f1fd7654f741599c25bc9f23ed8"
+      },
+      {
+        "id": "gode-nyheder",
+        "name": "Goed nieuws",
+        "description": "Deel wat goed gaat en vier elkaars successen, groot en klein",
+        "color": "gode-nyheder",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "cbfe648897c118279d73c72ba2cb37697daee8ee23fb054cc329568377cf4272"
+      },
+      {
+        "id": "nyt-og-ukendt",
+        "name": "Iets nieuws",
+        "description": "Vragen over wat jullie samen nog niet hebben geprobeerd, groot en klein",
+        "color": "nyt-og-ukendt",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "64794f151446658f1a943bd0388169779171cece9696acbdeb7b1f1a9e3d2358"
+      },
+      {
+        "id": "svaere-samtaler",
+        "name": "Moeilijke gesprekken",
+        "description": "Voor stellen die over moeilijke dingen willen praten en zich allebei gehoord willen voelen",
+        "color": "svaere-samtaler",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "5a559241b097533439926f5eccd356e0cbd7933ae7e4bdadcb76e13d483bfc36"
+      },
+      {
+        "id": "familiehistorier",
+        "name": "Familieverhalen",
+        "description": "Kinderen interviewen hun ouders en grootouders over het verleden van de familie",
+        "color": "familiehistorier",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "7d1a9081387a8dafb727fdb23a9bc2afd3778e3db0fc2c224b55f8ba54382efb"
+      },
+      {
+        "id": "nye-foraeldre",
+        "name": "Net ouders",
+        "description": "Voor stellen die in verwachting zijn of net hun eerste kindje hebben gekregen",
+        "color": "nye-foraeldre",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "3cd5d13e3b159ec52d470568ba0ab400d1330546166d554a2cb1aacc53046861"
+      },
+      {
+        "id": "foraeldre-igen",
+        "name": "Het gezin groeit",
+        "description": "Voor ouders van twee of meer: broertjes en zusjes, eerlijkheid en tijd voor jullie twee",
+        "color": "foraeldre-igen",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "932ac689c5d5e28d80bca700bf88a91edf052197f73627e050f606afd28d2039"
+      },
+      {
+        "id": "studieliv",
+        "name": "Studentenleven",
+        "description": "Voor de introductieweek, je studiegroep en je nieuwe studievrienden",
+        "color": "studieliv",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "6f3554c99484f2333ace46672646b13fefbb97f7f8f426a79de0e81e04c46d6b"
+      },
+      {
+        "id": "gymnasiet",
+        "name": "Bovenbouw",
+        "description": "Voor het mentoruur, de mentorgroep en vrienden in de bovenbouw",
+        "color": "gymnasiet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "25bddd8de0b3ed21f19bbbb9f56f9d283ebfa8a286e7a356f03f8e6e5403d34e"
+      },
+      {
+        "id": "indskolingen",
+        "name": "Groep 3 tot 5",
+        "description": "Korte, veilige vragen voor 6 tot 9 jaar, die de juf of meester voorleest",
+        "color": "indskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "321a46d20744a8a0691e4545e80c857592cc611f3a8e79e98d2b7777cc00a837"
+      },
+      {
+        "id": "mellemtrinnet",
+        "name": "Groep 6 tot 8",
+        "description": "Klassengesprek voor 10 tot 12 jaar: ideeën, samenwerken, eerlijkheid en online aardig zijn",
+        "color": "mellemtrinnet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "514c16b1472aed652df015104aee876fee8d70e88385824eeda52cc4ef4c230d"
+      },
+      {
+        "id": "udskolingen",
+        "name": "Onderbouw",
+        "description": "Voor 12 tot 15 jaar: meningen, schermen, de toekomst en een klas die samenwerkt",
+        "color": "udskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "967a5e3d28dced668f7d9796c1bfe0cfefc6e0bf2f13f0f98483f606a17e5ffe"
+      },
+      {
+        "id": "spejder",
+        "name": "Scouting",
+        "description": "Voor de patrouille, het kampvuur en de leiding: vertrouwen, moed, natuur en vriendschap",
+        "color": "spejder",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "fa3b3684d2d6e7375ed3101268a04ae3784f0e4fbddc74ca6f819a390bbd6f30"
+      },
+      {
+        "id": "gilwell",
+        "name": "Gilwell",
+        "description": "Reflectie voor scoutingleiding op Gilwell, in het leidingteam en voor jezelf",
+        "color": "gilwell",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "d892ceb62d260fddf4a797949ba3ca4013bc6c28fffe9359584b9964725e8ccf"
+      },
+      {
+        "id": "foelelseskort",
+        "name": "Gevoelens",
+        "description": "Eén gevoel en twee vragen op elke kaart, voor kinderen thuis en in de klas",
+        "color": "foelelseskort",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "fec95f0e3541d378600d4cb7ca18c08f35c0ed7fe4a66b9f1008fc5407b9bee6"
+      },
+      {
+        "id": "nytaar",
+        "name": "Oud en nieuw",
+        "description": "Voor oudejaarsavond: het jaar dat was, goede voornemens, wensen en de tafel",
+        "color": "nytaar",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "a287a49b008900074dfd12b5998f3b4fa65fa5df6287b796a0c0578d61c724e8"
+      },
+      {
+        "id": "36-spoergsmaal",
+        "name": "36 vragen",
+        "description": "Drie sets die steeds dieper gaan, naar Aron et al. (1997). Om dichterbij te komen",
+        "color": "36-spoergsmaal",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "a8b993ff3b1f43cb1bf67279bf9aba720b636894dea5080bad6c6b6ee960fc82"
+      }
+    ],
+    "fr": [
+      {
+        "id": "parforhold",
+        "name": "Couple",
+        "description": "Pour parler d'autre chose que du quotidien et des courses",
+        "color": "parforhold",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "4082a4a29dcb4eb3283d27159241f17b79193603c189f16ce6d3ae23b3962a62"
+      },
+      {
+        "id": "familie",
+        "name": "Famille",
+        "description": "Pour le repas du dimanche, les trajets en voiture et les visites chez Papi et Mamie",
+        "color": "familie",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "6ce6e565496a50ed083a0a19519926fce614b8d640403c43b0e8adc3b1bb9863"
+      },
+      {
+        "id": "intimitet",
+        "name": "Intimité",
+        "description": "Des questions personnelles sur la tendresse et la confiance dans le couple",
+        "color": "intimitet",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "7cbdfc91cf99c68c444ce200cd860d3d6c4491b2ef6a2af717140c41de3e6403"
+      },
+      {
+        "id": "fremtid",
+        "name": "Avenir",
+        "description": "Là où tu vas et ce que tu espères",
+        "color": "fremtid",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "f24ffcdd78d16116e2b70a3b8a714f2e9e8c975d434605b91b8f16d7bc0e11d9"
+      },
+      {
+        "id": "fortid",
+        "name": "Souvenirs",
+        "description": "Les histoires d'autrefois, et ce qu'elles t'ont appris",
+        "color": "fortid",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "795e47c8974b8b804ad4fbdd0106ff61bfeeb8f8bfc177aba1df95dd64742f2f"
+      },
+      {
+        "id": "sjove",
+        "name": "Pour rire",
+        "description": "Des questions légères qui font rire toute la tablée",
+        "color": "sjove",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "c47fd92961176835cfb715caeddab94b50c68cb8d780d074a2abaee4c5064c50"
+      },
+      {
+        "id": "dybe",
+        "name": "En profondeur",
+        "description": "La vie, l'amour, la peur et le sens, pour les longues conversations",
+        "color": "dybe",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "c34908f2d678f2a0ef0e9c7951243491099d037a5e99d677bbff01fe751e7bc9"
+      },
+      {
+        "id": "filosofiske",
+        "name": "Philosophie",
+        "description": "De grandes questions sans corrigé, pour ceux qui aiment un bon débat",
+        "color": "filosofiske",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "dece3df6a21e105c02bf4222b7bdc3b7241e110c678d5152c5e31079f7c694ec"
+      },
+      {
+        "id": "barndom",
+        "name": "Enfance",
+        "description": "Les jouets, les odeurs, les maîtresses et les grandes vacances",
+        "color": "barndom",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "fdab093053b93b1aa20f5bc259d70ece05a0247963cbcef32a94dea41dc5a30b"
+      },
+      {
+        "id": "droemme",
+        "name": "Rêves",
+        "description": "Les grands et les petits rêves, les envies et ce que tu as toujours voulu",
+        "color": "droemme",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "0d290c0109b1b18f9d1a51856a56e31d1cddf1fd3573adf88d105cd01c564bb5"
+      },
+      {
+        "id": "venner",
+        "name": "Amis",
+        "description": "Pour la bande d'amis, les dîners et les longs trajets en voiture",
+        "color": "venner",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "e237891effa23e9f57b794ae0cb4ad95e70b75c070129eb5ca4742f5f03553b2"
+      },
+      {
+        "id": "foerste-date",
+        "name": "Premier rendez-vous",
+        "description": "Des questions légères et curieuses pour un premier rendez-vous, sans blancs gênants",
+        "color": "foerste-date",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "876e4ccb883a3096c7f63fa03e7ddca9da5ce75473c39b761e5a94ee2a2343d3"
+      },
+      {
+        "id": "boern",
+        "name": "Enfants",
+        "description": "Pour le repas en famille avec des enfants de 6 à 12 ans",
+        "color": "boern",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "5c4638a5964c0deadf95e7980eddf44e626e9aa1b0c8d1ac082378d6a64f1823"
+      },
+      {
+        "id": "kollegaer",
+        "name": "Collègues",
+        "description": "Pour les journées d'équipe, la pause café et l'accueil d'un nouveau collègue",
+        "color": "kollegaer",
+        "group": "venner",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "53cfaf7399c7a594a37ee85ad3ca8ea566affe33e267c0a049d3a4f88c96b16a"
+      },
+      {
+        "id": "hoejtider",
+        "name": "Fêtes",
+        "description": "Pour le repas de Noël, le réveillon, Pâques et les anniversaires",
+        "color": "hoejtider",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "665fa148d5c5adc508ae5a5da1492b0ed68a97d02aeed954b40fcbd03689ab53"
+      },
+      {
+        "id": "selvindsigt",
+        "name": "Introspection",
+        "description": "Des questions à te poser, pour ton carnet ou un ami de confiance",
+        "color": "selvindsigt",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "6f128ca87314c43491b560d54f6c97281f3cdf979dfd17a5c89c5f7f0a7216d7"
+      },
+      {
+        "id": "dilemmaer",
+        "name": "Tu préfères",
+        "description": "Des dilemmes sans bonne réponse, pour les dîners, les trajets et les soirées jeux",
+        "color": "dilemmaer",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "49f676667c26bed33e43f3634b3f0388a0ec6c7096ee9ad233133f66376520d1"
+      },
+      {
+        "id": "tak",
+        "name": "Gratitude",
+        "description": "Des questions pour dire merci, en couple, en famille ou entre amis",
+        "color": "tak",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "0923ddc567240e6f1ee6bc32dcaf093f9cc283ca6d756687f3b890a0c3b71595"
+      },
+      {
+        "id": "kend-din-partner",
+        "name": "Toi et moi",
+        "description": "Devine la réponse de l'autre, écoute la vraie, puis pose une question de plus",
+        "color": "kend-din-partner",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "ca423af8fcaa54023f9564be7b383e35ca14f29e7b81567a85053b8335ef22f2"
+      },
+      {
+        "id": "gode-nyheder",
+        "name": "Bonnes nouvelles",
+        "description": "Raconter ce qui va bien et fêter les victoires de chacun, petites ou grandes",
+        "color": "gode-nyheder",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "0b9720682b252da8370f2e684dc77ce33fa61b1ca6284df8194e455753ac4026"
+      },
+      {
+        "id": "nyt-og-ukendt",
+        "name": "Nouveautés",
+        "description": "Des questions sur tout ce que vous n'avez pas encore essayé à deux, petit ou grand",
+        "color": "nyt-og-ukendt",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "35356d8f2a1c80a320168bbd23e1c81ba0cc687dfe53f6840705163cb43a6370"
+      },
+      {
+        "id": "svaere-samtaler",
+        "name": "Sujets difficiles",
+        "description": "Pour les couples qui veulent parler de choses dures et se sentir écoutés",
+        "color": "svaere-samtaler",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "99e6480d10fba43bcb4920c51a597caa61386aa715d3d4088643cf353498a123"
+      },
+      {
+        "id": "familiehistorier",
+        "name": "Histoires de famille",
+        "description": "Les enfants interrogent parents et grands-parents sur le passé de la famille",
+        "color": "familiehistorier",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "8e5e21da6c24faa00e5db76efcfb1997c95d27cf1124a9430bbaa9d2db4bb048"
+      },
+      {
+        "id": "nye-foraeldre",
+        "name": "Jeunes parents",
+        "description": "Pour les couples qui attendent ou viennent d'avoir leur premier bébé",
+        "color": "nye-foraeldre",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "36919fdbbfcc5d12efdc20cba231606bbe092b351eaff71aaf3784d9425f250f"
+      },
+      {
+        "id": "foraeldre-igen",
+        "name": "La famille s'agrandit",
+        "description": "Pour les parents de deux enfants ou plus : fratrie, équité et temps à deux",
+        "color": "foraeldre-igen",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "8333cea13470692e4163fb4fa934f48cee5f4b3973135b620f289c3b08758e12"
+      },
+      {
+        "id": "studieliv",
+        "name": "Vie étudiante",
+        "description": "Pour la semaine d'intégration, les groupes de travail et tes nouveaux amis de fac",
+        "color": "studieliv",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "f3a352d1aa172226fb879cceaa10ffe8cf38dd1547a1626439fab90972e7c1ab"
+      },
+      {
+        "id": "gymnasiet",
+        "name": "Lycée",
+        "description": "Pour l'heure de vie de classe et les amis du lycée",
+        "color": "gymnasiet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "a059d33f509a1f005f26396c971f2a238d9a19d1aa0b1ffc320f3e007e70e6fb"
+      },
+      {
+        "id": "indskolingen",
+        "name": "Petits écoliers",
+        "description": "Questions courtes et douces du CP au CE2 (6-9 ans), lues à voix haute en classe",
+        "color": "indskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "73b1069f74a82bc9246acd21a84bf413174d431a7957ea9cdc2b3a4e0bac14bb"
+      },
+      {
+        "id": "mellemtrinnet",
+        "name": "Grands écoliers",
+        "description": "Pour le CM1, le CM2 et la 6e (9-12 ans) : idées, travail en groupe, justice, écrans",
+        "color": "mellemtrinnet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "031b0c69a5266e4b4cc502fe11d63663e3cc241083c4133944897024694f914a"
+      },
+      {
+        "id": "udskolingen",
+        "name": "Collège",
+        "description": "De la 5e à la 3e (12-15 ans) : opinions, écrans, avenir, brevet et esprit de classe",
+        "color": "udskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "a8ed945a30547a6ac9ba6f84edf10ed85c49c14d84236b8483ac9048b063365d"
+      },
+      {
+        "id": "spejder",
+        "name": "Scouts",
+        "description": "Pour la patrouille, la veillée et les chefs : confiance, courage, nature et amitié",
+        "color": "spejder",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "f3c0fb67c38530d3705f5345e6e34ec03b5dfe49700f2674dc8143f58d9e4079"
+      },
+      {
+        "id": "gilwell",
+        "name": "Badge de bois",
+        "description": "Pour les chefs et cheftaines en formation Badge de bois, en maîtrise ou seul",
+        "color": "gilwell",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "3d0c175b8a7d95eae1822bd469fee7467e479408dab397e6b472eccaf93f2bf0"
+      },
+      {
+        "id": "foelelseskort",
+        "name": "Émotions",
+        "description": "Une émotion et deux questions par carte, pour les enfants à la maison et en classe",
+        "color": "foelelseskort",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "7c9d973778cbc214ff08ef789f5d4d4f6fdf30975738c9e0acc343a853998238"
+      },
+      {
+        "id": "nytaar",
+        "name": "Nouvel An",
+        "description": "Pour le réveillon : l'année écoulée, les résolutions, les souhaits et la tablée",
+        "color": "nytaar",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "c60bb0cff1dceeb8af057291cb94baea32e6982abe526bda2f543a790efe105d"
+      },
+      {
+        "id": "36-spoergsmaal",
+        "name": "36 questions",
+        "description": "Trois séries de plus en plus profondes, d'après Aron et al. (1997). Pour se rapprocher",
+        "color": "36-spoergsmaal",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "2adba5e04525a59cb4980fb60830a3f44a9fbd9f671335702ba28f73c2c7e296"
+      }
+    ],
+    "es": [
+      {
+        "id": "parforhold",
+        "name": "Pareja",
+        "description": "Para cuando apetece hablar de algo más que de la rutina diaria",
+        "color": "parforhold",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "b2de5c9dc446ab19d9f690be62047981a2e52e1c45a3d2760c1c3c3d98d76d03"
+      },
+      {
+        "id": "familie",
+        "name": "Familia",
+        "description": "Para la comida del domingo, el viaje en coche y la visita a los abuelos",
+        "color": "familie",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "5ad10eba93d83dd3674338c21e917753258bb229cfd1ab47a8ff3739efde621d"
+      },
+      {
+        "id": "intimitet",
+        "name": "Intimidad",
+        "description": "Preguntas personales para parejas sobre cercanía y sentirse seguros juntos",
+        "color": "intimitet",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "21bae05d816ac597964a2a0477d36db29bf7238170185b7d05cadb17627bef42"
+      },
+      {
+        "id": "fremtid",
+        "name": "Futuro",
+        "description": "Hacia dónde vas y qué esperas de la vida",
+        "color": "fremtid",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "4e6770bc1b7b45f0ee7d843c65a10512475aa96bcb24f5e29057beffa7ecd82d"
+      },
+      {
+        "id": "fortid",
+        "name": "Recuerdos",
+        "description": "Las historias de antaño y lo que te enseñaron",
+        "color": "fortid",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "23fe444794292ccc56c9dcf31f8c0efd9a2ced9c27c2d88e6b196274ea84a5bd"
+      },
+      {
+        "id": "sjove",
+        "name": "Divertidas",
+        "description": "Preguntas ligeras que hacen reír a toda la mesa",
+        "color": "sjove",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "55bc80bcbe6c594c37ae8af073c4e5599d2137eba9c2b787cb3907ed27d9002c"
+      },
+      {
+        "id": "dybe",
+        "name": "Profundas",
+        "description": "Preguntas sobre la vida, el amor, el miedo y el sentido, para charlas largas",
+        "color": "dybe",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "8b1f12dc3fc3cac7e1a756c70240189b59f3924f0460cbc103829aa3a15793f2"
+      },
+      {
+        "id": "filosofiske",
+        "name": "Filosofía",
+        "description": "Grandes preguntas sin respuesta correcta, para quien disfruta debatiendo",
+        "color": "filosofiske",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "1f779116f708649038675ef774e4ccfad1a05d786e8106eceb1e5e9c2dd55c67"
+      },
+      {
+        "id": "barndom",
+        "name": "Infancia",
+        "description": "Juguetes, olores, profes y vacaciones de verano",
+        "color": "barndom",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "c10d6479150b98d267123cc777e1d249898187e7f320eaf3a50b91ba36e1b54a"
+      },
+      {
+        "id": "droemme",
+        "name": "Sueños",
+        "description": "Sueños grandes y pequeños, deseos y todo lo que siempre has querido",
+        "color": "droemme",
+        "group": "dybt",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "77922205c9b897b3a43c5786d9ce6d70c6de5d2926a602bc986f6b351f7761b3"
+      },
+      {
+        "id": "venner",
+        "name": "Amigos",
+        "description": "Para el grupo de amigos, las cenas y los viajes largos en coche",
+        "color": "venner",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "1c39951acab9f712b717e9d55bb1911d267fdbe8e8106e1804014ee34d583a75"
+      },
+      {
+        "id": "foerste-date",
+        "name": "Primera cita",
+        "description": "Preguntas fáciles y curiosas para una primera o segunda cita, sin silencios incómodos",
+        "color": "foerste-date",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "cd9bfab0c14fbdce25beca9a9d08d47e5ec0f3acd3be57a394f85d3c085804fa"
+      },
+      {
+        "id": "boern",
+        "name": "Niños",
+        "description": "Para la mesa con niños de 6 a 12 años",
+        "color": "boern",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "3af328260525e703f2b5eea9228a927a03f588b60e0bf8cf8d68492ea72d6018"
+      },
+      {
+        "id": "kollegaer",
+        "name": "Colegas",
+        "description": "Para jornadas de equipo, pausas del café y para conocer al recién llegado",
+        "color": "kollegaer",
+        "group": "venner",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "a3cab8e0562d2c78faa12250fe16b784a4bec58cab33ec5acc6940bb8eb46551"
+      },
+      {
+        "id": "hoejtider",
+        "name": "Fiestas",
+        "description": "Para Nochebuena, Nochevieja, los Reyes Magos, Semana Santa y los cumpleaños",
+        "color": "hoejtider",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "a7058e40d7f174e4dab7433baa75c2683e62cb362ed970acd704aa257cb4ba03"
+      },
+      {
+        "id": "selvindsigt",
+        "name": "Autoconocimiento",
+        "description": "Preguntas para ti mismo, para tu diario o para alguien de confianza",
+        "color": "selvindsigt",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "ddcb5d2a0e6dea213e8458474a460ea2a5edae908cec326db8ebc3b6ec421c48"
+      },
+      {
+        "id": "dilemmaer",
+        "name": "¿Qué prefieres?",
+        "description": "Dilemas sin respuesta correcta, para la cena, el coche y las noches de juegos",
+        "color": "dilemmaer",
+        "group": "venner",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "e6f43368429dddd8d22965ec32817819c344348f3762801aade38b8e70263186"
+      },
+      {
+        "id": "tak",
+        "name": "Gratitud",
+        "description": "Preguntas para dar las gracias, en pareja, en familia y entre amigos",
+        "color": "tak",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "ac397c0891fac2002a50349bcf208e704a07435ad073c8a2d667b53747e535a8"
+      },
+      {
+        "id": "kend-din-partner",
+        "name": "Conoce a tu pareja",
+        "description": "Adivina la respuesta del otro, escucha la verdadera y haz una pregunta más",
+        "color": "kend-din-partner",
+        "group": "par",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "bcea8a3bd2bc5000cfd678ab21844d2a110fb5b69ee6b87f5df9fba42956991c"
+      },
+      {
+        "id": "gode-nyheder",
+        "name": "Buenas noticias",
+        "description": "Comparte lo que va bien y celebra los logros de los demás, grandes y pequeños",
+        "color": "gode-nyheder",
+        "group": "dybt",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "de91a01eeedd7cb0b0a0bb0fa87aa1acf534ad5f51dd3bb2ea5219dfacf15061"
+      },
+      {
+        "id": "nyt-og-ukendt",
+        "name": "Algo nuevo",
+        "description": "Preguntas sobre lo que aún no han probado juntos, grande y pequeño",
+        "color": "nyt-og-ukendt",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "80b1b0fbe186a9338a2f68e26c00723281b4bdf8e1ba690bed4dcd41a6d641ad"
+      },
+      {
+        "id": "svaere-samtaler",
+        "name": "Temas difíciles",
+        "description": "Para parejas que quieren hablar de cosas difíciles y sentirse escuchadas",
+        "color": "svaere-samtaler",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "da8a18d81cb325ab7cefd0132f88b47c5cd2e5247d848b0ad55e766685f85b08"
+      },
+      {
+        "id": "familiehistorier",
+        "name": "Historias de familia",
+        "description": "Los niños entrevistan a padres y abuelos sobre el pasado de la familia",
+        "color": "familiehistorier",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "68f1e5fadbb1c5957c28ebb2aadc569a575754c12da61ba21b04b4c6f0c34521"
+      },
+      {
+        "id": "nye-foraeldre",
+        "name": "Padres primerizos",
+        "description": "Para parejas que esperan a su primer bebé o acaban de tenerlo",
+        "color": "nye-foraeldre",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "0116c91baacfcec55d30b241024e319a06f48a6b60203ef197fdc3a94d6c273b"
+      },
+      {
+        "id": "foraeldre-igen",
+        "name": "Familia que crece",
+        "description": "Para padres de dos o más hijos: hermanos, justicia y tiempo para los dos",
+        "color": "foraeldre-igen",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "e6fcbae4dba91f65d1bb5f55f661a508303a9c5ec4e183a2a2c9075d6bfcd055"
+      },
+      {
+        "id": "studieliv",
+        "name": "Vida universitaria",
+        "description": "Para la semana de bienvenida, grupos de estudio y tus nuevos amigos de la universidad",
+        "color": "studieliv",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "1914d085bbb2b6e5ce104fcdc329f9b88103087040b8b7adfdce8f25a92064f6"
+      },
+      {
+        "id": "gymnasiet",
+        "name": "Bachillerato",
+        "description": "Para la tutoría, el grupo de clase y los amigos de Bachillerato",
+        "color": "gymnasiet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "52d643f902d6c8160779081f2c0b2559ca8e774006a6d68cde2a6dbbdc59e9d5"
+      },
+      {
+        "id": "indskolingen",
+        "name": "Primaria inicial",
+        "description": "Preguntas cortas y seguras para 6 a 9 años, que lee el profe en voz alta",
+        "color": "indskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "c8f137c062900ee44bd52370ddfdfec7f1b8f48428457a0d2db696d598da382c"
+      },
+      {
+        "id": "mellemtrinnet",
+        "name": "Primaria superior",
+        "description": "Charla de clase para 10 a 12 años: ideas, trabajo en grupo, justicia y respeto en línea",
+        "color": "mellemtrinnet",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "2c6f95dc7ff2d61e02d0a7789bdc4a9d33dd2b3d86c3f60f70499674a86f7423"
+      },
+      {
+        "id": "udskolingen",
+        "name": "Secundaria",
+        "description": "Para 13 a 15 años: opiniones, pantallas, futuro y una clase que trabaja unida",
+        "color": "udskolingen",
+        "group": "skole",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "4c12b30875be521cd57559ef2faa3585132f63dd13e27e0e43eebac81b4db158"
+      },
+      {
+        "id": "spejder",
+        "name": "Scouts",
+        "description": "Para la patrulla, el fuego de campamento y los responsables: confianza, valor y amistad",
+        "color": "spejder",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "a05abdbdb8f6383a8e269364c41a4c767c13de53acc95fccb2ccae0998f531ec"
+      },
+      {
+        "id": "gilwell",
+        "name": "Insignia de Madera",
+        "description": "Reflexión para responsables scouts: en la Insignia de Madera, en el equipo y a solas",
+        "color": "gilwell",
+        "group": "spejder",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "6215cf6c1937b269f55a913e85b38798fcacbae45840027d013b75ace3acdb3d"
+      },
+      {
+        "id": "foelelseskort",
+        "name": "Emociones",
+        "description": "Una emoción y dos preguntas en cada carta, para niños en casa y en clase",
+        "color": "foelelseskort",
+        "group": "familie",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "42ea389810c17b08059098a4e4c5d0a584be146b4c18e03c5cad67a07f3012a0"
+      },
+      {
+        "id": "nytaar",
+        "name": "Nochevieja",
+        "description": "Para Nochevieja: el año que se va, propósitos y deseos, y la mesa",
+        "color": "nytaar",
+        "group": "familie",
+        "access": "gratis",
+        "addedAt": null,
+        "hash": "e326ed72baed599d3d7bf7e63c643306bb62adf8732987f3cb6fe19d3e1d8710"
+      },
+      {
+        "id": "36-spoergsmaal",
+        "name": "36 preguntas",
+        "description": "Tres series cada vez más profundas, según Aron et al. (1997). Para acercarse",
+        "color": "36-spoergsmaal",
+        "group": "par",
+        "access": "alle",
+        "addedAt": null,
+        "hash": "24087aa2eea0629a30d93df532160d99900d4260392d5f7fdde1c293ede6fdfa"
+      }
+    ]
+  }
+}

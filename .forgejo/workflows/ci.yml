@@ -29,6 +29,12 @@ jobs:
           no-cache: true
 
       - run: bun install --frozen-lockfile
+      - run: bun run feed signed
+      - name: Compare feed with master
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=1 origin +refs/heads/master:refs/remotes/origin/master
+          bun run feed newer-than origin/master
       - name: Audit, typecheck, lint, tests, website build and nginx install, side by side
         run: |
           set -euo pipefail

@@ -1,3 +1,4 @@
+import { snapshot } from "@/feed/store";
 /**
  * What is free and what is paid in the apps. This is the one place that says so; everything else asks
  * isDeckLocked(). The websites are free and never call a lock: there `selling` is false.
@@ -68,7 +69,7 @@ export const ALL_OPEN: Unlocks = { selling: false, owned: false, legacy: false }
 
 /** True when the deck is paid and this person has not unlocked it */
 export function isDeckLocked(deckId: string, unlocks: Unlocks): boolean {
-  return unlocks.selling && !unlocks.owned && !unlocks.legacy && LOCKED.has(deckId);
+  return unlocks.selling && !unlocks.owned && !unlocks.legacy && (snapshot().get(deckId)?.access === "alle" || (!snapshot().has(deckId) && LOCKED.has(deckId)));
 }
 
 /** True when the offer ("Alle bunker") may be shown at all */

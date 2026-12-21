@@ -25,7 +25,11 @@ else
 fi
 for lang in $langs; do test -f "$tmp/$lang/index.html" || { echo "no export for $lang"; exit 1; }; done
 mkdir out
-for lang in $langs; do mv "$tmp/$lang" "out/$lang"; done
+for lang in $langs; do
+  # The public feed is for the website. Each language already bundles its own cards.
+  rm -rf "$tmp/$lang/content/v1"
+  mv "$tmp/$lang" "out/$lang"
+done
 rmdir "$tmp"
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/app-index.mjs out/index.html
 echo "app export ready: out/index.html and out/{${langs// /,}}/"

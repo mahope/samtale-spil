@@ -27,4 +27,8 @@ fi
 cd "$work"
 env "$@" ./node_modules/.bin/next build 2>&1 | sed -u "s/^/[$name] /"
 test -f out/index.html
+# Only snakkespil.dk publishes the multilingual card feed.
+for arg in "$@"; do
+  case "$arg" in APP_VARIANT=voksen|SITE_LOCALE=en|APP_BUILD=1) rm -rf out/content/v1 ;; esac
+done
 rm -rf "$dest"; mkdir -p "$(dirname "$dest")"; mv out "$dest"

@@ -7,6 +7,7 @@
     "unrs-resolver"
   ],
   "scripts": {
+    "feed": "bun scripts/feed.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -33,6 +34,7 @@
     "@capacitor/share": "^8.0.3",
     "@capacitor/splash-screen": "^8.0.2",
     "@capacitor/status-bar": "^8.0.4",
+    "@noble/ed25519": "3.3.0",
     "@revenuecat/purchases-capacitor": "15.0.0",
     "motion": "^14.4.0",
     "next": "16.4.6",

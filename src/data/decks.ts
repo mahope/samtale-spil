@@ -98,3 +98,6 @@ export function contrastRatio(a: string, b: string): number {
 export function markColorOnWhite(deck: Deck): string {
   return contrastRatio(deck.bg, "#ffffff") >= 3 ? deck.bg : DARK;
 }
+
+/** New decks must reference a palette key already shipped in the app. */
+export const feedColors: Record<string,string> = {};
