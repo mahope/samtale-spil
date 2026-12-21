@@ -8,10 +8,10 @@ const OWNER: Unlocks = { selling: true, owned: true, legacy: false };
 const OLD_USER: Unlocks = { selling: true, owned: false, legacy: true };
 
 describe("what is free and what is paid", () => {
-  it("has 13 free and 21 paid decks that together are every deck in the app", () => {
-    expect(FREE_DECK_IDS).toHaveLength(13);
-    expect(LOCKED_DECK_IDS).toHaveLength(21);
-    expect(new Set([...FREE_DECK_IDS, ...LOCKED_DECK_IDS]).size).toBe(34);
+  it("has 14 free and 22 paid decks that together are every deck in the app", () => {
+    expect(FREE_DECK_IDS).toHaveLength(14);
+    expect(LOCKED_DECK_IDS).toHaveLength(22);
+    expect(new Set([...FREE_DECK_IDS, ...LOCKED_DECK_IDS]).size).toBe(36);
     // Every category of the app is classified exactly once, so a new deck cannot slip in unclassified
     expect([...FREE_DECK_IDS, ...LOCKED_DECK_IDS].sort()).toEqual(categories.map((c) => c.id).sort());
   });
@@ -27,6 +27,24 @@ describe("what is free and what is paid", () => {
       expect(FREE_DECK_IDS as readonly string[]).not.toContain(id);
       expect(LOCKED_DECK_IDS as readonly string[]).not.toContain(id);
     }
+  });
+});
+
+describe("the two decks of 2.3.0", () => {
+  it("locks the 36 questions in the app and keeps New Year free", () => {
+    expect(LOCKED_DECK_IDS as readonly string[]).toContain("36-spoergsmaal");
+    expect(FREE_DECK_IDS as readonly string[]).toContain("nytaar");
+    expect(isDeckLocked("36-spoergsmaal", NEW_USER)).toBe(true);
+    expect(isDeckLocked("nytaar", NEW_USER)).toBe(false);
+  });
+
+  it("opens the 36 questions on the websites, where nothing is locked", () => {
+    expect(isDeckLocked("36-spoergsmaal", ALL_OPEN)).toBe(false);
+    expect(isDeckLocked("nytaar", ALL_OPEN)).toBe(false);
+  });
+
+  it("opens the 36 questions for an owner", () => {
+    expect(isDeckLocked("36-spoergsmaal", OWNER)).toBe(false);
   });
 });
 

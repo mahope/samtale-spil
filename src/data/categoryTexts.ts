@@ -8,6 +8,7 @@ import { uddannelseTexts } from "@/data/questions/uddannelse";
 import { skoleTexts } from "@/data/questions/skole";
 import { spejderTexts } from "@/data/questions/spejder";
 import { foelelserTexts } from "@/data/questions/foelelser";
+import { saesonTexts } from "@/data/questions/saeson";
 
 export interface CategoryText {
   seoTitle: string;
@@ -212,4 +213,5 @@ export const categoryTexts: Record<string, CategoryText> = {
   ...skoleTexts,
   ...spejderTexts,
   ...foelelserTexts,
+  ...saesonTexts,
 };
