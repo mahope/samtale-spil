@@ -5,6 +5,7 @@ import { intlGroups } from "@/intl/data";
 import { ThemeToggle, type ThemeToggleTexts } from "@/components/ThemeToggle";
 import { SiteNav, type NavItem, type NavTexts } from "@/components/site/SiteNav";
 import { StoreButtons, type StoreTexts } from "@/components/site/StoreButtons";
+import { AppBanner } from "@/components/site/AppBanner";
 import { SHOW_APP_PROMO } from "@/config/site";
 import { homeLanguages } from "@/locales/sites";
 
@@ -109,6 +110,7 @@ export function IntlFooter({ danishHref }: { danishHref?: string }) {
     { href: "/how-to-play/#not-therapy", label: "A game, not therapy" },
   ];
   return (
+    <>
     <footer className="mt-24 border-t border-streg pb-safe">
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_3fr]">
         <div className="max-w-sm">
@@ -150,6 +152,8 @@ export function IntlFooter({ danishHref }: { danishHref?: string }) {
         </div>
       </div>
     </footer>
+    <AppBanner />
+    </>
   );
 }
 

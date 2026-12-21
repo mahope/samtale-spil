@@ -1,11 +1,16 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DeviceStoreButtons, detectStoreDevice } from '@/components/site/DeviceStoreButtons';
 import { STORE_TEXTS_DA } from '@/components/site/StoreButtons';
+import { storeUrl } from '@/config/stores';
 
-const props = { texts: STORE_TEXTS_DA, tone: 'papir' as const, links: { ios: 'https://apps.apple.com/dk/app/id6825365746', android: null } };
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllEnvs(); });
+const links = {
+  ios: 'https://apps.apple.com/dk/app/id6825365746',
+  android: 'https://play.google.com/store/apps/details?id=dk.mahoje.snakkespil',
+};
+const props = { texts: STORE_TEXTS_DA, tone: 'papir' as const, links, placement: 'footer' as const };
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllEnvs(); delete (window as { umami?: unknown }).umami; });
 
 describe('store devices', () => {
   it.each([
@@ -18,25 +23,51 @@ describe('store devices', () => {
   ])('detects %s', (ua, touch, expected) => {
     expect(detectStoreDevice(ua, touch)).toBe(expected);
   });
-  it.each(['ios', 'android', 'desktop'])('renders the right promotion for %s', (device) => {
+  it.each(['ios', 'android', 'desktop'])('renders the right store buttons for %s', (device) => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(device === 'ios' ? 'iPhone' : device === 'android' ? 'Android' : 'Desktop');
     render(<DeviceStoreButtons {...props} />);
     expect(screen.queryByRole('link', { name: 'Hent i App Store' }) !== null).toBe(device !== 'android');
-    expect(screen.queryByText('Kommer snart på Google Play') !== null).toBe(device !== 'ios');
+    expect(screen.queryByRole('link', { name: 'Hent på Google Play' }) !== null).toBe(device !== 'ios');
   });
-  it('renders the live link and Android notice on the server', () => {
-    expect(renderToString(<DeviceStoreButtons {...props} />)).toContain(props.links.ios);
-    expect(renderToString(<DeviceStoreButtons {...props} />)).toContain('Kommer snart på Google Play');
+  it('renders both live links on the server, with the campaign', () => {
+    const html = renderToString(<DeviceStoreButtons {...props} />);
+    expect(html).toContain('ct=footer');
+    expect(html).toContain('referrer=utm_source%3Dsnakkespil.dk%26utm_medium%3Dweb%26utm_campaign%3Dfooter');
+    expect(html).not.toContain('Kommer snart');
   });
-  it('keeps coming soon when neither store is live', () => {
-    render(<DeviceStoreButtons {...props} links={{ ios: null, android: null }} />);
-    expect(screen.getByText(STORE_TEXTS_DA.soon)).not.toBeNull();
-    expect(screen.queryByRole('link')).toBeNull();
+  it('renders nothing when neither store has a link', () => {
+    const { container } = render(<DeviceStoreButtons {...props} links={{ ios: null, android: null }} />);
+    expect(container.innerHTML).toBe('');
+  });
+  it('tracks a click with the store and the placement', () => {
+    const track = vi.fn();
+    (window as unknown as { umami: { track: typeof track } }).umami = { track };
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Desktop');
+    render(<DeviceStoreButtons {...props} placement="app-side" />);
+    fireEvent.click(screen.getByRole('link', { name: 'Hent på Google Play' }));
+    expect(track).toHaveBeenCalledWith('App butik klik', expect.objectContaining({ butik: 'android', placement: 'app-side' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Hent i App Store' }));
+    expect(track).toHaveBeenCalledWith('App butik klik', expect.objectContaining({ butik: 'ios', placement: 'app-side' }));
   });
   it('omits promotions from APP_BUILD=1', async () => {
     vi.stubEnv('APP_BUILD', '1');
     vi.resetModules();
     const { StoreButtons } = await import('@/components/site/StoreButtons');
-    expect(renderToString(<StoreButtons />)).toBe('');
+    expect(renderToString(<StoreButtons placement="footer" />)).toBe('');
+  });
+});
+
+describe('storeUrl', () => {
+  it('adds ct to the App Store link and no pt while there is no provider token', () => {
+    const url = new URL(storeUrl(links.ios, 'ios', 'quiz'));
+    expect(url.searchParams.get('ct')).toBe('quiz');
+    expect(url.searchParams.has('pt')).toBe(false);
+    expect(url.pathname).toBe('/dk/app/id6825365746');
+  });
+  it('adds a Play referrer with UTM values, encoded once', () => {
+    const url = storeUrl(links.android, 'android', '36', 'goodtalkcards.com');
+    expect(url).toContain('id=dk.mahoje.snakkespil');
+    expect(url).toContain('referrer=utm_source%3Dgoodtalkcards.com%26utm_medium%3Dweb%26utm_campaign%3D36');
+    expect(new URL(url).searchParams.get('referrer')).toBe('utm_source=goodtalkcards.com&utm_medium=web&utm_campaign=36');
   });
 });
