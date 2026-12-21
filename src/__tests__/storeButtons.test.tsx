@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DeviceStoreButtons, detectStoreDevice } from '@/components/site/DeviceStoreButtons';
 import { STORE_TEXTS_DA } from '@/components/site/StoreButtons';
 import { storeUrl } from '@/config/stores';
+import { APP_STORE_LINKS, STORES_LIVE } from '@/config/site';
 
 const links = {
   ios: 'https://apps.apple.com/dk/app/id6825365746',
@@ -69,5 +70,13 @@ describe('storeUrl', () => {
     expect(url).toContain('id=dk.mahoje.snakkespil');
     expect(url).toContain('referrer=utm_source%3Dgoodtalkcards.com%26utm_medium%3Dweb%26utm_campaign%3D36');
     expect(new URL(url).searchParams.get('referrer')).toBe('utm_source=goodtalkcards.com&utm_medium=web&utm_campaign=36');
+  });
+});
+
+describe('store flags', () => {
+  it('has both stores live, pointing at the current Play package', () => {
+    expect(STORES_LIVE).toEqual({ ios: true, android: true });
+    expect(APP_STORE_LINKS.ios).toContain('id6825365746');
+    expect(APP_STORE_LINKS.android).toContain('id=dk.mahoje.snakkespil');
   });
 });

@@ -54,3 +54,16 @@ describe('AppBanner', () => {
     expect(again.container.innerHTML).toBe('');
   });
 });
+
+describe('AppBanner in the app build', () => {
+  afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.resetModules(); });
+
+  it('renders nothing on the client either, even on a device that would get it', async () => {
+    vi.stubEnv('APP_BUILD', '1');
+    vi.resetModules();
+    device('Mozilla/5.0 (X11; Linux x86_64)');
+    const { AppBanner: AppBuildBanner } = await import('@/components/site/AppBanner');
+    const { container } = render(<AppBuildBanner />);
+    expect(container.innerHTML).toBe('');
+  });
+});
