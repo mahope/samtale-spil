@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+- Two decks in all eight app languages and on both websites: "Nytår" (40 cards, free everywhere) and "36 spørgsmål" (36 cards after Aron et al. 1997, in three sets; paid in the apps, free on the websites)
+- New Year week: "Nytår" is featured on the front pages and the Spil/Play tab 26 December to 6 January, "Dagens spørgsmål" draws from it 26 December to 1 January, and the reminder on 31 December has a New Year title
+- Landing pages `snakkespil.dk/36-spoergsmaal/` and `goodtalkcards.com/36-questions/` about the study, with the questions, canonical, sitemap and hreflang
+
 ### Changed
 - Plausible is removed everywhere: the websites and apps only report to the self-hosted Umami (stats.mahoje.dk). Every pageview goes through `data-before-send`, which keeps only the path plus utm_* and ref, and the websites set `data-domains`
 - The public stats page (`GET /api/stats` in the Worker) reads the Umami REST API instead of the Plausible Stats API. The Worker needs the secret `UMAMI_API_KEY`
