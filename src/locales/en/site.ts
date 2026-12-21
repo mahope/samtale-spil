@@ -19,7 +19,7 @@ export const site: SiteConfig = {
     text: "Free for iPhone and Android. Works offline, and you need no account.",
     more: "About the app",
     bannerTitle: "Goodtalk as an app",
-    bannerText: "Free for iPhone and Android, also offline.",
+    bannerText: "Free app, also offline",
     close: "Close",
     nudgeTitle: "Get the cards in the app",
     nudgePerks: ["Keep your favorites on your phone", "Get a reminder with the daily question", "Play offline"],

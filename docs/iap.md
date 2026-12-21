@@ -48,11 +48,51 @@ Fejl ved læsning: et tvivlsomt resultat gemmes ikke (næste opstart prøver ige
 - iOS-projektet er fælles, så `PrivacyInfo.xcprivacy` (Purchase History, Device ID) følger også med Snakkespil 18+, som ikke sælger noget. Appens App Privacy-svar skal derfor stå som for 18+ i butikken; en separat manifestfil pr. variant kan laves senere.
 - Skifter vi `ios.scheme` eller Androids hostname i `capacitor.config.ts`, nulstilles localStorage. Det må aldrig ske.
 
+## Prøv tre kort (2.3.0)
+
+Hver låst bunke kan prøves: de **første tre kort, der vendes**, er gratis (`src/purchases/trial.ts`, `TRIAL_CARDS = 3`). Ved det fjerde kort (næste tryk på »Næste kort«) åbner købsskærmen. Låste bunker på hylderne åbner altså selve bunken og viser kun låsemærket; under kortet står, hvor mange prøvekort der er tilbage.
+
+- Kortene huskes pr. bunke efter kort-id i `localStorage` (`snakkespil-iap-trial`, uden præfikset `samtale-spil-`, så de ikke forveksles med grandfather-signalet). Samme kort tæller kun én gang, og de tre kommer ikke tilbage ved at forlade bunken.
+- Er de tre kort brugt, når bunken åbnes igen (link, påmindelse), vises `LockedDeck` med vej til købsskærmen. Ejere, legacy-brugere, gratis bunker og websitet berøres ikke (låsen sidder bag `APP_BUILD` og `isDeckLocked`).
+- Grandfathering (`grandfather.ts`) er uændret: alle med 2.1.x har stadig alt. På Android er der intet StoreKit-signal, så der gælder datasignalet og den gemte markør. Android-brugere opgraderer direkte fra 2.1.2 til 2.3.0 (2.2.0 kom aldrig i Play), så 2.3.0's første start er den, der skal se de gamle data. Det er testet i `src/__tests__/purchases/grandfatherAndroid.test.ts`.
+
 ## Købsvinduet og indstillinger
 
-- Købsvinduet viser, hvad købet åbner (kun det betalte), butikkens pris (`priceString`), Køb, Gendan køb og Luk, med tilstande for afbrudt, afventer, fejl og gendannet. Ingen nedtælling, ingen mørke mønstre.
+- Købsvinduet (`Paywall.tsx`) viser: hvad købet åbner (hver låst bunke med antal kort, begge afledt af data), tre eksempelkort fra låste bunker (`samples.ts`, samme kort hver gang), »Et engangskøb. Intet abonnement.«, butikkens pris (`priceString`, aldrig hårdkodet), Køb, **Gendan køb** og Luk, med tilstande for afbrudt, afventer, fejl og gendannet. Ingen nedtælling, ingen mørke mønstre.
+- **Nytårstilbud (datostyret, `src/purchases/offer.ts`):** til og med 6/1-2027 (hele dagen, enhedens tidszone) står der under prisen »Nytårspris til og med 6. januar. Derefter stiger prisen.« på alle 8 sprog (`iap.newYear`). Fra 7/1 forsvinder linjen af sig selv; ingen ny udgivelse. Teksten nævner aldrig en pris, og aldrig »normalt« eller »før«: prisen har altid været den samme, så en førpris ville være vildledende (en test fejler på den slags ord). **Prisen skal faktisk hæves i butikkerne (App Store Connect og Play Console) efter 6/1**, ellers er teksten ikke sand.
 - Mere-fanen: »Lås alle bunker op« (skjult for ejere og legacy) og »Gendan køb« (altid, mens appen sælger).
-- Hylder: låsemærke og åbner købsvinduet.
+- Hylder: låsemærke; en låst bunke åbner bunken med prøvekort.
+
+## Måling af købstragten (Umami, `src/utils/track.ts`)
+
+Eventnavnene står i `src/purchases/events.ts` og følger den låste eventkontrakt (snake_case uden æøå). Props er faste ord og id'er: ingen priser, omsætning, konto-id'er eller tekst.
+
+| Event | Props | Hvornår |
+|---|---|---|
+| `laast_bunke_aabnet` | `bunke` (bunke-id) | en låst bunke åbnes (prøvekort eller låseskærm) |
+| `proevekort_vendt` | `bunke` (bunke-id), `nr` (1 til 3) | et prøvekort vendes |
+| `koebsskaerm_vist` | `kilde` = `fjerde-kort`, `laast-bunke` eller `mere` | købsskærmen vises (kun når den tilbyder købet) |
+| `koeb_klik` | | Køb-knappen |
+| `koeb_gennemfoert` | | butikken bekræfter (ingen omsætning) |
+| `koeb_afbrudt` | `aarsag` = `afbrudt`, `afventer`, `fejlet`, `utilgængelig` | køb uden gennemførelse |
+| `koeb_gendan` | `resultat` = `gendannet`, `intet fundet`, `fejlet` | Gendan køb er færdig |
+| `anmeldelse_spurgt` | | anmeldelsesarket er bedt om (`src/lib/review.ts`) |
+
+`kilde` kommer fra adressen (`/laas-op/?kilde=…`, `/unlock/?kilde=…`); uden den regnes Mere-fanen.
+
+## Bed om anmeldelse (kun appen)
+
+`src/lib/review.ts` bruger `@capacitor-community/in-app-review` 8.0.0 (Capacitor-community; installeret med `--ignore-scripts`, ingen afhængigheder, peer `@capacitor/core >=8`; 9.0.0 kræver Capacitor 9 og var under 3 døgn gammel). Reglerne står i `src/purchases/reviewRules.ts`:
+
+- Kun i appens build (`APP_BUILD=1`) og på en native platform; websitet når aldrig pluginet (importen står bag `APP_BUILD`-tjekket, og en test fejler, hvis det forsvinder).
+- Et godt øjeblik: efter den **3. gennemspillede bunke** eller på **5. dags brug** (checkes, når en bunke er spillet igennem).
+- **Højst én gang pr. 60 dage.**
+- **Aldrig lige efter købsskærmen eller et køb:** 48 timers ro efter begge.
+- Operativsystemet bestemmer selv, om arket vises (Apple og Google begrænser antallet).
+
+## Familiedeling (iOS)
+
+Ingen kode. Familiedeling er en indstilling på selve In-App Purchase-produktet i **App Store Connect** (produktet `snakkespil_alle` > Family Sharing > Turn On). RevenueCat læser familiemedlemmernes adgang som almindelig entitlement, så appen er uændret. **Slås til af Mads/hovedsessionen; kan ikke slås fra igen, når den først er på.** Google Play har sin egen familiebibliotek-indstilling for engangsprodukter, som styres i Play Console.
 
 ## Tekster til App Store Connect (In-App Purchase)
 
@@ -131,7 +171,7 @@ Appens egen privatlivsskærm (`/privatliv/`, `/privacy/` på de andre sprog, kun
 1. **RevenueCat:** opret projektet, tilføj App Store-appen (`dk.snakkespil.app`, med In-App Purchase-nøgle `.p8`) og Play-appen (`dk.mahoje.snakkespil`, med servicekonto-JSON). Importér produkterne, lav entitlementet `alle`, offeringen `default` med pakken `$rc_lifetime`. Kopiér de to offentlige SDK-nøgler.
 2. **Forgejo-secrets** i `mahope/samtale-spil`: `REVENUECAT_IOS_KEY` (`appl_…`) og `REVENUECAT_ANDROID_KEY` (`goog_…`). Gem dem også i Bitwarden. Uden dem afviser release-workflowene bygget.
 3. **App Store Connect:** opret In-App Purchase `snakkespil_alle` (Non-Consumable), lokaliser navn og beskrivelse (tabellen ovenfor), sæt pris, tilføj et skærmbillede af købsvinduet til review, knyt produktet til version 2.2.0. Opdatér App Privacy og reviewnoten.
-4. **Google Play Console:** opret engangsproduktet `snakkespil_alle`, aktivér, sæt pris, opdatér Datasikkerhed. **Pausen `PLAY_UPLOAD_PAUSE` er urørt**: fjern den først, når Googles første produktionsreview er færdig.
+4. **Google Play Console:** opret engangsproduktet `snakkespil_alle`, aktivér, sæt pris, opdatér Datasikkerhed. **Uploadpausen er fjernet i 2.3.0:** `PLAY_UPLOAD_PAUSE` findes ikke længere i `android.yml`, så hvert master-build uploader til den lukkede testspor. Variablen i Forgejos repo-indstillinger har ingen virkning mere og kan slettes. Android bygges med `REVENUECAT_ANDROID_KEY` (`goog_…`), som workflowet allerede kræver og tjekker; mangler secreten, afviser workflowet buildet.
 5. **Tjek `LAST_FREE_IOS_BUILD`** (1369) mod App Store Connect: højeste udgivne build for 2.1.x. Ret konstanten i `src/purchases/grandfather.ts`, hvis den afviger.
 6. **Websitets privatlivsside:** butikkernes privatlivs-URL er snakkespil.dk/privatliv/ og goodtalkcards.com/privacy/, og de nævner endnu ikke købet eller RevenueCat. Lav en ændring, der viser afsnittet (det findes i `PrivatlivIndhold.tsx` og `PrivacyText`), og læg den live samtidig med, at appen udgives. Play kræver, at den linkede politik dækker indsamlingen.
 7. Opret PR (titel i rapporten), læg ikke merge-tid før butikkerne er klar; websitet berøres ikke af PR'en, men merge udløser iOS/Android-builds, som kræver nøglerne.

@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { StoreTexts } from "./StoreButtons";
 import { storeUrl, type Store, type StorePlacement } from "@/config/stores";
 import { track } from "@/utils/track";
+import { BADGE_LANG, StoreBadge } from "./StoreBadge";
 
 type StoreDevice = "ios" | "android" | "desktop";
 
@@ -17,39 +18,55 @@ const subscribeNever = () => () => {};
 const serverDevice = (): StoreDevice => "desktop";
 const clientDevice = () => detectStoreDevice(navigator.userAgent, navigator.maxTouchPoints);
 
-/** Hydration starts with the same desktop fallback as the static export. */
-export function DeviceStoreButtons({ texts, tone, links, placement }: {
-  texts: StoreTexts;
-  tone: "papir" | "filt";
+/** The quiet text link to the other store under the badge on a phone */
+const OTHER_STORE: Record<"da" | "en", Record<Store, string>> = {
+  da: { ios: "Har du iPhone? Hent i App Store", android: "Har du Android? Hent i Google Play" },
+  en: { ios: "On iPhone? Get it on the App Store", android: "On Android? Get it on Google Play" },
+};
+
+/**
+ * The official badge for the visitor's phone (Android: Google Play, iPhone and iPad: App Store), with a
+ * small text link to the other store; both badges on a computer or an unknown device. Hydration starts
+ * with the same desktop fallback as the static export.
+ */
+export function DeviceStoreButtons({ links, placement, height = 44 }: {
+  /** The texts are the badges' own words (alt text); kept for the callers, the badge files carry them */
+  texts?: StoreTexts;
+  tone?: "papir" | "filt";
   links: { ios: string | null; android: string | null };
   placement: StorePlacement;
+  height?: number;
 }) {
   const device = useSyncExternalStore(subscribeNever, clientDevice, serverDevice);
-  const stores = [
-    { store: "ios" as Store, base: device !== "android" ? links.ios : null, label: texts.ios },
-    { store: "android" as Store, base: device !== "ios" ? links.android : null, label: texts.android },
-  ].flatMap((s) => (s.base ? [{ store: s.store, label: s.label, href: storeUrl(s.base, s.store, placement) }] : []));
+  const live = (["ios", "android"] as Store[]).flatMap((store) =>
+    links[store] ? [{ store, href: storeUrl(links[store] as string, store, placement) }] : []
+  );
+  if (live.length === 0) return null;
+  const mine = device === "desktop" ? null : live.find((s) => s.store === device);
+  const badges = mine ? [mine] : live;
+  const other = mine ? live.find((s) => s.store !== device) : undefined;
+  const click = (store: Store) => () => track("app_butik_klik", { butik: store, placering: placement });
 
-  if (stores.length === 0) return null;
   return (
-    <ul className="flex flex-wrap gap-3">
-      {stores.map((s) => (
-        <li key={s.store}>
-          <a
-            href={s.href}
-            onClick={() => track("app_butik_klik", { butik: s.store, placering: placement })}
-            className={`inline-flex min-h-12 items-center gap-2.5 rounded-xl px-5 font-semibold ${
-              tone === "filt" ? "bg-white text-bord-dyb hover:bg-white/90" : "bg-blaek text-papir hover:opacity-90"
-            }`}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
-              <path d="M12 7.5v7M9 12l3 3 3-3" />
-            </svg>
-            {s.label}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div>
+      <ul className="flex flex-wrap items-center gap-3">
+        {badges.map((s) => (
+          <li key={s.store}>
+            <a
+              href={s.href}
+              onClick={click(s.store)}
+              className="inline-block rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blaek"
+            >
+              <StoreBadge store={s.store} height={height} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      {other && (
+        <a href={other.href} onClick={click(other.store)} className="mt-2 inline-flex min-h-8 items-center text-sm text-blaek-2 underline hover:text-blaek">
+          {OTHER_STORE[BADGE_LANG][other.store]}
+        </a>
+      )}
+    </div>
   );
 }

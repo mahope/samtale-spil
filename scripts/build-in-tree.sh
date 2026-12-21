@@ -19,10 +19,16 @@ work=$(mktemp -d "$base/$name.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 (cd "$root" && tar -cf - --exclude=./.git --exclude=./node_modules --exclude=./android --exclude=./ios \
   --exclude=./out --exclude=./.next --exclude=./.app-build .) | tar -xf - -C "$work"
-if ! cp -al "$root/node_modules" "$work/node_modules" 2>/dev/null; then
+# Every top-level entry except the test caches: CI runs vitest at the same time, and its cache files
+# come and go while they are copied ("cp: cannot stat .../.vitest-cache/.tmp-...")
+copy_modules() {
+  mkdir -p "$work/node_modules"
+  find "$root/node_modules" -mindepth 1 -maxdepth 1 ! -name .vitest-cache ! -name .vite -exec cp "$@" -t "$work/node_modules/" {} +
+}
+if ! copy_modules -al 2>/dev/null; then
   # Another filesystem: the failed link attempt leaves a partial directory, which must go before the real copy
   rm -rf "$work/node_modules"
-  cp -a "$root/node_modules" "$work/node_modules"
+  copy_modules -a
 fi
 cd "$work"
 env "$@" ./node_modules/.bin/next build 2>&1 | sed -u "s/^/[$name] /"

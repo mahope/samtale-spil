@@ -28,7 +28,29 @@ describe('store devices', () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(device === 'ios' ? 'iPhone' : device === 'android' ? 'Android' : 'Desktop');
     render(<DeviceStoreButtons {...props} />);
     expect(screen.queryByRole('link', { name: 'Hent i App Store' }) !== null).toBe(device !== 'android');
-    expect(screen.queryByRole('link', { name: 'Hent på Google Play' }) !== null).toBe(device !== 'ios');
+    expect(screen.queryByRole('link', { name: 'Hent i Google Play' }) !== null).toBe(device !== 'ios');
+  });
+  it('shows the official badge files with the badge text as alt text, at the same height', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Desktop');
+    render(<DeviceStoreButtons {...props} />);
+    const ios = screen.getByRole('img', { name: 'Hent i App Store' });
+    const play = screen.getByRole('img', { name: 'Hent i Google Play' });
+    expect(ios.getAttribute('src')).toBe('/badges/app-store-da.svg');
+    expect(play.getAttribute('src')).toBe('/badges/google-play-da.png');
+    expect(ios.getAttribute('height')).toBe(play.getAttribute('height'));
+    expect(Number(ios.getAttribute('height'))).toBeGreaterThanOrEqual(40);
+  });
+  it.each([
+    ['Android', 'Har du iPhone? Hent i App Store', 'ios'],
+    ['iPhone', 'Har du Android? Hent i Google Play', 'android'],
+  ])('on %s adds a small text link to the other store', (ua, text, store) => {
+    const track = vi.fn();
+    (window as unknown as { umami: { track: typeof track } }).umami = { track };
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua);
+    render(<DeviceStoreButtons {...props} />);
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('link', { name: text }));
+    expect(track).toHaveBeenCalledWith('app_butik_klik', expect.objectContaining({ butik: store, placering: 'footer' }));
   });
   it('renders both live links on the server, with the campaign', () => {
     const html = renderToString(<DeviceStoreButtons {...props} />);
@@ -45,7 +67,7 @@ describe('store devices', () => {
     (window as unknown as { umami: { track: typeof track } }).umami = { track };
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Desktop');
     render(<DeviceStoreButtons {...props} placement="app-side" />);
-    fireEvent.click(screen.getByRole('link', { name: 'Hent på Google Play' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Hent i Google Play' }));
     expect(track).toHaveBeenCalledWith('app_butik_klik', expect.objectContaining({ butik: 'android', placering: 'app-side' }));
     fireEvent.click(screen.getByRole('link', { name: 'Hent i App Store' }));
     expect(track).toHaveBeenCalledWith('app_butik_klik', expect.objectContaining({ butik: 'ios', placering: 'app-side' }));

@@ -7,9 +7,23 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Changed
+- The websites use the official App Store and Google Play badges (Danish on snakkespil.dk, English elsewhere) instead of home-made buttons, and the bottom app banner is one compact row: icon, name, one line of text, the badge and a close button
+
+## [2.3.0] - 2026-12-23
+
+More people should be able to try and buy "Alle bunker", and Android gets the purchase for the first time (2.2.0 was never uploaded to Play). The websites are unchanged: free, no purchase screen, no lock.
+
 ### Added
 - The New Year quiz (J4, 2.3.0) with three tracks: "Året 2026" (30 fact-checked questions per site, each with its sources), kids (20 questions about New Year, winter and fireworks safety) and couples (20 "guess your partner" cards, points given by hand). Players or teams, scoreboard, one card at a time with the answer and an explanation, a "Godt nytår" end screen with a share button, progress in `samtale-spil-nytaarsquiz`. Free on both websites and in the apps, on all eight app languages
 - `snakkespil.dk/nytaarsquiz/` and `goodtalkcards.com/new-years-quiz/` (indexable, canonical, sitemap, hreflang, FAQPage JSON-LD, source links, `AppPromo` placement `quiz`) and print pages `/nytaarsquiz/print/` and `/new-years-quiz/print/` (CSS print to A4, all tracks and an answer key at the back, "Save as PDF" in the browser). Umami events `Nytårsquiz startet`, `Nytårsquiz gennemført` and `Nytårsquiz print åbnet`
+- Try three cards of every locked deck in the apps: the first three cards turned face up are free, the fourth opens the purchase screen. The three cards are remembered per deck. Everyone who had 2.1.x still has every deck
+- A better purchase screen: example cards from the locked decks, every deck with its card count (from the data), "one-time purchase, no subscription", Restore purchase, and the price from the store
+- A note on the purchase screen through 6 January 2027 (all eight languages): the New Year price ends and the price goes up afterwards. It disappears by itself from 7 January and never shows a "normal" price
+- Purchase funnel events in Umami, named after the locked event contract: `laast_bunke_aabnet`, `proevekort_vendt`, `koebsskaerm_vist` (with where from: fourth card, locked deck or More), `koeb_klik`, `koeb_gennemfoert` (no revenue), `koeb_afbrudt`, `koeb_gendan` and `anmeldelse_spurgt`. No personal data
+- The store review sheet (`@capacitor-community/in-app-review` 8.0.0), at a good moment only: asked when a deck is played through, once that is the third deck or the fifth day of use has passed, at most once every 60 days and never right after the purchase screen or a purchase. Apps only
+- Purchase texts for the new parts in all eight app languages, checked by tests
+- Android: the BILLING permission is stated in the manifest, and Android users of 2.1.x are grandfathered the same way as on iOS (tested)
 - Two Christmas Eve decks, "Juleaften med børn" and "Juleaften uden børn" (38 cards each), in all eight app languages and on both websites, free everywhere (also in the apps); featured on the front pages and the Spil/Play tab 21 to 25 December, with "Dagens spørgsmål" and a Christmas reminder greeting on 24 December
 - Landing pages `snakkespil.dk/juleaften/` and `goodtalkcards.com/christmas/` with a share image, canonical, sitemap and hreflang
 - Two decks in all eight app languages and on both websites: "Nytår" (40 cards, free everywhere) and "36 spørgsmål" (36 cards after Aron et al. 1997, in three sets; paid in the apps, free on the websites)
@@ -21,8 +35,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - `<meta name="apple-itunes-app">` with `app-argument` on both websites
 - `/app/` landing pages (da, en): three benefits, store buttons, a QR code drawn as SVG at build time (`src/lib/qr.ts`, no package and no external service) and an FAQ with "Er appen gratis?"
 - Deep links: `public/.well-known/apple-app-site-association` and `assetlinks.json` (placeholders for Team ID and Play signing fingerprint, see docs/app-butikker.md), the iOS Associated Domains entitlement file (not wired into signing until the capability is on for the App ID), the Android intent filters with `autoVerify`, nginx serving both files as JSON, and the app opening `snakkespil.dk/spil/…` and `goodtalkcards.com/play/…` in the right half (`deepLinkTarget`)
+- Store texts for 2.3.0 in all eight app languages as files under `store/` (App Store and Google Play fields, the purchase "Alle bunker"), a limits check (`bun run check:store`, tested) and a screenshot script (`scripts/store/screenshots.mjs`). No app code changed
 
 ### Changed
+- Locked decks on the shelves now open the deck (with the trial) instead of going straight to the purchase screen
+- The Google Play upload in `android.yml` is no longer paused: every master build uploads to the closed test track again (`PLAY_UPLOAD_PAUSE` is gone)
 - Plausible is removed everywhere: the websites and apps only report to the self-hosted Umami (stats.mahoje.dk). Every pageview goes through `data-before-send`, which keeps only the path plus utm_* and ref, and the websites set `data-domains`
 - The public stats page (`GET /api/stats` in the Worker) reads the Umami REST API instead of the Plausible Stats API. The Worker needs the secret `UMAMI_API_KEY`
 - Outbound links, file downloads and form submissions are still counted on snakkespil.dk and in the Danish apps, now as Umami events with the same names (`Outbound Link: Click`, `File Download`, `Form: Submission`)

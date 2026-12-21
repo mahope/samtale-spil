@@ -15,6 +15,44 @@ Appene er ikke hjemmesiden i en ramme. Begge har en bundmenu med fire faner, nav
 
 Butiks-screenshots i `assets/store/screenshots/` viser den gamle app og skal tages om fra app-skallen. iPad-billederne i App Store Connect er fra 22/10 og viser fejlene, som PR #93 rettede (klemt titel, usynlig del-knap, tastaturgenveje på touch), så de skal skiftes ud før næste indsendelse (Apple 2.3.3).
 
+## Butikstekster som filer (2.3.0, 21/12-2026)
+
+Teksterne til 2.3.0 ligger som filer i `store/`, ét felt pr. fil, UTF-8, med ét afsluttende linjeskift (trim det ved upload). De afløser felterne ovenfor og i sprogafsnittene nedenfor, når en ny version sendes. Har de og de gamle felter forskellig tekst, er filerne gældende.
+
+```
+store/locales.json                 sprogkode -> App Store-locale og Play-locale (da, en-US, sv, no, de-DE, nl-NL, fr-FR, es-ES / da-DK, en-US, sv-SE, no-NO, ...)
+store/ios/<kode>/                  name, subtitle, keywords, promotional_text, description, release_notes
+store/android/<kode>/              title, short_description, full_description, release_notes
+store/iap/<kode>.json              productId snakkespil_alle, name, descriptionAppStore, descriptionPlay
+store/screenshots/headlines.json   seks overskrifter pr. sprog til skærmbillederne
+```
+
+`<kode>` er appens sprogkode (`da en sv nb de nl fr es`). Grænser: App Store navn 30, undertitel 30, søgeord 100 (kommasepareret uden mellemrum, ingen ord fra navn eller undertitel), reklametekst 170, beskrivelse 4.000, nyheder 4.000. Play titel 30, kort beskrivelse 80, lang beskrivelse 4.000, udgivelsesnoter 500. Købet: App Store navn 30 og beskrivelse 45, Play titel 55 og beskrivelse 80. Tegn tælles som kodepunkter.
+
+`bun run check:store` og testen `src/__tests__/storeTexts.test.ts` tjekker grænserne for alle sprog og reglerne: butiksnavnet starter med hjemmeskærmsnavnet (Snakkespil, Goodtalk, Pratspel, Pratespill, Plauderspiel, Praatspel, Goodtalk, Charlando), ingen pris, ingen AI-leverandør, ingen påstand som »mest populære«, ingen tankestreger, pile eller emoji, versionsnoterne nævner 2.3.0 og 36 spørgsmål, App Store og Play har samme beskrivelse, og købets navn er det samme som i appens `iap.ts`. Testen beviser selv, at checkeren finder fejlene (kopi med ødelagte tekster).
+
+Nyt i 2.3.0 i teksterne: nytårsbunken, nytårsquizzen, 36 spørgsmål, prøv tre kort i låste bunker og købet på alle otte sprog. Søgeordene er valgt pr. sprog (fx nytårsspil/nytårsquiz/parspil/familiespil på dansk, Silvesterspiel/Paarspiel/Familienspiel på tysk, oud en nieuw/koppelspel/gezinsspel på hollandsk). Butiksnavnene er ændret til »<hjemmeskærmsnavn>: <søgeord>« på dansk (»Snakkespil: samtalekort«); de øvrige sprog beholder navnene fra afsnittene nedenfor. Appens undertitler er nye (fx »Spørgsmål til par og familie«) og siger par og familie i stedet for ordet samtalekort, som allerede står i navnet.
+
+**Før upload skal Mads eller hovedsessionen vide:**
+- Nytårsbunken og »36 spørgsmål« ligger på branchen `indhold/nytaar-36`, og i 2.3.0-grenen findes nytårsquizzen endnu ikke. Teksterne lover alle tre, så skærmbillederne er taget fra et træ med `indhold/nytaar-36` merget, og teksterne må ikke uploades, før quizzen er i buildet. Ellers fjern »quiz«-linjerne (grep `quiz` i `store/` og søgeordene).
+- »Prøv tre kort« og købet på alle otte sprog kommer fra `app/koeb-2-3-0`.
+- Teksterne nævner ingen pris. Det nye dansk-navn kræver, at navnet er ledigt i App Store Connect.
+
+### Skærmbilleder
+
+`scripts/store/screenshots.mjs` (på agent-worker, aldrig på PC'en) kører mod app-eksporten (`bash scripts/build-app.sh`, så `out/`) i Playwright med `?platform=ios|android` og laver seks billeder pr. sprog og enhed med en kort overskrift på sproget:
+
+1. Nytårsbunken med et vendt kort. 2. »36 spørgsmål« med et vendt kort. 3. Alle bunkerne. 4. I dag. 5. Lege. 6. Mere med sprogvalget.
+
+Størrelser: iPhone 6,9" 1320×2868 (`iphone`), iPad 13" 2064×2752 (`ipad`, appen understøtter iPad), Play-telefon 1080×1920 (`android`). Billederne er PNG uden alfakanal, under 1 MB (ImageMagick `convert`, falder om nødvendigt til færre farver). Kortene i en bunke trækkes tilfældigt, så et genkørt billede kan vise et andet kort.
+
+```
+bash scripts/build-app.sh
+PW_DIR=$HOME/dev/pwtools node scripts/store/screenshots.mjs [--out out] [--dest store/screenshots] [--langs da,en] [--devices iphone,ipad,android]
+```
+
+`PW_DIR` er en mappe med `node_modules/playwright` (repoet afhænger ikke af Playwright). Billederne ligger i `store/screenshots/<kode>/<enhed>/<n>-<skærm>.png`, men committes ikke (`store/screenshots/.gitignore`; 144 PNG'er ville fylde omkring 100 MB i historikken, og repoet bruger ikke git-lfs). Udgaven fra 21/12-2026 ligger på agent-worker i `~/dev/artefakter/snakkespil-2-3-0-skaermbilleder/`. Skal billederne tages om, så ret `headlines.json` eller `SHOTS` i scriptet og kør igen.
+
 ## Automatiske builds til butikkerne
 
 - **Android:** `android.yml` bygger Snakkespil og Snakkespil 18+. Goodtalk (`com.goodtalkcards.app`) bygges ikke længere, se *Engelsk i Snakkespil* nedenfor. Builds fra master uploades til det lukkede testspor (`alpha`) med `scripts/store/play-upload.py` og service-kontoen `play-publisher@mahoje.iam.gserviceaccount.com` (repo-secret `PLAY_SERVICE_ACCOUNT_JSON_B64`, Bitwarden "Google Play: service-konto play-publisher"). Apps, der ikke findes i Play Console endnu, springes over. Så længe en app er kladde i Play, oprettes udgivelsen som kladde.
