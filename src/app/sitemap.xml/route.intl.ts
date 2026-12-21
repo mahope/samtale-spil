@@ -16,6 +16,7 @@ const PAGES = [
   ...intlGames.map((g) => `/games/${g.slug}/`),
   "/guide/",
   ...localeGuides.map((g) => `/guide/${g.slug}/`),
+  "/christmas/",
   "/36-questions/",
   "/daily-question/",
   "/question-generator/",

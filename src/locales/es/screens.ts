@@ -85,7 +85,9 @@ export const screens: Screens = {
     appearance: "Apariencia",
     appearanceFooter: "Los ajustes solo se guardan en este teléfono.",
   },
-  reminders: { daily: "La pregunta del día", weekly: "La carta de la semana", newYearsEve: "Feliz Año Nuevo" },
+  reminders: { daily: "La pregunta del día", weekly: "La carta de la semana", newYearsEve: "Feliz Año Nuevo", christmasEve: "Feliz Navidad" },
+  /** The Christmas spotlight on the Play tab and the front page, 21 to 25 December (src/lib/jul.ts); the decks bring their own descriptions */
+  christmas: { title: "Nochebuena", text: "Dos barajas gratis para la noche: una para familias con niños y otra para adultos.", play: "Jugar" },
   /** The New Year spotlight on the Play tab and the front page, 26 December to 6 January (src/lib/nytaar.ts) */
   newYear: { title: "Nochevieja", text: "Una baraja para el cambio de año: mira atrás, mira adelante y hablad alrededor de la mesa.", play: "Jugar Nochevieja" },
   year: {

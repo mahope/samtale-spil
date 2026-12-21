@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { CardDraw, type DrawCard } from "@/components/home/CardDraw";
 import { GroupedDecks } from "@/components/deck/GroupedDecks";
 import { NytaarSpotlight } from "@/components/NytaarSpotlight";
+import { JulSpotlightDa } from "@/components/JulSpotlightDa";
 import { danishDateKey } from "@/lib/dagDato";
 import { homeLanguages } from "@/locales/alternates";
 
@@ -123,6 +124,7 @@ export default function Home() {
           </div>
         </section>
 
+        <JulSpotlightDa />
         <NytaarSpotlight
           buildKey={danishDateKey(new Date())}
           href="/spil/nytaar/"

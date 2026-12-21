@@ -46,7 +46,7 @@ describe("the English reminder opens the card it carried", () => {
   });
 
   it("falls back to the card of the day for an unknown id, and the website ignores ?card=", () => {
-    const now = new Date("2026-12-24T18:00:00Z");
+    const now = new Date("2026-12-22T18:00:00Z");
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(now);
     const ofTheDay = vaelgForDato(danishDateKey(now), dailyPool).q.text;

@@ -20,6 +20,8 @@ export const deckMarks: Record<string, string> = {
   "hoejtider": "Fs",
   "indskolingen": "Pi",
   "intimitet": "In",
+  "juleaften-boern": "Jb",
+  "juleaften-uden-boern": "Ju",
   "kend-din-partner": "Cp",
   "kollegaer": "Co",
   "mellemtrinnet": "Ps",

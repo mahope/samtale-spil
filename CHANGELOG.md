@@ -8,6 +8,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ## [Unreleased]
 
 ### Added
+- Two Christmas Eve decks, "Juleaften med børn" and "Juleaften uden børn" (38 cards each), in all eight app languages and on both websites, free everywhere (also in the apps); featured on the front pages and the Spil/Play tab 21 to 25 December, with "Dagens spørgsmål" and a Christmas reminder greeting on 24 December
+- Landing pages `snakkespil.dk/juleaften/` and `goodtalkcards.com/christmas/` with a share image, canonical, sitemap and hreflang
 - Two decks in all eight app languages and on both websites: "Nytår" (40 cards, free everywhere) and "36 spørgsmål" (36 cards after Aron et al. 1997, in three sets; paid in the apps, free on the websites)
 - New Year week: "Nytår" is featured on the front pages and the Spil/Play tab 26 December to 6 January, "Dagens spørgsmål" draws from it 26 December to 1 January, and the reminder on 31 December has a New Year title
 - Landing pages `snakkespil.dk/36-spoergsmaal/` and `goodtalkcards.com/36-questions/` about the study, with the questions, canonical, sitemap and hreflang

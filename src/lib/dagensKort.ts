@@ -3,6 +3,7 @@ import type { Category, Question } from "@/types";
 import { danishDateKey, vaelgForDato, tidligereDatoer } from "@/lib/dagDato";
 import { canOffer, isDeckLocked, type Unlocks } from "@/purchases/entitlements";
 import { currentUnlocks } from "@/purchases/runtime";
+import { JUL_DECKS } from "@/lib/jul";
 import { dagensPulje, NYTAAR_DECK } from "@/lib/nytaar";
 
 /**
@@ -28,9 +29,9 @@ export const DAILY_DECKS = [
 
 type Pick = { q: Question; c: Category };
 
-// The "Nytår" deck is drawn from only on the New Year days (dagensPulje), never otherwise
+// The "Nytår" deck is drawn from only on the New Year days and the "Juleaften" decks only on 24 December (dagensPulje)
 const pool: Pick[] = categories
-  .filter((c) => DAILY_DECKS.includes(c.id) || c.id === NYTAAR_DECK)
+  .filter((c) => DAILY_DECKS.includes(c.id) || c.id === NYTAAR_DECK || (JUL_DECKS as readonly string[]).includes(c.id))
   .flatMap((c) => c.questions.filter((q) => q.depth !== "dyb").map((q) => ({ q, c })));
 
 /** What the app draws from for someone who has not bought "Alle bunker" (Dagens spørgsmål stays free) */

@@ -34,7 +34,7 @@ export function DailyCard({ buildKey, pool: fullPool, app = false }: { buildKey:
   const pool = fullPool.filter((p) => !isLocked(p.q.categoryId));
   const key = useSyncExternalStore(noSubscribe, () => danishDateKey(new Date()), () => buildKey);
   const cardId = useSyncExternalStore(noSubscribe, app ? cardParam : noCard, noCard);
-  const { q, deck } = pool.find((p) => p.q.id === cardId) ?? vaelgForDato(key, dagensPulje(key, pool, (p) => p.q.categoryId));
+  const { q, deck } = pool.find((p) => p.q.id === cardId) ?? vaelgForDato(key, dagensPulje(key, pool, (p) => p.q.categoryId, true));
   return (
     <>
       <section aria-label={t.region} className="mt-8">
@@ -53,7 +53,7 @@ export function DailyCard({ buildKey, pool: fullPool, app = false }: { buildKey:
       <h2 className="mt-14 text-2xl font-bold sm:text-3xl">{t.pastWeek}</h2>
       <ol className="mt-5 divide-y divide-streg border-y border-streg">
         {tidligereDatoer(key, 7).map((day) => {
-          const past = vaelgForDato(day, dagensPulje(day, pool, (p) => p.q.categoryId));
+          const past = vaelgForDato(day, dagensPulje(day, pool, (p) => p.q.categoryId, true));
           return (
             <li key={day} data-kort className="flex flex-col gap-1 py-3.5 sm:flex-row sm:gap-6">
               <span className="w-48 shrink-0 text-sm font-semibold text-blaek-2">{dayText(day)}</span>

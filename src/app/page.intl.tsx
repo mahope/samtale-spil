@@ -8,6 +8,7 @@ import { IntlHeader, IntlFooter } from "@/intl/Chrome";
 import { intlDeckById, intlGroups, intlDecks, INTL_CARD_COUNT } from "@/intl/data";
 import { homeLanguages } from "@/locales/alternates";
 import { NytaarSpotlight } from "@/components/NytaarSpotlight";
+import { JulSpotlightIntl } from "@/intl/JulSpotlightIntl";
 import { screens } from "@/locale/screens";
 import { danishDateKey } from "@/lib/dagDato";
 
@@ -42,6 +43,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <JulSpotlightIntl />
         <NytaarSpotlight
           buildKey={danishDateKey(new Date())}
           href={`/play/${intlDeckById.get("nytaar")!.slug}/`}
