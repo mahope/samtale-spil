@@ -1,5 +1,5 @@
 import { ALL_OPEN, isDeckLocked, type Unlocks } from "./entitlements";
-import { PURCHASE_EVENTS, type PurchaseEventSink, type PurchaseSource } from "./events";
+import { PURCHASE_EVENTS, type PurchaseEventSink } from "./events";
 import { reconcileOwned, type PurchaseGateway, type PurchaseOutcome } from "./gateway";
 import { combineStored, decideLegacy, isLegacyIosBuild, type DataSignal, type StoredFlag } from "./grandfather";
 import { IAP_LEGACY_KEY, IAP_OWNED_KEY } from "./products";
@@ -185,23 +185,22 @@ export function createPurchaseStore(deps: StoreDeps) {
       if (price) set({ price });
     },
 
-    async buy(source: PurchaseSource = "mere") {
+    async buy() {
       if (!gateway || state.busy !== "none") return;
-      emit(PURCHASE_EVENTS.buyClick, { kilde: source });
+      emit(PURCHASE_EVENTS.buyClick);
       set({ busy: "buying", notice: null });
       const outcome = await gateway.purchase().catch(() => "failed" as const);
       if (outcome === "purchased") {
         setOwned(true);
-        emit(PURCHASE_EVENTS.bought, { kilde: source });
+        emit(PURCHASE_EVENTS.bought);
       } else {
-        emit(PURCHASE_EVENTS.notBought, { kilde: source, resultat: OUTCOME_WORD[outcome] });
+        emit(PURCHASE_EVENTS.notBought, { aarsag: OUTCOME_WORD[outcome] });
       }
       set({ busy: "none", notice: outcome === "purchased" ? "purchased" : outcome });
     },
 
     async restore() {
       if (!gateway || state.busy !== "none") return;
-      emit(PURCHASE_EVENTS.restoreClick);
       set({ busy: "restoring", notice: null });
       try {
         const owned = await gateway.restore();

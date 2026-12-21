@@ -112,7 +112,7 @@ export function Paywall({ decks, samples, freeCount, homeHref }: { decks: Paywal
               disabled={busy || !state.ready || !state.price}
               onClick={() => {
                 tap();
-                void store?.buy(source);
+                void store?.buy();
               }}
             >
               {state.busy === "buying" ? iap.working : state.price ? iap.buyFor(state.price) : iap.buy}

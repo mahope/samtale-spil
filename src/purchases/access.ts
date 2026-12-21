@@ -1,7 +1,7 @@
 "use client";
 
 /** React hooks over the purchase store (src/purchases/runtime.ts). On websites and without a store key everything is open. */
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { track } from "@/utils/track";
 import { ALL_OPEN, isDeckLocked, type Unlocks } from "./entitlements";
 import { PURCHASE_EVENTS } from "./events";
@@ -47,7 +47,7 @@ export function useDeckTrial(deckId: string) {
   const record = useCallback(
     (cardId: string) => {
       const nr = recordTrialCard(deckId, cardId);
-      if (nr !== null) track(PURCHASE_EVENTS.trialCard, { kategori: deckId, nr });
+      if (nr !== null) track(PURCHASE_EVENTS.trialCard, { bunke: deckId, nr });
     },
     [deckId]
   );
@@ -55,6 +55,13 @@ export function useDeckTrial(deckId: string) {
     () => ({ used: trialUsed(map, deckId), left: trialLeft(map, deckId), exhausted: trialExhausted(map, deckId), record }),
     [map, deckId, record]
   );
+}
+
+/** Reports that a locked deck was opened (its trial cards or the lock screen), once per opening */
+export function useLockedDeckOpened(deckId: string, locked: boolean) {
+  useEffect(() => {
+    if (locked) track(PURCHASE_EVENTS.lockedDeckOpened, { bunke: deckId });
+  }, [deckId, locked]);
 }
 
 /** The lock check for one deck, re-evaluated when the purchase state changes */

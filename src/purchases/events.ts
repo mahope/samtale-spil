@@ -1,22 +1,25 @@
 /**
- * The purchase funnel's analytics events (Umami through src/utils/track.ts). Danish names like the
- * rest. Props are ids and fixed words only: never a price, an account, a device id or any text.
+ * The purchase funnel's analytics events (Umami through src/utils/track.ts). The names and props are the
+ * locked event contract (snake_case, ASCII): change them only together with the dashboards. Props are
+ * ids and fixed words only: never a price, revenue, an account, a device id or any text.
  */
 export const PURCHASE_EVENTS = {
+  /** A locked deck was opened (its trial cards or the lock screen). bunke = deck id */
+  lockedDeckOpened: "laast_bunke_aabnet",
+  /** A card of a locked deck was turned in the trial. bunke = deck id, nr = 1..3 */
+  trialCard: "proevekort_vendt",
   /** The purchase screen was shown. kilde = where from */
-  screenShown: "Købsskærm vist",
+  screenShown: "koebsskaerm_vist",
   /** The buy button was pressed */
-  buyClick: "Køb klik",
-  /** The store confirmed the purchase */
-  bought: "Køb gennemført",
-  /** The purchase did not go through. resultat = afbrudt | afventer | fejlet | utilgængelig */
-  notBought: "Køb afbrudt",
-  /** Restore pressed */
-  restoreClick: "Gendan klik",
-  /** The restore finished. resultat = gendannet | intet fundet | fejlet */
-  restored: "Gendan",
-  /** A card of a locked deck was turned in the trial. kategori = deck id, nr = 1..3 */
-  trialCard: "Prøvekort vendt",
+  buyClick: "koeb_klik",
+  /** The store confirmed the purchase (no revenue) */
+  bought: "koeb_gennemfoert",
+  /** The purchase did not go through. aarsag = afbrudt | afventer | fejlet | utilgængelig */
+  notBought: "koeb_afbrudt",
+  /** A restore finished. resultat = gendannet | intet fundet | fejlet */
+  restored: "koeb_gendan",
+  /** The in-app review sheet was requested */
+  reviewAsked: "anmeldelse_spurgt",
 } as const;
 
 /** Where the purchase screen was opened from */

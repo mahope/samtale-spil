@@ -29,13 +29,14 @@ function build(outcome: PurchaseOutcome, over: Partial<PurchaseGateway> = {}) {
 describe("the purchase funnel events", () => {
   it("has the event names the dashboards read", () => {
     expect(PURCHASE_EVENTS).toEqual({
-      screenShown: "Købsskærm vist",
-      buyClick: "Køb klik",
-      bought: "Køb gennemført",
-      notBought: "Køb afbrudt",
-      restoreClick: "Gendan klik",
-      restored: "Gendan",
-      trialCard: "Prøvekort vendt",
+      lockedDeckOpened: "laast_bunke_aabnet",
+      trialCard: "proevekort_vendt",
+      screenShown: "koebsskaerm_vist",
+      buyClick: "koeb_klik",
+      bought: "koeb_gennemfoert",
+      notBought: "koeb_afbrudt",
+      restored: "koeb_gendan",
+      reviewAsked: "anmeldelse_spurgt",
     });
   });
 
@@ -50,10 +51,11 @@ describe("the purchase funnel events", () => {
   it("reports a click and a completed purchase with where it came from", async () => {
     const { store, events } = build("purchased");
     await store.start();
-    await store.buy("fjerde-kort");
+    await store.buy();
+    // koeb_klik and koeb_gennemfoert carry no props: no revenue, and the source is on koebsskaerm_vist
     expect(events).toEqual([
-      [PURCHASE_EVENTS.buyClick, { kilde: "fjerde-kort" }],
-      [PURCHASE_EVENTS.bought, { kilde: "fjerde-kort" }],
+      [PURCHASE_EVENTS.buyClick, undefined],
+      [PURCHASE_EVENTS.bought, undefined],
     ]);
   });
 
@@ -62,34 +64,34 @@ describe("the purchase funnel events", () => {
     for (const [outcome, word] of Object.entries(expected)) {
       const { store, events } = build(outcome as PurchaseOutcome);
       await store.start();
-      await store.buy("mere");
+      await store.buy();
       expect(events.map((e) => e[0]), outcome).toEqual([PURCHASE_EVENTS.buyClick, PURCHASE_EVENTS.notBought]);
-      expect(events[1][1], outcome).toEqual({ kilde: "mere", resultat: word });
+      expect(events[1][1], outcome).toEqual({ aarsag: word });
     }
   });
 
   it("counts a purchase that throws as failed", async () => {
     const { store, events } = build("purchased", { purchase: async () => Promise.reject(new Error("store down")) });
     await store.start();
-    await store.buy("laast-bunke");
-    expect(events[1]).toEqual([PURCHASE_EVENTS.notBought, { kilde: "laast-bunke", resultat: "fejlet" }]);
+    await store.buy();
+    expect(events[1]).toEqual([PURCHASE_EVENTS.notBought, { aarsag: "fejlet" }]);
   });
 
-  it("reports restore: the click and what came of it", async () => {
+  it("reports one restore event with what came of it", async () => {
     const found = build("purchased", { restore: async () => true });
     await found.store.start();
     await found.store.restore();
-    expect(found.events).toEqual([[PURCHASE_EVENTS.restoreClick, undefined], [PURCHASE_EVENTS.restored, { resultat: "gendannet" }]]);
+    expect(found.events).toEqual([[PURCHASE_EVENTS.restored, { resultat: "gendannet" }]]);
 
     const none = build("purchased");
     await none.store.start();
     await none.store.restore();
-    expect(none.events[1]).toEqual([PURCHASE_EVENTS.restored, { resultat: "intet fundet" }]);
+    expect(none.events).toEqual([[PURCHASE_EVENTS.restored, { resultat: "intet fundet" }]]);
 
     const broken = build("purchased", { restore: async () => Promise.reject(new Error("offline")) });
     await broken.store.start();
     await broken.store.restore();
-    expect(broken.events[1]).toEqual([PURCHASE_EVENTS.restored, { resultat: "fejlet" }]);
+    expect(broken.events).toEqual([[PURCHASE_EVENTS.restored, { resultat: "fejlet" }]]);
   });
 
   it("sends nothing personal: only fixed words, never a price, id or text", async () => {
@@ -97,7 +99,7 @@ describe("the purchase funnel events", () => {
     for (const { store, events } of all) {
       await store.start();
       await store.loadPrice();
-      await store.buy("fjerde-kort");
+      await store.buy();
       await store.restore();
       for (const [, props] of events) for (const value of Object.values(props ?? {})) expect(String(value)).not.toMatch(/\d|kr\.|@|appl_|goog_/);
     }
@@ -117,7 +119,7 @@ describe("the purchase funnel events", () => {
       }),
     });
     await broken.start();
-    await broken.buy("mere");
+    await broken.buy();
     expect(broken.getState().owned).toBe(true);
     expect(store).toBeDefined();
   });

@@ -65,17 +65,18 @@ Hver låst bunke kan prøves: de **første tre kort, der vendes**, er gratis (`s
 
 ## Måling af købstragten (Umami, `src/utils/track.ts`)
 
-Eventnavnene står i `src/purchases/events.ts` (danske, som resten). Props er faste ord og id'er: ingen priser, id'er eller tekst.
+Eventnavnene står i `src/purchases/events.ts` og følger den låste eventkontrakt (snake_case uden æøå). Props er faste ord og id'er: ingen priser, omsætning, konto-id'er eller tekst.
 
 | Event | Props | Hvornår |
 |---|---|---|
-| `Købsskærm vist` | `kilde` = `fjerde-kort`, `laast-bunke` eller `mere` | købsskærmen vises (kun når den tilbyder købet) |
-| `Køb klik` | `kilde` | Køb-knappen |
-| `Køb gennemført` | `kilde` | butikken bekræfter |
-| `Køb afbrudt` | `kilde`, `resultat` = `afbrudt`, `afventer`, `fejlet`, `utilgængelig` | køb uden gennemførelse |
-| `Gendan klik` | | Gendan køb |
-| `Gendan` | `resultat` = `gendannet`, `intet fundet`, `fejlet` | gendannelsen er færdig |
-| `Prøvekort vendt` | `kategori` (bunke-id), `nr` (1 til 3) | et prøvekort vendes |
+| `laast_bunke_aabnet` | `bunke` (bunke-id) | en låst bunke åbnes (prøvekort eller låseskærm) |
+| `proevekort_vendt` | `bunke` (bunke-id), `nr` (1 til 3) | et prøvekort vendes |
+| `koebsskaerm_vist` | `kilde` = `fjerde-kort`, `laast-bunke` eller `mere` | købsskærmen vises (kun når den tilbyder købet) |
+| `koeb_klik` | | Køb-knappen |
+| `koeb_gennemfoert` | | butikken bekræfter (ingen omsætning) |
+| `koeb_afbrudt` | `aarsag` = `afbrudt`, `afventer`, `fejlet`, `utilgængelig` | køb uden gennemførelse |
+| `koeb_gendan` | `resultat` = `gendannet`, `intet fundet`, `fejlet` | Gendan køb er færdig |
+| `anmeldelse_spurgt` | | anmeldelsesarket er bedt om (`src/lib/review.ts`) |
 
 `kilde` kommer fra adressen (`/laas-op/?kilde=…`, `/unlock/?kilde=…`); uden den regnes Mere-fanen.
 

@@ -61,14 +61,15 @@ describe("trying three cards of a locked deck (apps)", () => {
     expect(screen.getByRole("button", { name: ui.play.next })).toBeTruthy();
   });
 
-  it("reports each trial card turned, numbered 1 to 3, with the deck only", async () => {
+  it("reports the locked deck opened once and each trial card turned, numbered 1 to 3, with the deck only", async () => {
     render(deck());
     await playCards(3);
-    const trial = h.tracked.filter(([event]) => event === "Prøvekort vendt");
+    expect(h.tracked.filter(([event]) => event === "laast_bunke_aabnet")).toEqual([["laast_bunke_aabnet", { bunke: "intimitet" }]]);
+    const trial = h.tracked.filter(([event]) => event === "proevekort_vendt");
     expect(trial).toEqual([
-      ["Prøvekort vendt", { kategori: "intimitet", nr: 1 }],
-      ["Prøvekort vendt", { kategori: "intimitet", nr: 2 }],
-      ["Prøvekort vendt", { kategori: "intimitet", nr: 3 }],
+      ["proevekort_vendt", { bunke: "intimitet", nr: 1 }],
+      ["proevekort_vendt", { bunke: "intimitet", nr: 2 }],
+      ["proevekort_vendt", { bunke: "intimitet", nr: 3 }],
     ]);
   });
 
@@ -93,7 +94,7 @@ describe("trying three cards of a locked deck (apps)", () => {
     await playCards(5);
     expect(h.push).not.toHaveBeenCalled();
     expect(window.localStorage.getItem(IAP_TRIAL_KEY)).toBeNull();
-    expect(h.tracked.filter(([event]) => event === "Prøvekort vendt")).toEqual([]);
+    expect(h.tracked.filter(([event]) => event === "proevekort_vendt" || event === "laast_bunke_aabnet")).toEqual([]);
   });
 
   it("never limits the websites, even if something marks a deck locked there", async () => {

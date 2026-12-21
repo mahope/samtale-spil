@@ -99,18 +99,23 @@ describe("src/lib/review.ts (the native call)", () => {
     expect(request).not.toHaveBeenCalled();
   });
 
-  it("asks in the app when the rules allow it, and remembers the day", async () => {
+  it("asks in the app when the rules allow it, reports anmeldelse_spurgt, and remembers the day", async () => {
     vi.stubEnv("APP_BUILD", "1");
     isNative.mockReturnValue(true);
+    const track = vi.fn();
+    (window as unknown as { umami: { track: typeof track } }).umami = { track };
     const review = await load();
     save({ decksCompleted: 3 });
     const request = vi.fn(async () => {});
     expect(await review.maybeAskReview(NOW, request)).toBe(true);
     expect(request).toHaveBeenCalledTimes(1);
+    expect(track.mock.calls.map((c) => c[0])).toEqual(["anmeldelse_spurgt"]);
     expect(JSON.parse(window.localStorage.getItem("snakkespil-review")!).lastAskedAt).toBe(NOW);
     // 59 days later: not again
     expect(await review.maybeAskReview(NOW + 59 * DAY, request)).toBe(false);
     expect(request).toHaveBeenCalledTimes(1);
+    expect(track).toHaveBeenCalledTimes(1);
+    delete (window as { umami?: unknown }).umami;
   });
 
   it("does not ask right after the purchase screen was shown or a purchase made", async () => {

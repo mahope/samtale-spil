@@ -24,7 +24,7 @@ import { tap } from "@/lib/platform";
 import { HardTalkFrame } from "@/components/HardTalkFrame";
 import { JOKER_KEY, jokerCard } from "@/lib/joker";
 import { LockedDeck } from "@/components/app/LockedDeck";
-import { useDeckTrial, useIsDeckLocked } from "@/purchases/access";
+import { useDeckTrial, useIsDeckLocked, useLockedDeckOpened } from "@/purchases/access";
 import { iap } from "@/locale/iap";
 import { noteDeckCompleted } from "@/lib/review";
 
@@ -49,6 +49,7 @@ export default function CategoryPlayClient({ categoryId }: Props) {
   const [framed, setFramed] = useState(categoryId !== "svaere-samtaler");
   // (APP_BUILD is inlined, so the websites drop everything about locks and trials)
   const locked = process.env.APP_BUILD === "1" && isLocked(categoryId);
+  useLockedDeckOpened(categoryId, locked);
   // A paid deck whose three trial cards are used up, opened again by a link or reminder
   if (locked && deckTrial.exhausted && !sawTrial) {
     return <LockedDeck deckName={getCategory(categoryId)?.name ?? ""} unlockHref="/laas-op/?kilde=laast-bunke" backHref="/" />;

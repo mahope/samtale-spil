@@ -12,7 +12,7 @@ import { JOKER_KEY, jokerAt, stepDeck, type DeckTurn } from "@/lib/joker";
 import type { Question } from "@/types";
 import { ui } from "@/locale/ui";
 import { LockedDeck } from "@/components/app/LockedDeck";
-import { useDeckTrial, useIsDeckLocked } from "@/purchases/access";
+import { useDeckTrial, useIsDeckLocked, useLockedDeckOpened } from "@/purchases/access";
 import { iap } from "@/locale/iap";
 import { noteDeckCompleted } from "@/lib/review";
 
@@ -42,6 +42,7 @@ export function PlayDeck(props: PlayDeckProps) {
   const [sawTrial, setSawTrial] = useState(false);
   // (APP_BUILD is inlined, so the websites drop everything about locks and trials)
   const locked = process.env.APP_BUILD === "1" && isLocked(props.deckId);
+  useLockedDeckOpened(props.deckId, locked);
   // A paid deck whose three trial cards are used up, opened again by a link or reminder
   if (locked && deckTrial.exhausted && !sawTrial) return <LockedDeck deckName={props.name} unlockHref="/unlock/?kilde=laast-bunke" backHref="/" />;
   const trial: Trial | null = locked

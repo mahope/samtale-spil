@@ -5,6 +5,8 @@
  * The rules (when it is allowed) are in src/purchases/reviewRules.ts.
  */
 import { isNative } from "@/lib/platform";
+import { PURCHASE_EVENTS } from "@/purchases/events";
+import { track } from "@/utils/track";
 import { dayKey, parseReviewState, shouldAskReview, withDayUsed, type ReviewState } from "@/purchases/reviewRules";
 
 export const REVIEW_KEY = "snakkespil-review";
@@ -62,6 +64,7 @@ export async function maybeAskReview(now: number = Date.now(), request: RequestR
   save({ ...state, lastAskedAt: now });
   try {
     await request();
+    track(PURCHASE_EVENTS.reviewAsked);
     return true;
   } catch {
     return false;
