@@ -16,8 +16,8 @@ export const OG_BASE = {
   ...(site.lang !== "da" && { images: [{ url: "/og.png", width: 1200, height: 630 }] }),
 };
 
-/** Store availability is independent for each locale and platform. */
-export const STORES_LIVE = { ios: site.lang === "da", android: false };
+/** Store availability is independent for each platform (both live since 9/11-2026 and the Play release). */
+export const STORES_LIVE = { ios: true, android: true };
 
 /** Store links to show on the website: null for a store that is not live (yet). */
 export const APP_STORE_LINKS = {

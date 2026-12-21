@@ -78,7 +78,7 @@ export function SiteFooter({ englishHref }: { englishHref?: string }) {
               <h2 className="text-base font-bold">Snakkespil som app</h2>
               <p className="mt-1 text-[0.95rem] text-blaek-2">Til iPhone og Android, også uden internet.</p>
               <div className="mt-3 text-[0.95rem]">
-                <StoreButtons />
+                <StoreButtons placement="footer" />
               </div>
               <Link href="/app/" className="mt-3 inline-flex min-h-8 items-center text-[0.95rem] font-semibold underline">
                 Læs om appen

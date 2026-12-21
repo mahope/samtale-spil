@@ -29,7 +29,6 @@ const themeTexts: ThemeToggleTexts = { title: "Theme", switch: "Change theme", n
 export const STORE_TEXTS_EN: StoreTexts = {
   ios: "Download on the App Store",
   android: "Get it on Google Play",
-  soon: "Coming soon to the App Store and Google Play.",
 };
 
 function HomeLink() {
@@ -122,7 +121,7 @@ export function IntlFooter({ danishHref }: { danishHref?: string }) {
               <h2 className="text-base font-bold">{site.name} as an app</h2>
               <p className="mt-1 text-[0.95rem] text-blaek-2">For iPhone and Android, also offline.</p>
               <div className="mt-3 text-[0.95rem]">
-                <StoreButtons texts={STORE_TEXTS_EN} />
+                <StoreButtons texts={STORE_TEXTS_EN} placement="footer" />
               </div>
               <Link href="/app/" className="mt-3 inline-flex min-h-8 items-center text-[0.95rem] font-semibold underline">
                 About the app
