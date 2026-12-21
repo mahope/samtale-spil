@@ -50,6 +50,7 @@ const localeAlias = {
   '@/locale/marks': `./src/locales/${locale}/marks.ts`,
   '@/locale/iap': `./src/locales/${locale}/iap.ts`,
   '@/locale/games': `./src/locales/${locale}/games.ts`,
+  '@/locale/nytaarsquiz': `./src/locales/${locale}/nytaarsquiz.ts`,
   // The guides are website pages; app-only languages have none
   ...(isWebLocale && { '@/locale/guides': `./src/locales/${locale}/guides.ts` }),
   // Texts of the international screens (src/intl, *.intl.tsx, *.intlapp.tsx); Danish uses its own pages

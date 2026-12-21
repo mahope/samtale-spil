@@ -7,6 +7,7 @@ import { intlDeckById, intlGroups } from "@/intl/data";
 import { NytaarSpotlight } from "@/components/NytaarSpotlight";
 import { JulSpotlightIntl } from "@/intl/JulSpotlightIntl";
 import { screens } from "@/locale/screens";
+import { nytaarsquiz } from "@/locale/nytaarsquiz";
 import { danishDateKey } from "@/lib/dagDato";
 import { OG_BASE } from "@/config/site";
 
@@ -29,6 +30,7 @@ export default function PlayChooser() {
         <ul className="mt-6 flex flex-wrap gap-2">
           <li><Link href="/play/guess/" className="inline-flex min-h-11 items-center rounded-full bg-flade px-4 font-semibold ring-1 ring-streg hover:bg-flade-2">Guess the answer, with points</Link></li>
           <li><Link href="/play/year-in-review/" className="inline-flex min-h-11 items-center rounded-full bg-flade px-4 font-semibold ring-1 ring-streg hover:bg-flade-2">Year in review</Link></li>
+          <li><Link href="/new-years-quiz/" className="inline-flex min-h-11 items-center rounded-full bg-flade px-4 font-semibold ring-1 ring-streg hover:bg-flade-2">{nytaarsquiz.ui.name}</Link></li>
           <li><Link href="/games/" className="inline-flex min-h-11 items-center rounded-full bg-flade px-4 font-semibold ring-1 ring-streg hover:bg-flade-2">Party games</Link></li>
         </ul>
         <JulSpotlightIntl flush />

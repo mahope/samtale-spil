@@ -360,3 +360,24 @@ describe("home screen names", () => {
     expect(readFileSync(join(ROOT, "android/app/build.gradle"), "utf8")).toContain(`?: "${APP_LOCALES[0].appName}"`);
   });
 });
+
+describe("the New Year quiz (J4) in every app language", () => {
+  const load = async (code: string) => (await import(`../locales/${code}/nytaarsquiz.ts`)).nytaarsquiz;
+
+  it("has the same screen texts, tracks and card ids in every language", async () => {
+    const reference = await load("en");
+    for (const l of APP_LOCALES) {
+      const texts = await load(l.code);
+      expect(keys(texts.ui), l.code).toEqual(keys(reference.ui));
+      expect(Object.keys(texts.boern), l.code).toEqual(Object.keys(reference.boern));
+      expect(Object.keys(texts.par), l.code).toEqual(Object.keys(reference.par));
+      // the adult track: English list everywhere except Danish
+      if (l.code !== "da") expect(Object.keys(texts.aaret), l.code).toEqual(Object.keys(reference.aaret));
+    }
+  });
+
+  it("is free: no quiz screen on the paid list", async () => {
+    const { LOCKED_DECK_IDS } = await import("@/purchases/entitlements");
+    for (const id of LOCKED_DECK_IDS) expect(String(id)).not.toMatch(/quiz/i);
+  });
+});

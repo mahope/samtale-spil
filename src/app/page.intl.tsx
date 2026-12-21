@@ -8,6 +8,7 @@ import { IntlHeader, IntlFooter } from "@/intl/Chrome";
 import { intlDeckById, intlGroups, intlDecks, INTL_CARD_COUNT } from "@/intl/data";
 import { homeLanguages } from "@/locales/alternates";
 import { NytaarSpotlight } from "@/components/NytaarSpotlight";
+import { nytaarsquiz } from "@/locale/nytaarsquiz";
 import { JulSpotlightIntl } from "@/intl/JulSpotlightIntl";
 import { screens } from "@/locale/screens";
 import { danishDateKey } from "@/lib/dagDato";
@@ -51,6 +52,14 @@ export default function Home() {
           text={screens.newYear.text}
           play={screens.newYear.play}
         />
+        <NytaarSpotlight
+          buildKey={danishDateKey(new Date())}
+          href="/new-years-quiz/"
+          title={nytaarsquiz.ui.name}
+          text={nytaarsquiz.ui.rowText}
+          play={nytaarsquiz.ui.start}
+        />
+
         <section className="mx-auto mt-16 max-w-6xl px-4 sm:px-6" aria-labelledby="decks">
           <h2 id="decks" className="text-3xl font-bold sm:text-4xl">
             {intlDecks.length} decks to choose from
