@@ -2,7 +2,7 @@
   "name": "samtale-spil",
   "version": "2.3.0",
   "private": true,
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.5.0",
   "trustedDependencies": [
     "unrs-resolver"
   ],
