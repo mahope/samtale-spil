@@ -23,11 +23,11 @@ export const site: SiteConfig = {
     text: "Gratis til iPhone og Android. Virker uden internet, og du behøver ingen konto.",
     more: "Læs om appen",
     bannerTitle: "Snakkespil som app",
-    bannerText: "Gratis til iPhone og Android, også uden internet.",
+    bannerText: "Gratis app, også uden internet",
     close: "Luk",
     nudgeTitle: "Få kortene i appen",
     nudgePerks: ["Gem favoritterne på telefonen", "Få en påmindelse med dagens spørgsmål", "Spil uden internet"],
     ios: "Hent i App Store",
-    android: "Hent på Google Play",
+    android: "Hent i Google Play",
   },
 };

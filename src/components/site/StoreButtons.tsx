@@ -6,7 +6,7 @@ export type StoreTexts = { ios: string; android: string };
 
 export const STORE_TEXTS_DA: StoreTexts = {
   ios: "Hent i App Store",
-  android: "Hent på Google Play",
+  android: "Hent i Google Play",
 };
 
 /** Store promotion is omitted entirely from the native app build. */
