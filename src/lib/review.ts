@@ -13,10 +13,14 @@ export const REVIEW_KEY = "snakkespil-review";
 export type RequestReview = () => Promise<void>;
 
 const requestNative: RequestReview = async () => {
-  // Written out so the websites drop the import (and the plugin chunk) at build time, like purchases/index.ts
-  if (process.env.APP_BUILD !== "1") throw new Error("the review sheet exists in the apps only");
-  const { InAppReview } = await import("@capacitor-community/in-app-review");
-  await InAppReview.requestReview();
+  // Written out so the websites drop the import (and the plugin chunk) at build time: on websites
+  // APP_BUILD is empty, this branch is dead code and the bundler leaves the plugin out
+  if (process.env.APP_BUILD === "1") {
+    const { InAppReview } = await import("@capacitor-community/in-app-review");
+    await InAppReview.requestReview();
+    return;
+  }
+  throw new Error("the review sheet exists in the apps only");
 };
 
 const inApp = () => process.env.APP_BUILD === "1" && isNative();

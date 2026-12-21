@@ -47,6 +47,8 @@ describe("the websites have no purchase screen and no lock", () => {
     for (const file of ["src/app/spil/[categoryId]/CategoryPlayClient.tsx", "src/intl/PlayDeck.tsx"]) {
       const source = readFileSync(file, "utf8");
       expect(source, file).toMatch(/process\.env\.APP_BUILD === "1" && isLocked\(/);
+      // The route to the purchase screen is a string the website's bundle must not contain (check:links)
+      expect(source, file).toMatch(/process\.env\.APP_BUILD === "1" && trial\?\.exhausted/);
     }
     const review = readFileSync("src/lib/review.ts", "utf8");
     expect(review).toContain('process.env.APP_BUILD !== "1") throw');

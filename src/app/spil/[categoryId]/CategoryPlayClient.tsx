@@ -233,7 +233,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
     if (!category || isTransitioning) return;
 
     // The trial cards are used up: the next card is the purchase screen
-    if (trial?.exhausted) {
+    if (process.env.APP_BUILD === "1" && trial?.exhausted) {
       router.push("/laas-op/?kilde=fjerde-kort");
       return;
     }
