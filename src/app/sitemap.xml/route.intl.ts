@@ -17,6 +17,8 @@ const PAGES = [
   "/guide/",
   ...localeGuides.map((g) => `/guide/${g.slug}/`),
   "/christmas/",
+  "/new-years-quiz/",
+  "/new-years-quiz/print/",
   "/36-questions/",
   "/daily-question/",
   "/question-generator/",
