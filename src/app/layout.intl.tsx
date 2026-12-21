@@ -3,6 +3,7 @@ import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/googl
 import "./globals.css";
 import { site } from "@/locale/site";
 import { NativeBoot } from "@/components/NativeBoot";
+import { AppNudge } from "@/components/site/AppNudge";
 import { UMAMI_SRC, UMAMI_HOST, UMAMI_BEFORE_SEND, umamiBeforeSendScript } from "@/config/headScripts";
 
 // International sites (SITE_LOCALE != "da"), issue #30.
@@ -11,6 +12,7 @@ const body = Atkinson_Hyperlegible_Next({ variable: "--font-body", subsets: ["la
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
+  itunes: { appId: "6825365746", appArgument: `${site.url}/` },
   openGraph: { siteName: site.name, locale: site.ogLocale, type: "website", images: [{ url: "/og.png", width: 1200, height: 630 }] },
   title: { default: "Goodtalk: free conversation cards", template: "%s | Goodtalk" },
   description: "Free conversation cards for couples, first dates, families, kids and friends. Draw a card, read the question out loud, and talk.",
@@ -31,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         {children}
         <NativeBoot />
+        <AppNudge />
       </body>
     </html>
   );

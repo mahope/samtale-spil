@@ -42,3 +42,36 @@ export type AppLocaleDeck = Pick<LocaleDeck, "slug" | "name" | "description" | "
 
 /** A party-game page in an app-only language: what the app's Party games screens show (slug as in English) */
 export type AppLocaleGamePage = Pick<LocaleGamePage, "slug" | "h1" | "intro" | "lege" | "kort">;
+
+/** Texts of the website's app promotion (AppPromo, AppBanner, AppNudge); the websites only, so the app-only languages have none */
+export interface PromoTexts {
+  /** AppPromo box */
+  title: string;
+  text: string;
+  more: string;
+  /** Banner for Android and desktop */
+  bannerTitle: string;
+  bannerText: string;
+  close: string;
+  /** The box after ten cards */
+  nudgeTitle: string;
+  nudgePerks: string[];
+  /** Store buttons */
+  ios: string;
+  android: string;
+}
+
+/** Brand and address of a site: src/locales/<code>/site.ts (issue #30) */
+export interface SiteConfig {
+  url: string;
+  name: string;
+  lang: string;
+  ogLocale: string;
+  report: boolean;
+  favorites: boolean;
+  ogTagline: string;
+  /** Store pages of the app, without tracking parameters (src/config/stores.ts adds those) */
+  apps: { ios: string | null; android: string | null };
+  umamiId: string;
+  promo?: PromoTexts;
+}

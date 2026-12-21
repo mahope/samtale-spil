@@ -1,7 +1,7 @@
-import type { site as da } from "../da/site";
+import type { SiteConfig } from "../types";
 
 /** Goodtalk, the English site (issue #30) */
-export const site: typeof da = {
+export const site: SiteConfig = {
   url: "https://goodtalkcards.com",
   name: "Goodtalk",
   lang: "en",
@@ -9,7 +9,21 @@ export const site: typeof da = {
   report: true,
   favorites: false,
   ogTagline: "Free conversation cards at goodtalkcards.com",
-  // The Goodtalk app (com.goodtalkcards.app, #74) has no store ids yet
-  apps: { ios: null, android: null },
+  apps: {
+    ios: "https://apps.apple.com/app/id6825365746",
+    android: "https://play.google.com/store/apps/details?id=dk.mahoje.snakkespil",
+  },
   umamiId: "07eee0ac-ee63-44b5-a850-6f36a089dd5e",
+  promo: {
+    title: "Goodtalk as an app",
+    text: "Free for iPhone and Android. Works offline, and you need no account.",
+    more: "About the app",
+    bannerTitle: "Goodtalk as an app",
+    bannerText: "Free for iPhone and Android, also offline.",
+    close: "Close",
+    nudgeTitle: "Get the cards in the app",
+    nudgePerks: ["Keep your favorites on your phone", "Get a reminder with the daily question", "Play offline"],
+    ios: "Download on the App Store",
+    android: "Get it on Google Play",
+  },
 };
