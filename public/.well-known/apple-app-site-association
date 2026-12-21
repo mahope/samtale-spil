@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["APPLE_TEAM_ID.dk.snakkespil.app"],
+        "appIDs": ["P7698GU4AV.dk.snakkespil.app"],
         "components": [
           { "/": "/spil/*", "comment": "snakkespil.dk: the games open in the app" },
           { "/": "/play/*", "comment": "goodtalkcards.com: the games open in the app" }
