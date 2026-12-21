@@ -8,6 +8,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ## [Unreleased]
 
 ### Fixed
+- A website link to a page the app does not have (`/spil/`, `/play/`, the 18+ deck, a newer deck) opens the app's first tab instead of a missing page
 - A deck is played through only when every card of the chosen depth has been played; before, cards of other depths counted, so the celebration came too early and the pile started over
 - A joker on the table is taken away by the timer and the keyboard too; before, it stayed there while unseen cards under it were marked as played
 - "Bland forfra"/reshuffle in a locked deck opens the purchase screen once the three trial cards are used, instead of dealing free cards

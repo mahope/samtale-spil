@@ -94,6 +94,22 @@ export function deepLinkTarget(link: string, base: string = APP_BASE): { push: s
   return notificationTarget(`/${host.lang}${url.pathname}${url.search}`, base);
 }
 
+/**
+ * The same target if the app has that screen, else the first tab. The website has games the app does not
+ * (the chooser /spil/ and /play/, the 18+ deck, decks newer than the installed app), and opening a missing
+ * page makes the web view load a file that is not there. `load` answers like fetch: not ok (Android) or
+ * rejected (iOS) for a missing file.
+ */
+export async function existingTarget(
+  target: { push: string } | { load: string },
+  base: string = APP_BASE,
+  load: (file: string) => Promise<{ ok: boolean }> = (file) => fetch(file)
+): Promise<{ push: string } | { load: string }> {
+  const file = "push" in target ? asFile(base + target.push) : target.load;
+  const found = await load(file).then((r) => r.ok, () => false);
+  return found ? target : { push: "/" };
+}
+
 interface StartWindow {
   location: { pathname: string; search: string; hash: string; replace(url: string): void };
   localStorage: { getItem(key: string): string | null };
