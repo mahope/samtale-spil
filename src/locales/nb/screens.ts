@@ -85,7 +85,11 @@ export const screens: Screens = {
     appearance: "Utseende",
     appearanceFooter: "Innstillingene lagres bare på denne telefonen.",
   },
-  reminders: { daily: "Dagens spørsmål", weekly: "Ukens kort" },
+  reminders: { daily: "Dagens spørsmål", weekly: "Ukens kort", newYearsEve: "Godt nytt år", christmasEve: "God jul" },
+  /** The Christmas spotlight on the Play tab, 21 to 25 December */
+  christmas: { title: "Julaften", text: "To gratis kortstokker til kvelden: én for familier med barn og én for voksne.", play: "Spill" },
+  /** The New Year spotlight on the Play tab, 26 December to 6 January */
+  newYear: { title: "Nyttårsaften", text: "En kortstokk til årsskiftet: se tilbake, se framover og snakk rundt bordet.", play: "Spill Nyttår" },
   year: {
     title: "Året som gikk",
     metaTitle: "Året som gikk: fire runder til nyttår og bursdager",

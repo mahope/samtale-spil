@@ -15,10 +15,15 @@ More people should be able to try and buy "Alle bunker", and Android gets the pu
 - Try three cards of every locked deck in the apps: the first three cards turned face up are free, the fourth opens the purchase screen. The three cards are remembered per deck. Everyone who had 2.1.x still has every deck
 - A better purchase screen: example cards from the locked decks, every deck with its card count (from the data), "one-time purchase, no subscription", Restore purchase, and the price from the store
 - A note on the purchase screen through 6 January 2027 (all eight languages): the New Year price ends and the price goes up afterwards. It disappears by itself from 7 January and never shows a "normal" price
-- Purchase funnel events in Umami: screen shown (with where from: fourth card, locked deck or More), buy click, purchase completed, purchase cancelled or failed, restore, and trial card turned. No personal data
+- Purchase funnel events in Umami, named after the locked event contract: `laast_bunke_aabnet`, `proevekort_vendt`, `koebsskaerm_vist` (with where from: fourth card, locked deck or More), `koeb_klik`, `koeb_gennemfoert` (no revenue), `koeb_afbrudt`, `koeb_gendan` and `anmeldelse_spurgt`. No personal data
 - The store review sheet (`@capacitor-community/in-app-review` 8.0.0), at a good moment only: asked when a deck is played through, once that is the third deck or the fifth day of use has passed, at most once every 60 days and never right after the purchase screen or a purchase. Apps only
 - Purchase texts for the new parts in all eight app languages, checked by tests
 - Android: the BILLING permission is stated in the manifest, and Android users of 2.1.x are grandfathered the same way as on iOS (tested)
+- Two Christmas Eve decks, "Juleaften med børn" and "Juleaften uden børn" (38 cards each), in all eight app languages and on both websites, free everywhere (also in the apps); featured on the front pages and the Spil/Play tab 21 to 25 December, with "Dagens spørgsmål" and a Christmas reminder greeting on 24 December
+- Landing pages `snakkespil.dk/juleaften/` and `goodtalkcards.com/christmas/` with a share image, canonical, sitemap and hreflang
+- Two decks in all eight app languages and on both websites: "Nytår" (40 cards, free everywhere) and "36 spørgsmål" (36 cards after Aron et al. 1997, in three sets; paid in the apps, free on the websites)
+- New Year week: "Nytår" is featured on the front pages and the Spil/Play tab 26 December to 6 January, "Dagens spørgsmål" draws from it 26 December to 1 January, and the reminder on 31 December has a New Year title
+- Landing pages `snakkespil.dk/36-spoergsmaal/` and `goodtalkcards.com/36-questions/` about the study, with the questions, canonical, sitemap and hreflang
 
 ### Changed
 - Locked decks on the shelves now open the deck (with the trial) instead of going straight to the purchase screen
