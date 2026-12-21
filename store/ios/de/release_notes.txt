@@ -1,0 +1,6 @@
+Neu in 2.3.0:
+• Silvester: ein Stapel für den Tisch am Silvesterabend
+• Silvesterquiz für die ganze Runde
+• 36 Fragen, die zwei Menschen einander näherbringen sollen
+• Drei Karten in jedem gesperrten Stapel testen, bevor du dich entscheidest
+• Der Kauf aller Stapel funktioniert in allen acht Sprachen der App

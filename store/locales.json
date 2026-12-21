@@ -1,0 +1,34 @@
+{
+  "da": {
+    "appStore": "da",
+    "play": "da-DK"
+  },
+  "en": {
+    "appStore": "en-US",
+    "play": "en-US"
+  },
+  "sv": {
+    "appStore": "sv",
+    "play": "sv-SE"
+  },
+  "nb": {
+    "appStore": "no",
+    "play": "no-NO"
+  },
+  "de": {
+    "appStore": "de-DE",
+    "play": "de-DE"
+  },
+  "nl": {
+    "appStore": "nl-NL",
+    "play": "nl-NL"
+  },
+  "fr": {
+    "appStore": "fr-FR",
+    "play": "fr-FR"
+  },
+  "es": {
+    "appStore": "es-ES",
+    "play": "es-ES"
+  }
+}
