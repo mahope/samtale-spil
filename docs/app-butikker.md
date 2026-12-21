@@ -34,7 +34,7 @@ store/screenshots/headlines.json   seks overskrifter pr. sprog til skærmbillede
 Nyt i 2.3.0 i teksterne: nytårsbunken, nytårsquizzen, 36 spørgsmål, prøv tre kort i låste bunker og købet på alle otte sprog. Søgeordene er valgt pr. sprog (fx nytårsspil/nytårsquiz/parspil/familiespil på dansk, Silvesterspiel/Paarspiel/Familienspiel på tysk, oud en nieuw/koppelspel/gezinsspel på hollandsk). Butiksnavnene er ændret til »<hjemmeskærmsnavn>: <søgeord>« på dansk (»Snakkespil: samtalekort«); de øvrige sprog beholder navnene fra afsnittene nedenfor. Appens undertitler er nye (fx »Spørgsmål til par og familie«) og siger par og familie i stedet for ordet samtalekort, som allerede står i navnet.
 
 **Før upload skal Mads eller hovedsessionen vide:**
-- Nytårsbunken og »36 spørgsmål« ligger på branchen `indhold/nytaar-36`, og i 2.3.0-grenen findes nytårsquizzen endnu ikke. Teksterne lover alle tre, så skærmbillederne er taget fra et træ med `indhold/nytaar-36` merget, og teksterne må ikke uploades, før quizzen er i buildet. Ellers fjern »quiz«-linjerne (grep `quiz` i `store/` og søgeordene).
+- Uploadet 21/12-2026, efter at nytårsquizzen kom i buildet: App Store Connect via API'et (navn og undertitel på den nye appInfo, resten på version 2.3.0, købets navn og beskrivelse på alle otte sprog; det danske navn »Snakkespil: samtalekort« blev accepteret, så det var ledigt) og Google Play i samme edit som produktionsudgivelsen (es-419 får de spanske tekster). Skærmbillederne er ikke skiftet.
 - »Prøv tre kort« og købet på alle otte sprog kommer fra `app/koeb-2-3-0`.
 - Teksterne nævner ingen pris. Det nye dansk-navn kræver, at navnet er ledigt i App Store Connect.
 
