@@ -7,6 +7,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Changed
+- The websites use the official App Store and Google Play badges (Danish on snakkespil.dk, English elsewhere) instead of home-made buttons, and the bottom app banner is one compact row: icon, name, one line of text, the badge and a close button
+
 ## [2.3.0] - 2026-12-23
 
 More people should be able to try and buy "Alle bunker", and Android gets the purchase for the first time (2.2.0 was never uploaded to Play). The websites are unchanged: free, no purchase screen, no lock.
