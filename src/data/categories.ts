@@ -1,3 +1,4 @@
+import { snapshot } from "@/feed/store";
 import { Category, Question } from "@/types";
 import { isDeckLocked } from "@/purchases/entitlements";
 import { currentUnlocks } from "@/purchases/runtime";
@@ -1567,7 +1568,19 @@ export const categories: Category[] = [
 ];
 
 export function getCategory(id: string): Category | undefined {
-  return categories.find((c) => c.id === id);
+  const update = snapshot().get(id);
+  return update ? { ...update, emoji: "" } : categories.find((c) => c.id === id);
+}
+
+const builtIn = new Set(categories.map(c => c.id));
+export function activeCategories(feed = snapshot()): Category[] {
+  if (!feed.size) return categories;
+  return [...categories.filter(c => !feed.has(c.id)), ...Array.from(feed.values(), d => ({ ...d, emoji: "" }))];
+}
+
+export function playHref(id: string, question?: string) {
+  const path = builtIn.has(id) ? `/spil/${id}/` : `/spil/ny/?id=${encodeURIComponent(id)}`;
+  return question ? path + (path.includes("?") ? "&" : "?") + "question=" + encodeURIComponent(question) : path;
 }
 
 /**
@@ -1577,7 +1590,8 @@ export function getCategory(id: string): Category | undefined {
  */
 export function playableCategories(): Category[] {
   const unlocks = currentUnlocks();
-  return unlocks.selling ? categories.filter((c) => !isDeckLocked(c.id, unlocks)) : categories;
+  const available = activeCategories();
+  return unlocks.selling ? available.filter((c) => !isDeckLocked(c.id, unlocks)) : available;
 }
 
 // Type for difficulty filter
@@ -1649,7 +1663,7 @@ export function getCategoryQuestionCount(
 
 // Get a specific question by its ID
 export function getQuestionById(questionId: string) {
-  for (const category of categories) {
+  for (const category of activeCategories()) {
     const question = category.questions.find((q) => q.id === questionId);
     if (question) {
       return { question, category };

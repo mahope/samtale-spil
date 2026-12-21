@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SearchOverlay } from "@/components/SearchOverlay";
-import { playableCategories } from "@/data/categories";
+import { playableCategories, playHref } from "@/data/categories";
 import { FAMILY_FRIENDLY_DECKS } from "@/data/cardTypes";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 
@@ -39,7 +39,7 @@ export function useChooserTools() {
     const open = playableCategories();
     const pool = kunFamilie ? open.filter((c) => FAMILY_FRIENDLY_DECKS.has(c.id)) : open;
     const c = pool[Math.floor(Math.random() * pool.length)];
-    router.push(`/spil/${c.id}/`);
+    router.push(playHref(c.id));
   };
 
   return { isSearchOpen, setIsSearchOpen, kunFamilie, setKunFamilie, pickRandom };

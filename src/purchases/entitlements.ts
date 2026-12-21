@@ -68,8 +68,9 @@ export interface Unlocks {
 export const ALL_OPEN: Unlocks = { selling: false, owned: false, legacy: false };
 
 /** True when the deck is paid and this person has not unlocked it */
-export function isDeckLocked(deckId: string, unlocks: Unlocks): boolean {
-  return unlocks.selling && !unlocks.owned && !unlocks.legacy && (snapshot().get(deckId)?.access === "alle" || (!snapshot().has(deckId) && LOCKED.has(deckId)));
+export function isDeckLocked(deckId: string, unlocks: Unlocks, feed = snapshot()): boolean {
+  const update = feed.get(deckId);
+  return canOffer(unlocks) && (update ? update.access === "alle" : LOCKED.has(deckId));
 }
 
 /** True when the offer ("Alle bunker") may be shown at all */

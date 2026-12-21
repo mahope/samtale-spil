@@ -166,6 +166,7 @@ export function DeckTile({
  * the count, the name under it. Large tap target, no hover.
  */
 export function DeckBox({
+  badge,
   categoryId,
   name,
   count,
@@ -179,6 +180,7 @@ export function DeckBox({
   count: number;
   href: string;
   familievenlig?: boolean;
+  badge?: string;
   /** A paid deck the person has not unlocked: shows a lock, and href leads to the purchase window */
   locked?: boolean;
   /** Spoken label of a locked deck ("Intimitet, låst. Åbner Alle bunker") */
@@ -201,6 +203,7 @@ export function DeckBox({
         <span className="self-start rounded-full bg-black/15 px-2 py-0.5 text-[11px] font-bold tabular-nums" style={{ color: deck.ink }}>
           {ui.deck.cards(count)}
         </span>
+        {badge && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-black">{badge}</span>}
         {locked && (
           <span
             className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/25"

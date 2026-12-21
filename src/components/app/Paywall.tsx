@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { iap } from "@/locale/iap";
 import { tap } from "@/lib/platform";
-import { canOffer } from "@/purchases/entitlements";
+import { useFeed } from "@/feed/useFeed";
+import { canOffer, isDeckLocked } from "@/purchases/entitlements";
 import { getPurchaseStore, usePurchaseState } from "@/purchases/access";
 import type { PurchaseNotice } from "@/purchases/store";
 
@@ -28,7 +29,12 @@ const secondary =
  * The purchase window of "Alle bunker": what the purchase opens, the store's price, Buy, Restore and Close.
  * Honest and short: one product, no countdowns, no pressure. Shown as a screen of its own (route /laas-op/ and /unlock/).
  */
-export function Paywall({ deckNames, freeCount, homeHref }: { deckNames: string[]; freeCount: number; homeHref: string }) {
+export function Paywall({ decks, homeHref }: { decks: { id: string; name: string }[]; homeHref: string }) {
+  const feed = useFeed();
+  const names = new Map(decks.map(d => [d.id, d.name]));
+  for (const d of feed.values()) names.set(d.id, d.name);
+  const deckNames = [...names].filter(([id]) => isDeckLocked(id, { selling: true, owned: false, legacy: false }, feed)).map(([,name]) => name);
+  const freeCount = names.size - deckNames.length;
   const router = useRouter();
   const state = usePurchaseState();
   const store = getPurchaseStore();

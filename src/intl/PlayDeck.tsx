@@ -1,5 +1,7 @@
 "use client";
 
+import { useFeed } from "@/feed/useFeed";
+import { useProgress } from "@/hooks/useLocalStorage";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { QuestionCard } from "@/components/QuestionCard";
@@ -34,13 +36,15 @@ interface PlayDeckProps {
 /** One deck on an international site: shuffled once, played card by card. Browser only. */
 export function PlayDeck(props: PlayDeckProps) {
   const isLocked = useIsDeckLocked();
+  const update = useFeed().get(props.deckId);
   // A paid deck opened by a link or reminder without the purchase (the apps only; websites are never locked)
   // (APP_BUILD is inlined, so the websites drop this branch and the LockedDeck code with it)
-  if (process.env.APP_BUILD === "1" && isLocked(props.deckId)) return <LockedDeck deckName={props.name} unlockHref="/unlock/" backHref="/" />;
-  return <PlayDeckCards {...props} />;
+  if (process.env.APP_BUILD === "1" && isLocked(props.deckId)) return <LockedDeck deckName={update?.name ?? props.name} unlockHref="/unlock/" backHref="/" />;
+  return <PlayDeckCards {...props} key={update?.hash ?? props.deckId} name={update?.name ?? props.name} questions={update?.questions ?? props.questions} />;
 }
 
 function PlayDeckCards({ deckId, name, sharePath, backHref, questions, jokers = true }: PlayDeckProps) {
+  const { markAnswered } = useProgress();
   const [pile, setPile] = useState(() => shuffle(questions));
   const [at, setAt] = useState<DeckTurn>({ pos: 0, turn: 0 });
   const [isFlipped, setIsFlipped] = useState(false);
@@ -51,6 +55,7 @@ function PlayDeckCards({ deckId, name, sharePath, backHref, questions, jokers = 
   const card = joker ?? pile[at.pos];
 
   const next = () => {
+    if (!joker && process.env.APP_BUILD === "1") markAnswered(deckId, card.id);
     if (at.turn === 0) track("Spil startet", { kategori: deckId });
     setIsFlipped(false);
     const step = stepDeck(at, pile.length, jokerOn, deckId);

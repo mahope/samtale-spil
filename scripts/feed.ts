@@ -11,58 +11,65 @@ import { pathFor, verifyManifest, type Manifest, type SourceDeck } from "../src/
 import { assertNewer, buildFeed } from "./build-feed";
 
 const dir = "public/content/v1";
-const file = join(dir,"manifest.json");
+const file = join(dir, "manifest.json");
 const sig = file + ".sig";
 const mode = process.argv[2] ?? "write";
-const read = (p:string) => readFileSync(p,"utf8");
+const read = (p: string) => readFileSync(p, "utf8");
 const previous: Manifest | undefined = existsSync(file) ? JSON.parse(read(file)) : undefined;
-const input: Record<string,SourceDeck[]> = {};
+const input: Record<string, SourceDeck[]> = {};
 for (const lang of APP_LOCALE_CODES) {
-  const local: Record<string,AppLocaleDeck> | null = lang === "da" ? null :
-    (await import(`../src/locales/${lang}/decks/index.ts`)).localeDecks;
-  input[lang] = categories.filter(c => !local || c.id !== "efterskolen" || local[c.id]).map(c => {
-    const t = local?.[c.id];
-    const group = deckGroups.find(g => g.decks.includes(c.id));
-    const paid = new Set<string>(LOCKED_DECK_IDS).has(c.id);
-    if (!group || (local && !t) || paid === new Set<string>(FREE_DECK_IDS).has(c.id)) throw Error(`Incomplete deck: ${lang}/${c.id}`);
-    return {
-      id:c.id, name:t?.name ?? c.name, description:t?.description ?? c.description,
-      color:feedColors[c.id] ?? c.id, group:group.id, access:paid ? "alle" : "gratis",
-      questions:c.questions.map(q => ({...q,text:t ? t.cards[q.id] : q.text})),
-    };
-  });
+  const local: Record<string, AppLocaleDeck> | null =
+    lang === "da" ? null : (await import(`../src/locales/${lang}/decks/index.ts`)).localeDecks;
+  input[lang] = categories
+    .filter((c) => !local || c.id !== "efterskolen" || local[c.id])
+    .map((c) => {
+      const t = local?.[c.id];
+      const group = deckGroups.find((g) => g.decks.includes(c.id));
+      const paid = new Set<string>(LOCKED_DECK_IDS).has(c.id);
+      if (!group || (local && !t) || paid === new Set<string>(FREE_DECK_IDS).has(c.id))
+        throw Error(`Incomplete deck: ${lang}/${c.id}`);
+      return {
+        id: c.id,
+        name: t?.name ?? c.name,
+        description: t?.description ?? c.description,
+        color: feedColors[c.id] ?? c.id,
+        group: group.id,
+        access: paid ? "alle" : "gratis",
+        questions: c.questions.map((q) => ({ ...q, text: t ? t.cards[q.id] : q.text })),
+      };
+    });
 }
-const {files,manifest,release} = buildFeed(input,previous);
-const expected: Record<string,string> = {
-  [file]: JSON.stringify(manifest,null,2)+"\n",
-  "src/feed/release.json": JSON.stringify(release,null,2)+"\n",
+const { files, manifest, release } = buildFeed(input, previous);
+const expected: Record<string, string> = {
+  [file]: JSON.stringify(manifest, null, 2) + "\n",
+  "src/feed/release.json": JSON.stringify(release, null, 2) + "\n",
 };
-for (const [path,body] of Object.entries(files)) expected[join(dir,path)] = body;
+for (const [path, body] of Object.entries(files)) expected[join(dir, path)] = body;
 if (mode === "write" && existsSync(sig) && (!previous || read(file) !== expected[file])) unlinkSync(sig);
-for (const [path,body] of Object.entries(expected)) {
+for (const [path, body] of Object.entries(expected)) {
   if (existsSync(path) && read(path) === body) continue;
   if (mode !== "write") throw Error(`Stale file: ${path}. Run bun run feed`);
-  mkdirSync(dirname(path),{recursive:true});
-  writeFileSync(path,body);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, body);
 }
-for (const path of readdirSync(join(dir,"decks"),{recursive:true,encoding:"utf8"})) {
-  const full = join(dir,"decks",path);
+for (const path of readdirSync(join(dir, "decks"), { recursive: true, encoding: "utf8" })) {
+  const full = join(dir, "decks", path);
   if (!path.endsWith(".json") || expected[full]) continue;
   if (mode !== "write") throw Error(`Obsolete file: ${full}`);
   unlinkSync(full);
 }
-if (mode === "signed") await verifyManifest(read(file),read(sig));
+if (mode === "signed") await verifyManifest(read(file), read(sig));
 else if (mode === "newer-than") {
   const ref = process.argv[3];
-  const git = (...args:string[]) => execFileSync("git",args,{encoding:"utf8"});
-  if (git("ls-tree",ref,"--",file).trim()) {
-    const old: Manifest = JSON.parse(git("show",ref+":"+file));
-    assertNewer(manifest,old);
+  const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" });
+  if (git("ls-tree", ref, "--", file).trim()) {
+    const old: Manifest = JSON.parse(git("show", ref + ":" + file));
+    assertNewer(manifest, old);
     for (const d of old.locales.da) {
-      const current = input.da.find(c => c.id === d.id);
+      const current = input.da.find((c) => c.id === d.id);
       if (!current) throw Error(`Missing deck ${d.id}`);
-      const before: SourceDeck = JSON.parse(git("show",ref+":"+join(dir,pathFor("da",d))));
-      const ids = new Set(current.questions.map(q => q.id));
+      const before: SourceDeck = JSON.parse(git("show", ref + ":" + join(dir, pathFor("da", d))));
+      const ids = new Set(current.questions.map((q) => q.id));
       for (const q of before.questions) if (!ids.has(q.id)) throw Error(`Missing card ${q.id}`);
     }
   }

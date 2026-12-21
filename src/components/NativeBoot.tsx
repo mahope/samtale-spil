@@ -32,6 +32,9 @@ export function NativeBoot() {
   useEffect(() => {
     if (!isNative()) return;
     startPurchases();
+    if (process.env.APP_BUILD === "1") {
+      void import("@/feed/start").then(m => m.startFeed(document.documentElement.lang)).catch(() => {});
+    }
     const html = document.documentElement;
     html.classList.add("native");
     // The root layout sets this before the first paint; this covers a bridge that loaded late

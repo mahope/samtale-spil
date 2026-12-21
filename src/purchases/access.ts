@@ -1,6 +1,7 @@
 "use client";
 
 /** React hooks over the purchase store (src/purchases/runtime.ts). On websites and without a store key everything is open. */
+import { useFeed } from "@/feed/useFeed";
 import { useCallback, useSyncExternalStore } from "react";
 import { ALL_OPEN, isDeckLocked, type Unlocks } from "./entitlements";
 import { getPurchaseStore } from "./runtime";
@@ -37,5 +38,6 @@ function stableUnlocks(selling: boolean, owned: boolean, legacy: boolean): Unloc
 /** The lock check for one deck, re-evaluated when the purchase state changes */
 export function useIsDeckLocked(): (deckId: string) => boolean {
   const unlocks = useUnlocks();
-  return useCallback((deckId: string) => isDeckLocked(deckId, unlocks), [unlocks]);
+  const feed = useFeed();
+  return useCallback((deckId: string) => isDeckLocked(deckId, unlocks, feed), [unlocks, feed]);
 }

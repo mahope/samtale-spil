@@ -1,5 +1,6 @@
 "use client";
 
+import { useFeed } from "@/feed/useFeed";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ShareButton } from "@/components/ShareButton";
@@ -86,6 +87,7 @@ function FavoriteCard({ favorite, name, texts, onRemove }: { favorite: FavoriteQ
 export function AppFavorites({ deckNames, playHref, texts, cardTexts = null }: FavoritesProps) {
   const { favorites, removeFavorite, isLoaded } = useFavorites();
   const inThisLanguage = useCardTexts(cardTexts);
+  const feed = useFeed();
   const sorted = [...favorites].sort((a, b) => b.savedAt - a.savedAt);
   return (
     <>
@@ -107,7 +109,7 @@ export function AppFavorites({ deckNames, playHref, texts, cardTexts = null }: F
               <FavoriteCard
                 key={f.id}
                 favorite={inThisLanguage(f)}
-                name={deckNames[f.categoryId] ?? texts.otherDeck}
+                name={feed.get(f.categoryId)?.name ?? deckNames[f.categoryId] ?? texts.otherDeck}
                 texts={texts}
                 onRemove={() => removeFavorite(f.id)}
               />

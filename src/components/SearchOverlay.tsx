@@ -3,7 +3,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
-import { categories } from "@/data/categories";
+import { activeCategories, playHref } from "@/data/categories";
 import { useIsDeckLocked } from "@/purchases/access";
 import { useCustomQuestions } from "@/hooks/useCustomQuestions";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -70,7 +70,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
 
   // Paid decks without the purchase are not searched
   const isLocked = useIsDeckLocked();
-  const openCategories = useMemo(() => categories.filter((c) => !isLocked(c.id)), [isLocked]);
+  const openCategories = useMemo(() => activeCategories().filter((c) => !isLocked(c.id)), [isLocked]);
 
   // Build all questions list (categories + custom)
   const allQuestions = useMemo(() => {
@@ -162,7 +162,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
     if (result.isCustom) {
       router.push(`/spil/custom?question=${result.question.id}`);
     } else {
-      router.push(`/spil/${result.categoryId}?question=${result.question.id}`);
+      router.push(playHref(result.categoryId, result.question.id));
     }
   }, [query, handleClose, router, saveRecentSearch]);
 

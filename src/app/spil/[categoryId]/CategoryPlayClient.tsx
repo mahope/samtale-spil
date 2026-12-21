@@ -1,5 +1,6 @@
 "use client";
 
+import { useFeed } from "@/feed/useFeed";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { ui } from "@/locale/ui";
@@ -32,6 +33,7 @@ interface Props {
 
 // A new ?question (e.g. tapping today's question while this deck is open) starts a fresh game
 export default function CategoryPlayClient({ categoryId }: Props) {
+  const update = useFeed().get(categoryId);
   const question = useSearchParams().get("question") ?? "";
   const isLocked = useIsDeckLocked();
   const [framed, setFramed] = useState(categoryId !== "svaere-samtaler");
@@ -39,7 +41,7 @@ export default function CategoryPlayClient({ categoryId }: Props) {
   // (APP_BUILD is inlined, so the websites drop this branch and the LockedDeck code with it)
   if (process.env.APP_BUILD === "1" && isLocked(categoryId)) return <LockedDeck deckName={getCategory(categoryId)?.name ?? ""} unlockHref="/laas-op/" backHref="/" />;
   if (!framed) return <HardTalkFrame onStart={() => setFramed(true)} />;
-  return <CategoryPlay key={question} categoryId={categoryId} />;
+  return <CategoryPlay key={(update?.hash ?? categoryId) + question} categoryId={categoryId} />;
 }
 
 function CategoryPlay({ categoryId }: Props) {
