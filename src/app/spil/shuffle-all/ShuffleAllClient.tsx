@@ -16,6 +16,7 @@ import { PlayScreen, PlayScreenLoading, dealMotion } from "@/components/PlayScre
 import { TIMING } from "@/constants";
 import { track } from "@/utils/track";
 import { pileDone, playedCount, resumeIds } from "@/lib/pileProgress";
+import { useUnlocks } from "@/purchases/access";
 
 const SHUFFLE_ALL_ID = "shuffle-all";
 
@@ -54,8 +55,13 @@ export default function ShuffleAllClient() {
   const [timerKey, setTimerKey] = useState(0);
 
   const totalQuestions = getTotalQuestionCountWithCustom(customQuestions);
-  // The cards the depth filter shows
-  const pool = useMemo(() => getAllQuestionsWithCustom(customQuestions, difficultyFilter), [customQuestions, difficultyFilter]);
+  const unlocks = useUnlocks();
+  // The cards the depth filter shows. They also depend on the purchase, which the store may report after
+  // this screen has opened (getAllQuestionsWithCustom reads it itself).
+  const pool = useMemo(() => {
+    void unlocks;
+    return getAllQuestionsWithCustom(customQuestions, difficultyFilter);
+  }, [customQuestions, difficultyFilter, unlocks]);
   const answeredCount = playedCount(pool, askedQuestionIds);
   const filteredQuestionCount = pool.length;
   const activeQuestionCount = filteredQuestionCount > 0 ? filteredQuestionCount : totalQuestions;
