@@ -21,6 +21,12 @@ export const modes = [
     text: "Fire runder: se tilbage, gæt, se frem og gæt igen. Til nytår og fødselsdage.",
   },
   {
+    href: "/nytaarsquiz/",
+    deck: "nytaar",
+    title: "Nytårsquiz",
+    text: "Tre spor: året 2026, børn og par. Med pointtavle.",
+  },
+  {
     href: "/spil/shuffle-all/",
     deck: "blandet",
     title: "Bland alle kort",
