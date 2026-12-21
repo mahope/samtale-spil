@@ -2,6 +2,8 @@ import { AppScreen } from "@/components/app/AppScreen";
 import { AppRow, AppSection } from "@/components/app/AppList";
 import { DeckBack } from "@/components/deck/DeckParts";
 import { GroupedDecks } from "@/components/deck/GroupedDecks";
+import { NytaarSpotlight } from "@/components/NytaarSpotlight";
+import { danishDateKey } from "@/lib/dagDato";
 import { AppChooserTools } from "./spil/AppChooserTools";
 import { modes } from "./spil/modes";
 
@@ -9,6 +11,14 @@ import { modes } from "./spil/modes";
 export default function SpilTab() {
   return (
     <AppScreen title="Spil" route="forside">
+      <NytaarSpotlight
+          buildKey={danishDateKey(new Date())}
+          href="/spil/nytaar/"
+          title="Nytårsaften"
+          text="En bunke til årsskiftet: kig tilbage på året, kig frem og tal rundt om bordet."
+          play="Spil Nytår"
+          variant="app"
+        />
       <AppChooserTools />
       <div className="mt-6">
         <GroupedDecks variant="app" />

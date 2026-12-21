@@ -5,6 +5,8 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { DeckBack } from "@/components/deck/DeckParts";
 import { GroupedDecks } from "@/components/deck/GroupedDecks";
+import { NytaarSpotlight } from "@/components/NytaarSpotlight";
+import { danishDateKey } from "@/lib/dagDato";
 import { ChooserTools } from "./ChooserTools";
 import { modes } from "./modes";
 
@@ -32,6 +34,15 @@ export default function ChooserPage() {
           </div>
           <ChooserTools />
         </div>
+
+        <NytaarSpotlight
+          buildKey={danishDateKey(new Date())}
+          href="/spil/nytaar/"
+          title="Nytårsaften"
+          text="En bunke til årsskiftet: kig tilbage på året, kig frem og tal rundt om bordet."
+          play="Spil Nytår"
+          flush
+        />
 
         <GroupedDecks headingLevel="h2" />
 
