@@ -32,4 +32,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- One-time purchase "Alle bunker" (RevenueCat/Play Billing). The billing library merges it in too; stated here so it cannot be lost -->
+    <uses-permission android:name="com.android.vending.BILLING" />
 </manifest>
