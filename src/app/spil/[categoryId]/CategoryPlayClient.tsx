@@ -324,6 +324,11 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
   }, [timerSettings.soundEnabled, timerSettings.vibrationEnabled, playTimeout, handleNextQuestion]);
 
   const handleResetProgress = useCallback(() => {
+    // Reshuffling deals a new card, so it needs the purchase too once the trial cards are used up
+    if (process.env.APP_BUILD === "1" && trial?.exhausted) {
+      router.push("/laas-op/?kilde=fjerde-kort");
+      return;
+    }
     resetCategory(categoryId);
     setAskedQuestionIds([]);
     setAnsweredCount(0);
@@ -331,7 +336,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
     const firstQuestion = getRandomQuestion(categoryId, [], difficultyFilter);
     setCurrentQuestion(firstQuestion);
     setIsFlipped(false);
-  }, [categoryId, resetCategory, difficultyFilter]);
+  }, [categoryId, resetCategory, difficultyFilter, trial, router]);
 
   const handleDismissCelebration = useCallback(() => {
     setShowCelebration(false);
