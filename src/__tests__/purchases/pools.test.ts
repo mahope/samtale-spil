@@ -30,6 +30,14 @@ describe("the mixed pools of a new user in the app", () => {
     expect(playableCategories().some((c) => locked(c.id))).toBe(false);
   });
 
+  it("leaves out the 36 questions and keeps New Year", () => {
+    const ids = playableCategories().map((c) => c.id);
+    expect(ids).not.toContain("36-spoergsmaal");
+    expect(ids).toContain("nytaar");
+    expect(getAllQuestions().some((q) => q.id.startsWith("s36-"))).toBe(false);
+    expect(getAllQuestions().some((q) => q.id.startsWith("nytaar-"))).toBe(true);
+  });
+
   it("shuffle all holds no card from a paid deck, and the counts follow", () => {
     expect(getAllQuestions().some((q) => locked(q.categoryId))).toBe(false);
     const free = playableCategories().reduce((n, c) => n + c.questions.length, 0);
