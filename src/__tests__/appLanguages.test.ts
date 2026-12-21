@@ -29,6 +29,7 @@ describe("reminders in the app's two languages", () => {
     const at = new Date("2026-12-22T18:00:00Z");
     expect(englishReminderCard(at, "dag", pool).title).toBe("Question of the day");
     expect(englishReminderCard(at, "uge", pool).title).toBe("Card of the week");
+    expect(englishReminderCard(new Date("2026-12-24T18:00:00Z"), "dag", pool).title).toBe("Merry Christmas");
     expect(englishReminderCard(at, "dag", pool).url).toMatch(/^\/daily-question\/\?card=/);
   });
 });
