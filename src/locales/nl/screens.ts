@@ -85,7 +85,9 @@ export const screens: Screens = {
     appearance: "Weergave",
     appearanceFooter: "Instellingen worden alleen op deze telefoon bewaard.",
   },
-  reminders: { daily: "Vraag van de dag", weekly: "Kaart van de week" },
+  reminders: { daily: "Vraag van de dag", weekly: "Kaart van de week", newYearsEve: "Gelukkig nieuwjaar" },
+  /** The New Year spotlight on the Play tab and the front page, 26 December to 6 January (src/lib/nytaar.ts) */
+  newYear: { title: "Oud en nieuw", text: "Een set voor de jaarwisseling: kijk terug, kijk vooruit en praat met elkaar aan tafel.", play: "Speel Oud en nieuw" },
   year: {
     title: "Het jaar dat was",
     metaTitle: "Het jaar dat was: vier rondes voor oud en nieuw en verjaardagen",

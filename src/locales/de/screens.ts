@@ -85,7 +85,9 @@ export const screens: Screens = {
     appearance: "Darstellung",
     appearanceFooter: "Die Einstellungen werden nur auf diesem Handy gespeichert.",
   },
-  reminders: { daily: "Frage des Tages", weekly: "Karte der Woche" },
+  reminders: { daily: "Frage des Tages", weekly: "Karte der Woche", newYearsEve: "Frohes neues Jahr" },
+  /** The New Year spotlight on the Play tab and the front page, 26 December to 6 January */
+  newYear: { title: "Silvester", text: "Ein Deck für den Jahreswechsel: zurückschauen, nach vorn blicken und am Tisch ins Gespräch kommen.", play: "Silvester spielen" },
   year: {
     title: "Jahresrückblick",
     metaTitle: "Jahresrückblick: vier Runden für Silvester und Geburtstage",

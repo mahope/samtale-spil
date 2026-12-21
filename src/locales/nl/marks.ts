@@ -23,6 +23,7 @@ export const deckMarks: Record<string, string> = {
   "kend-din-partner": "Kp",
   "kollegaer": "Co",
   "mellemtrinnet": "Mb",
+  "nytaar": "Nj",
   "nye-foraeldre": "No",
   "nyt-og-ukendt": "Ni",
   "parforhold": "Sa",
@@ -32,6 +33,7 @@ export const deckMarks: Record<string, string> = {
   "studieliv": "Sl",
   "svaere-samtaler": "Mg",
   "tak": "Da",
+  "36-spoergsmaal": "Zs",
   "udskolingen": "Ob",
   "venner": "Vr",
 };

@@ -85,7 +85,9 @@ export const screens: Screens = {
     appearance: "Apariencia",
     appearanceFooter: "Los ajustes solo se guardan en este teléfono.",
   },
-  reminders: { daily: "La pregunta del día", weekly: "La carta de la semana" },
+  reminders: { daily: "La pregunta del día", weekly: "La carta de la semana", newYearsEve: "Feliz Año Nuevo" },
+  /** The New Year spotlight on the Play tab and the front page, 26 December to 6 January (src/lib/nytaar.ts) */
+  newYear: { title: "Nochevieja", text: "Una baraja para el cambio de año: mira atrás, mira adelante y hablad alrededor de la mesa.", play: "Jugar Nochevieja" },
   year: {
     title: "El año que pasó",
     metaTitle: "El año que pasó: cuatro rondas para Nochevieja y cumpleaños",

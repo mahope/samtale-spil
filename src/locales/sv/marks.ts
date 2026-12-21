@@ -25,6 +25,8 @@ export const deckMarks: Record<string, string> = {
   "mellemtrinnet": "Me",
   "nye-foraeldre": "Nf",
   "nyt-og-ukendt": "No",
+  "nytaar": "Ny",
+  "36-spoergsmaal": "Tr",
   "parforhold": "Pa",
   "selvindsigt": "Sj",
   "sjove": "Ro",
