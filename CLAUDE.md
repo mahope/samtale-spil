@@ -52,7 +52,7 @@ Fra 2.3.0: de første tre kort, der vendes i en låst bunke, er gratis (`src/pur
 
 Byg aldrig lokalt. Rediger og commit lokalt; byg og test på agent-worker (Tailscale) eller i CI:
 - Preview: tar arbejdstræet til `agent-worker:/home/mads/snakkespil-preview`, kør `bun install --frozen-lockfile` (kun ved ny lockfil), `bun run build` (website) eller `bash scripts/build-app.sh` (appen, åbn `/?platform=ios`), og server `out/` på `http://agent-worker:3100`.
-- Lockfil: generér den på Linux (`bun install --lockfile-only` på agent-worker; bun 1.4.4 fastsat i `packageManager`, `bun.lock` er den eneste lockfil), ellers mangler Linux-optionals.
+- Lockfil: generér den på Linux (`bun install --lockfile-only` på agent-worker; bun 1.5.0 fastsat i `packageManager`, `bun.lock` er den eneste lockfil), ellers mangler Linux-optionals.
 - Ikoner: `node scripts/generate-icons.mjs` på agent-worker, kopiér PNG/ICO tilbage.
 
 ## Internationale sites (#30)
