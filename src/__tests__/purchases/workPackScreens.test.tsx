@@ -17,7 +17,8 @@ import { dealWorkDeck, WorkDeck } from "@/app/spil/arbejdsplads/[bunke]/WorkDeck
 
 const deck = workDecks[0];
 const screenDecks = workDecks.map((d) => ({ id: d.id, name: d.name, description: d.description, count: d.questions.length, href: workDeckHref(d.id), sample: d.questions[0].text }));
-const hrefs = () => screen.queryAllByRole("link").map((a) => a.getAttribute("href"));
+// trailingSlash is a build setting, so next/link leaves the slash out in tests
+const hrefs = () => screen.queryAllByRole("link").map((a) => a.getAttribute("href")!.replace(/(.)\/$/, "$1"));
 
 afterEach(() => {
   cleanup();
@@ -29,7 +30,7 @@ describe("a deck of the workplace pack", () => {
   it("shows the lock and not a single card without the subscription, also when opened by its address", () => {
     const { container } = render(<WorkDeck deckId={deck.id} name={deck.name} questions={deck.questions} />);
     expect(screen.getByRole("heading").textContent).toContain("hører til Arbejdspladspakken");
-    expect(hrefs()).toContain("/arbejdsplads/");
+    expect(hrefs()).toContain("/arbejdsplads");
     for (const q of deck.questions) expect(container.textContent).not.toContain(q.text);
   });
 
@@ -57,7 +58,7 @@ describe("the screen of the workplace pack", () => {
     expect(container.textContent).toContain("fornyes automatisk");
     expect(screen.getByRole("button", { name: "Gendan køb" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Vilkår for brug" })).toBeTruthy();
-    expect(hrefs()).toEqual(["/privatliv/"]);
+    expect(hrefs()).toEqual(["/privatliv"]);
     fireEvent.click(screen.getByRole("button", { name: "Start abonnement" }));
     expect(buy).toHaveBeenCalledOnce();
   });
@@ -71,7 +72,7 @@ describe("the screen of the workplace pack", () => {
   it("links to every deck for a subscriber and offers nothing", () => {
     state = { ...INITIAL_WORK_STATE, ready: true, selling: true, active: true };
     render(<WorkPackScreen decks={screenDecks} />);
-    expect(hrefs()).toEqual(workDecks.map((d) => workDeckHref(d.id)));
+    expect(hrefs()).toEqual(workDecks.map((d) => `/spil/arbejdsplads/${d.id}`));
     expect(screen.queryByRole("button", { name: "Start abonnement" })).toBeNull();
   });
 });
@@ -83,6 +84,6 @@ describe("the row on the Spil and Mere tabs", () => {
     expect(hrefs()).toEqual([]);
     state = { ...state, active: true };
     rerender(<WorkPackRow />);
-    expect(hrefs()).toEqual(["/arbejdsplads/"]);
+    expect(hrefs()).toEqual(["/arbejdsplads"]);
   });
 });

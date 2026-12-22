@@ -105,7 +105,7 @@ export function WorkPackScreen({ decks }: { decks: WorkPackDeck[] }) {
   return (
     <div className="px-4 pb-8" data-arbejdsplads="laast">
       <p className="text-[17px] leading-snug">
-        {decks.length} bunker med {cards} kort til teammøder. Den, der holder mødet, har kortene på sin telefon. De andre skal hverken have appen eller en konto.
+        Fire bunker med {cards} kort til teammøder. Den, der holder mødet, har kortene på sin telefon. De andre skal hverken have appen eller en konto.
       </p>
 
       <ul className="mt-5 space-y-2">

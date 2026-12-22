@@ -61,7 +61,7 @@ export default function ArbejdspladsPage() {
           Samtalekort til teammødet
         </h1>
         <p className="mt-5 text-lg leading-relaxed">
-          Arbejdspladspakken er {workDecks.length} bunker med {cardCount} kort til de samtaler, et team sjældent får taget: om at turde sige fra, om at
+          Arbejdspladspakken er fire bunker med {cardCount} kort til de samtaler, et team sjældent får taget: om at turde sige fra, om at
           begynde godt, om det, der gik galt, og om en almindelig travl uge. Træk et kort, læs det højt, og tag en runde.
         </p>
 
