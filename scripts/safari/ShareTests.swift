@@ -21,12 +21,18 @@ final class ShareTests: XCTestCase {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appendingPathComponent("\(name).png"))
     }
 
+    /// Safari's own texts follow the language of the simulator, which is the Mac's
+    private func labelled(_ danish: String, _ english: String) -> NSPredicate {
+        NSPredicate(format: "label IN %@", [danish, english])
+    }
+
     /// Opens a card and its share dialog, and returns the button for the image once the image is drawn
     private func openDialog(at base: String, imageButton: String) -> XCUIElement {
         XCUIDevice.shared.system.open(URL(string: "\(base)/spil/venner/?question=ven-4")!)
         XCTAssert(safari.wait(for: .runningForeground, timeout: 60))
-        let share = safari.webViews.buttons["Del spørgsmål"].firstMatch
-        XCTAssert(share.waitForExistence(timeout: 90), "the card's share button")
+        // aria-haspopup: iOS does not report it as a button
+        let share = safari.webViews.descendants(matching: .any)["Del spørgsmål"].firstMatch
+        XCTAssert(share.waitForExistence(timeout: 30), "the card's share button")
         share.tap()
         let image = safari.webViews.buttons[imageButton]
         XCTAssert(image.waitForExistence(timeout: 20), "the button \(imageButton)")
@@ -41,8 +47,8 @@ final class ShareTests: XCTestCase {
         image.tap()
 
         // Only offered when the sheet has an image, not a link
-        let save = safari.cells["Save Image"].firstMatch
-        XCTAssert(save.waitForExistence(timeout: 30), "Save Image in the share sheet")
+        let save = safari.cells.matching(labelled("Arkivér billede", "Save Image")).firstMatch
+        XCTAssert(save.waitForExistence(timeout: 15), "Save Image in the share sheet")
         shot("2-share-sheet")
 
         safari.buttons["header.closeButton"].firstMatch.tap()
@@ -51,7 +57,7 @@ final class ShareTests: XCTestCase {
         shot("3-cancelled")
 
         image.tap()
-        XCTAssert(save.waitForExistence(timeout: 30), "the share sheet opens again")
+        XCTAssert(save.waitForExistence(timeout: 15), "the share sheet opens again")
         save.tap()
         XCTAssert(image.waitForNonExistence(timeout: 20), "the dialog closes after sharing")
         shot("4-shared")
@@ -61,7 +67,7 @@ final class ShareTests: XCTestCase {
         let image = openDialog(at: env["PLAIN_URL"]!, imageButton: "Hent som billede")
         shot("5-download-dialog")
         image.tap()
-        let download = safari.buttons["Download"].firstMatch
+        let download = safari.buttons.matching(labelled("Hent", "Download")).firstMatch
         XCTAssert(download.waitForExistence(timeout: 20), "Safari asks before it downloads")
         shot("6-download-prompt")
         download.tap()

@@ -26,7 +26,8 @@ runtimes = [r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and 
 newest = max(runtimes, key=lambda r: [int(n) for n in r["version"].split(".")])
 phones = [d for d in newest["supportedDeviceTypes"] if d["productFamily"] == "iPhone"]
 standard = [d for d in phones if d["name"].split()[-1].isdigit()]
-print((standard or phones)[-1]["identifier"], newest["identifier"], newest["version"])')
+phone = max(standard, key=lambda d: int(d["name"].split()[-1]))
+print(phone["identifier"], newest["identifier"], newest["version"])')
 echo "Simulator: ${type##*.}, iOS $version"
 sim="$(xcrun simctl create "snakkespil-safari-$$" "$type" "$runtime")"
 xcrun simctl bootstatus "$sim" -b >/dev/null
