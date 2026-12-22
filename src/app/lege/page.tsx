@@ -4,13 +4,13 @@ import { legeSider, legeDeck } from "@/data/lege";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { DeckBack } from "@/components/deck/DeckParts";
-import { OG_BASE } from "@/config/site";
+import { OG_BASE_OWN_IMAGE } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Lege til jul, nytår og selskaber",
   description: "Gratis lege og kort til julen, julefrokosten, nytårsaften og middagsselskabet. Uden alkohol og uden at nogen skal udstilles.",
   alternates: { canonical: "/lege/" },
-  openGraph: { ...OG_BASE, url: "/lege/" },
+  openGraph: { ...OG_BASE_OWN_IMAGE, url: "/lege/" },
 };
 
 export default function LegeIndex() {

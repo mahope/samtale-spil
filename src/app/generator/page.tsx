@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { OG_BASE } from "@/config/site";
+import { OG_BASE_OWN_IMAGE } from "@/config/site";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { groupedCategories } from "@/data/deckGroups";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     `Vælg hvem I er sammen med, og hvor dybt I vil gå, og få et nyt samtalespørgsmål ved hvert klik. ${getTotalQuestionCount().toLocaleString("da-DK")} spørgsmål til par, familie, venner, skole og spejder.`,
   alternates: { canonical: "/generator/" },
-  openGraph: { ...OG_BASE, url: "/generator/" },
+  openGraph: { ...OG_BASE_OWN_IMAGE, url: "/generator/" },
 };
 
 export default function GeneratorPage() {

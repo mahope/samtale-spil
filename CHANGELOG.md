@@ -11,9 +11,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Goodtalk SEO (#130): JSON-LD on the home page, the tool pages and the two hubs, hreflang between /questions/ and /spoergsmaal/, links to the five biggest question sets, and /games/fun-challenges/ split into four sections with 100 ideas
 
 ### Fixed
+- snakkespil.dk: every page in the sitemap has an og:image again; the game pages and overviews have their own (#131)
 - Deep links can now verify: the real Apple Team ID and Play app signing fingerprint in `apple-app-site-association` and `assetlinks.json`, Associated Domains on the App ID, and the iOS entitlement back in signing
 
 ### Changed
+- Search titles, headings and internal links on /spoergsmaal/graenseoverskridende/, /spoergsmaal/laer-hinanden-at-kende/, /print/ and towards /lege/sjove-udfordringer/ (#131)
 - The websites use the official App Store and Google Play badges (Danish on snakkespil.dk, English elsewhere) instead of home-made buttons, and the bottom app banner is one compact row: icon, name, one line of text, the badge and a close button
 
 ## [2.3.0] - 2026-12-23

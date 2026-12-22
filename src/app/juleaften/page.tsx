@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OG_BASE } from "@/config/site";
+import { OG_BASE_OWN_IMAGE } from "@/config/site";
 import { categories } from "@/data/categories";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/juleaften/", languages: julLanguages },
-  openGraph: { ...OG_BASE, url: "/juleaften/", title, description },
+  openGraph: { ...OG_BASE_OWN_IMAGE, url: "/juleaften/", title, description },
 };
 
 const cards = (id: string) => categories.find((c) => c.id === id)!.questions.slice(0, 5).map((q) => q.text);

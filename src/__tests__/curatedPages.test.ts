@@ -27,7 +27,9 @@ describe("curated pages", () => {
     for (const p of curatedPages) {
       const n = p.seoTitle.match(/\d+/)?.[0];
       // "36 spørgsmål til at forelske sig" names Aron's method; the number is in the slug
-      if (n && !p.slug.startsWith(n)) expect(questionCount(p), p.slug).toBe(Number(n));
+      // "10 … (og 40 mere)" promises both together
+      const more = p.seoTitle.match(/og (\d+) mere/)?.[1] ?? 0;
+      if (n && !p.slug.startsWith(n)) expect(questionCount(p), p.slug).toBe(Number(n) + Number(more));
     }
   });
 
