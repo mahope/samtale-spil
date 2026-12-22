@@ -5,9 +5,7 @@ Kravet i #103 er, at delingen virker i Chrome på Android og Safari på iPhone. 
 | Browser | Status | Hvordan |
 |---|---|---|
 | Chrome på Android | Bestået 22/12-2026 | Emulator med Android 16 og Chrome 133, 393 px bred, commit `ef0ea27` |
-| Safari på iPhone | **Ikke prøvet** | Kræver en iPhone eller simulatoren på en Mac |
-
-#103 må først lukkes, når rækken for Safari er udfyldt.
+| Safari på iPhone | Bestået 22/12-2026 | Simulator med iPhone 17 og iOS 27.2, commit `e6977bb`, kørt af `.forgejo/workflows/safari.yml` |
 
 ## Hvad der blev prøvet på Android
 
@@ -20,14 +18,23 @@ Websitets build blev serveret lokalt, og siden `/spil/venner/?question=ven-4` bl
 
 En fysisk Android-telefon er ikke prøvet, og det er eventet `Del-billede` heller ikke på Android, kun i enhedstesten.
 
-## Sådan prøves Safari på iPhone
+## Hvad der blev prøvet i Safari
 
-Siden skal åbnes over https. Over http findes `navigator.share` ikke, og så ser man kun download. Brug derfor en preview med https, eller `localhost` i simulatoren på den Mac, der serverer buildet.
+Testen `scripts/safari/ShareTests.swift` trykker på skærmen i den rigtige Safari og i iPhones rigtige deleark. `scripts/safari/run.sh` serverer websitets build, opretter en simulator til formålet, kontrollerer de gemte filer og sletter simulatoren igen.
 
-1. Åbn `/spil/venner/?question=ven-4`, og tryk på del-knappen på kortet. Dialogen viser kortet med den rigtige skrift og hele teksten.
-2. Tryk »Del som billede«. iPhones deleark åbner med et billede, ikke et link.
-3. Luk delearket. Dialogen står der stadig, og der er ikke hentet en fil.
-4. Tryk igen, og vælg »Arkivér billede« eller Beskeder. Billedet kommer med, og dialogen lukker.
-5. Åbn samme side over http, og tryk »Hent som billede«. Safari henter PNG-filen.
+- »Del som billede« åbner delearket med `snakkespil-venner` som PNG-billede.
+- Lukkes delearket, bliver dialogen stående, og man kan prøve igen.
+- »Gem billede« lægger kortet i Fotos i 1080x1350, og dialogen lukker.
+- Over almindelig http hedder knappen »Hent som billede«. Safari spørger først, og filen lander i Overførsler i 1080x1350.
 
-Skriv iOS-version, dato og resultat i tabellen.
+En fysisk iPhone er ikke prøvet, og det er eventet `Del-billede` heller ikke i Safari, kun i enhedstesten.
+
+## Kør Safari-testen igen
+
+Workflowet kører på Mac-runneren, når en PR ændrer delingen eller testen, og kan startes manuelt. På en Mac med Xcode:
+
+```bash
+bun run build && bash scripts/safari/run.sh /tmp/safari
+```
+
+Skærmbillederne lægges i mappen. Safaris egne tekster følger Mac'ens sprog, og testen kender dansk og engelsk.

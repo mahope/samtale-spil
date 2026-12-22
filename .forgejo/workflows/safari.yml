@@ -11,12 +11,9 @@ on:
       - "scripts/safari/**"
       - ".forgejo/workflows/safari.yml"
   workflow_dispatch:
-  # TEMPORARY
-  push:
-    branches: ["issue/103-del-som-billede"]
 
 permissions:
-  contents: write # TEMPORARY
+  contents: read
 
 jobs:
   share:
@@ -36,20 +33,5 @@ jobs:
       - run: bun run build
       - name: Share a card from Safari
         run: |
-          set -o pipefail
           rm -rf "$RUNNER_TEMP/safari" && mkdir -p "$RUNNER_TEMP/safari"
-          bash scripts/safari/run.sh "$RUNNER_TEMP/safari" 2>&1 | tee "$RUNNER_TEMP/safari/log.txt"
-      - name: TEMPORARY sabotage, shares a link instead of the image
-        run: |
-          sed -i '' 's|navigator.share({ files: \[file\] })|navigator.share({ url: location.href })|' src/lib/platform.ts
-          git diff --exit-code src/lib/platform.ts && exit 1
-          bun run build >/dev/null
-          if bash scripts/safari/run.sh "$RUNNER_TEMP/sabotage" > "$RUNNER_TEMP/safari/sabotage.txt" 2>&1; then echo "sabotage passed"; exit 1; fi
-      - name: TEMPORARY result branch
-        if: always()
-        run: |
-          mkdir -p "$RUNNER_TEMP/safari" && cd "$RUNNER_TEMP/safari"
-          echo "${{ job.status }} $GITHUB_SHA" > status.txt
-          rm -rf .git && git init -q -b result && git add .
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "Safari result (temporary)"
-          git -c http.extraHeader="Authorization: token ${{ github.token }}" push -f "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" result:refs/heads/ci/safari-103-result
+          bash scripts/safari/run.sh "$RUNNER_TEMP/safari"
