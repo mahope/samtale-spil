@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploaded to the stores yet.
+
+### Security
+- Updated vulnerable transitive dependencies in `bun.lock`: `@babel/generator` 7.29.21 (with `parser`, `types` and two helpers), `cross-spawn` 7.1.2, `js-yaml` 4.3.3, `undici` 8.14.1 and `ws` 7.5.16. All are build or development tooling; none ships in the websites or apps
+
 ## [2.3.1] - 2026-12-22
 
 ### Added
