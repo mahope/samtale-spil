@@ -1,1 +1,3 @@
-Nouveau dans la 2.3.0 : un jeu Nouvel An, un quiz du réveillon et 36 questions. Essayez trois cartes dans chaque jeu verrouillé. L'achat de tous les jeux fonctionne dans les huit langues de l'app.
+Nouveau dans la 2.3.1 :
+• Notez et partagez l'app depuis l'onglet Plus
+• Petites corrections du nouveau mélange et des liens vers l'app

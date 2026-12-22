@@ -7,14 +7,24 @@ import { ui } from "@/locale/ui";
 export const SITE_URL = site.url;
 export const SITE_NAME = site.name;
 
-/** Next.js merges openGraph shallowly: pages that set openGraph spread this first. */
-export const OG_BASE = {
+const ogImage = (url: string) => ({ images: [{ url, width: 1200, height: 630 }] });
+
+/**
+ * For Danish pages with an opengraph-image.tsx in their own folder: Next.js drops that file when openGraph
+ * sets `images`, so this base leaves them out. International sites serve their image from /og.png.
+ */
+export const OG_BASE_OWN_IMAGE = {
   siteName: SITE_NAME,
   locale: site.ogLocale,
   type: "website" as const,
-  // International sites serve their image from /og.png; Danish pages get theirs from opengraph-image.tsx
-  ...(site.lang !== "da" && { images: [{ url: "/og.png", width: 1200, height: 630 }] }),
+  ...(site.lang !== "da" && ogImage("/og.png")),
 };
+
+/**
+ * Next.js merges openGraph shallowly: pages that set openGraph spread this first. Setting openGraph also
+ * loses the inherited image, so Danish pages without their own get the site's (app/opengraph-image.tsx).
+ */
+export const OG_BASE = { ...(site.lang === "da" && ogImage("/opengraph-image")), ...OG_BASE_OWN_IMAGE };
 
 // The store flags live in src/config/stores.ts, which imports no question data: client components
 // (AppBanner, AppNudge, StoreButtons) import them from there, or every Danish card ends up in the

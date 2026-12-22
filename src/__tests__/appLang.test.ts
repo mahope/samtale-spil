@@ -5,6 +5,7 @@ import {
   appStart,
   asFile,
   currentAppLang,
+  existingTarget,
   LANG_SWITCH_TARGET,
   notificationTarget,
   stripIndexScript,
@@ -188,5 +189,20 @@ describe("reminder taps", () => {
   it("ignore anything that is not a path in the app", () => {
     expect(notificationTarget("https://example.com/", "/da")).toBeNull();
     expect(notificationTarget("//example.com/", "/da")).toBeNull();
+  });
+});
+
+describe("a website link to the other language", () => {
+  const target = { load: "/en/play/couples/index.html?card=par-1" };
+
+  it("opens that file when the app has it", async () => {
+    const load = vi.fn(async () => ({ ok: true }));
+    expect(await existingTarget(target, "/da", load)).toEqual(target);
+    expect(load).toHaveBeenCalledWith(target.load);
+  });
+
+  it("opens the first tab when the file is missing (404 on Android, a failed request on iOS)", async () => {
+    expect(await existingTarget(target, "/da", async () => ({ ok: false }))).toEqual({ push: "/" });
+    expect(await existingTarget(target, "/da", () => Promise.reject(new TypeError("Load failed")))).toEqual({ push: "/" });
   });
 });

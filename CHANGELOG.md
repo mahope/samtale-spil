@@ -7,13 +7,26 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-22
+
+### Added
+- Apps: "Bedøm appen" and "Del appen" on the More tab open and share the store page for the phone's platform (#126)
+- Goodtalk SEO (#130): JSON-LD on the home page, the tool pages and the two hubs, hreflang between /questions/ and /spoergsmaal/, links to the five biggest question sets, and /games/fun-challenges/ split into four sections with 100 ideas
+
 ### Fixed
+- snakkespil.dk: every page in the sitemap has an og:image again; the game pages and overviews have their own (#131)
+- A website link to a page the app does not have (`/spil/`, `/play/`, the 18+ deck, a newer deck) opens the app's first tab instead of a missing page
+- A deck is played through only when every card of the chosen depth has been played; before, cards of other depths counted, so the celebration came too early and the pile started over
+- A joker on the table is taken away by the timer and the keyboard too; before, it stayed there while unseen cards under it were marked as played
+- "Bland forfra"/reshuffle in a locked deck opens the purchase screen once the three trial cards are used, instead of dealing free cards
+- Restore purchase on a reinstalled iPhone recognises someone who had 2.1.x and opens every deck at once; before, it said there was nothing to restore
 - Deep links can now verify: the real Apple Team ID and Play app signing fingerprint in `apple-app-site-association` and `assetlinks.json`, Associated Domains on the App ID, and the iOS entitlement back in signing
 
 ### Security
 - Updated vulnerable transitive dependencies in `bun.lock`: `@babel/generator` 7.29.21 (with `parser`, `types` and two helpers), `cross-spawn` 7.1.2, `js-yaml` 4.3.3, `undici` 8.14.1 and `ws` 7.5.16. All are build or development tooling; none ships in the websites or apps
 
 ### Changed
+- Search titles, headings and internal links on /spoergsmaal/graenseoverskridende/, /spoergsmaal/laer-hinanden-at-kende/, /print/ and towards /lege/sjove-udfordringer/ (#131)
 - The websites use the official App Store and Google Play badges (Danish on snakkespil.dk, English elsewhere) instead of home-made buttons, and the bottom app banner is one compact row: icon, name, one line of text, the badge and a close button
 
 ## [2.3.0] - 2026-12-23

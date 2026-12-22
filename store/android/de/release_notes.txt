@@ -1,1 +1,3 @@
-Neu in 2.3.0: ein Silvester-Stapel, ein Silvesterquiz und 36 Fragen. Drei Karten in jedem gesperrten Stapel testen. Der Kauf aller Stapel funktioniert in allen acht Sprachen der App.
+Neu in 2.3.1:
+• App bewerten und teilen unter Mehr
+• Kleine Korrekturen an Neu mischen und Links zur App

@@ -1,6 +1,4 @@
-New in 2.3.0:
-• New Year: a deck for the table on New Year's Eve
-• A New Year quiz for everyone around the table
-• 36 questions to bring two people closer
-• Try three cards in every locked deck before you decide
-• The purchase of all decks works in all eight languages of the app
+New in 2.3.1:
+• Rate and share the app from the More tab
+• Restore purchase now recognises earlier users on a reinstalled phone
+• Small fixes to reshuffle and links into the app

@@ -7,7 +7,7 @@ import { Capacitor } from "@capacitor/core";
 import { isNative } from "@/lib/platform";
 import { noteAppDay } from "@/lib/review";
 import { androidBack, registeredTabRoots } from "@/components/app/navState";
-import { deepLinkTarget, notificationTarget, withoutBase } from "@/lib/appLang";
+import { deepLinkTarget, existingTarget, notificationTarget, withoutBase } from "@/lib/appLang";
 
 /** Every app's root layout marks <html data-shell="app"> and draws the app shell (src/components/app) */
 const hasAppShell = () => document.documentElement.dataset.shell === "app";
@@ -104,9 +104,10 @@ export function NativeBoot() {
       cleanups.push(() => back.remove());
 
       // A website link (snakkespil.dk/spil/..., goodtalkcards.com/play/...) opened in the installed app
-      const link = await App.addListener("appUrlOpen", ({ url }) => {
-        const target = deepLinkTarget(url);
-        if (!target) return;
+      const link = await App.addListener("appUrlOpen", async ({ url }) => {
+        const linked = deepLinkTarget(url);
+        if (!linked) return;
+        const target = await existingTarget(linked);
         if ("push" in target) router.push(target.push);
         else window.location.assign(target.load);
       });

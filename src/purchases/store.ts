@@ -119,6 +119,13 @@ export function createPurchaseStore(deps: StoreDeps) {
     if (decision.legacy !== state.legacy && (decision.legacy || !state.legacy)) set({ legacy: decision.legacy });
   }
 
+  /** iOS: someone who first got the app while everything was free keeps every deck */
+  function noteOriginalVersion(version: string | null) {
+    if (deps.platform !== "ios" || !isLegacyIosBuild(version)) return;
+    iosLegacy = true;
+    applyLegacy();
+  }
+
   function setOwned(owned: boolean) {
     try {
       deps.local.set(IAP_OWNED_KEY, owned ? "1" : "0");
@@ -166,10 +173,7 @@ export function createPurchaseStore(deps: StoreDeps) {
       const info = await gateway.ownership().catch(() => null);
       if (info) {
         setOwned(reconcileOwned(state.owned, info.owned));
-        if (deps.platform === "ios" && isLegacyIosBuild(info.originalAppVersion)) {
-          iosLegacy = true;
-          applyLegacy();
-        }
+        noteOriginalVersion(info.originalAppVersion);
       }
       gateway.onEntitlementChange?.((owned) => {
         if (owned) setOwned(true);
@@ -205,8 +209,12 @@ export function createPurchaseStore(deps: StoreDeps) {
       try {
         const owned = await gateway.restore();
         if (owned) setOwned(true);
-        emit(PURCHASE_EVENTS.restored, { resultat: owned ? "gendannet" : "intet fundet" });
-        set({ busy: "none", notice: owned ? "restored" : "nothing-to-restore" });
+        // The store account's original app version is known only after a restore (RevenueCat), so on a
+        // reinstalled iPhone this is where a 2.1.x user is recognised
+        else noteOriginalVersion((await gateway.ownership().catch(() => null))?.originalAppVersion ?? null);
+        const found = owned || state.legacy;
+        emit(PURCHASE_EVENTS.restored, { resultat: found ? "gendannet" : "intet fundet" });
+        set({ busy: "none", notice: found ? "restored" : "nothing-to-restore" });
       } catch {
         emit(PURCHASE_EVENTS.restored, { resultat: "fejlet" });
         set({ busy: "none", notice: "restore-failed" });

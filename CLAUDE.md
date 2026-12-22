@@ -24,6 +24,7 @@ Gratis danske samtalekort: https://snakkespil.dk. Mads' eget produkt uden kunder
 - App-builds kører med `APP_BUILD=1`: `next.config.ts` aliaser `@/data/questions/voksne` til den tomme `voksne.app.ts`, så appen er uden 18+ og kan mærkes 12+ (#54). Workflowene fejler, hvis et voksenkort findes i `out/`. Butikstekster: `docs/app-butikker.md`.
 
 - Hjemmesiderne viser appen på `/app/` (med QR-kode, tegnet som SVG ved build i `src/lib/qr.ts`), i footeren og i `AppPromo`, `AppBanner` og `AppNudge` (kun websites; app-builds har dem ikke). Butiks-URL'erne står i `src/locales/<sprog>/site.ts` (`apps`, ens på alle sprog: App Store id6825365746, Play `dk.mahoje.snakkespil`), og begge butiksflag i `STORES_LIVE` er `true`. "Kommer snart"/"Coming soon" må ikke findes (test og CI). Butikslinks bygges med `storeUrl()` i `src/config/stores.ts` (kampagne efter `placement`), og hvert klik er eventet `app_butik_klik` (`butik`, `placering`); banneret sender `app_banner_vist` (`placering`), når det vises, og boksen efter 10 kort `app_skub_vist` (den låste eventkontrakt). Dybe links: `.well-known/`-filerne i `public/`, entitlement og intent-filtre; Team-ID og Play-fingeraftryk er pladsholdere (docs/app-butikker.md, »Dybe links«). Banneret lukkes i 30 dage og boksen efter 10 kort vises højst hver 7. dag (`src/lib/appPromo.ts`).
+- App Store-id og Play-pakke skrives kun i `src/config/stores.ts`, som også har `STORES_LIVE` (hvilke butikssider der er live). Inde i appen bruger »Bedøm appen« og »Del appen« på Mere/More den (#126, docs/app-butikker.md). Play-linket er altid `dk.mahoje.snakkespil`, aldrig `dk.snakkespil.app`.
 - Menuen på hjemmesiderne (`src/components/site/SiteNav.tsx`) deles af den danske header og Goodtalks `src/intl/Chrome.tsx`: menupunkter inline fra `lg`, ellers et fuldskærmsark (modal `<dialog>`). Spilskærmene har deres egen header.
 
 ## Butikstekster (2.3.0)
@@ -68,6 +69,7 @@ Byg aldrig lokalt. Rediger og commit lokalt; byg og test på agent-worker (Tails
 - Farver pr. kategori kommer kun fra `src/data/decks.ts`. Testen kræver AA-kontrast mellem `bg` og `ink`.
 - Spilskærme (`/spil/...`, favoritter, statistik, egne spørgsmål, send rundt) er `noindex` via `appScreenMetadata`. Indhold til søgning hører under `/spoergsmaal/`.
 - Canonical sættes pr. side, aldrig i et layout (Next arver `alternates` til alle børn).
+- `openGraph` på en side spreder `OG_BASE` (sitets delebillede) eller, hvis mappen har sin egen `opengraph-image.tsx`, `OG_BASE_OWN_IMAGE` (ellers vinder sitets billede over mappens). CI kræver og:image på alle sider i sitemap.
 - Antal spørgsmål i tekster afledes af data (`src/config/site.ts`), aldrig hardkodet.
 - Dansk UI-tekst: ingen anglicismer, ingen pointtal eller emoji-pynt i UI (undtagen gættetilstandens point i /spil/gaet/, som spillerne selv slår til), ingen "→" i knapper.
 

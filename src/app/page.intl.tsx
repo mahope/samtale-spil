@@ -12,6 +12,7 @@ import { nytaarsquiz } from "@/locale/nytaarsquiz";
 import { JulSpotlightIntl } from "@/intl/JulSpotlightIntl";
 import { screens } from "@/locale/screens";
 import { danishDateKey } from "@/lib/dagDato";
+import { jsonLdString, websiteGraph } from "@/lib/jsonLd";
 
 export const metadata: Metadata = {
   title: { absolute: `Free Conversation Cards for Couples, Families and Friends | ${site.name}` },
@@ -91,6 +92,7 @@ export default function Home() {
         </section>
       </main>
       <IntlFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(websiteGraph("en")) }} />
     </>
   );
 }

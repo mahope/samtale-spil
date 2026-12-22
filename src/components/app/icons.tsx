@@ -193,6 +193,15 @@ export function IconDel({ className }: IconProps) {
   );
 }
 
+/** A star: rate the app */
+export function IconStjerne({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8L12 3.8Z" />
+    </Svg>
+  );
+}
+
 export function IconSoeg({ className = "h-[1.15rem] w-[1.15rem]" }: { className?: string }) {
   return (
     <Svg className={className}>

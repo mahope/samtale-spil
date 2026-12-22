@@ -4,16 +4,29 @@ import { OG_BASE } from "@/config/site";
 import { ui } from "@/locale/ui";
 import { DeckBack } from "@/components/deck/DeckParts";
 import { IntlHeader, IntlFooter } from "@/intl/Chrome";
-import { intlGroups, INTL_CARD_COUNT } from "@/intl/data";
+import { intlGroups, intlDeckBySlug, INTL_CARD_COUNT } from "@/intl/data";
+import { POPULAR_DECKS } from "@/intl/popularDecks";
+import { questionsLanguages } from "@/locales/sites";
+import { collectionPage, jsonLdString } from "@/lib/jsonLd";
 
 export const metadata: Metadata = {
   title: "Conversation Questions for Every Kind of Talk",
   description: "All our conversation questions sorted by topic: for couples, first dates, families, kids and friends, plus deep questions. Free to read and play.",
-  alternates: { canonical: "/questions/" },
+  alternates: { canonical: "/questions/", languages: questionsLanguages },
   openGraph: { ...OG_BASE, url: "/questions/" },
 };
 
 export default function QuestionIndex() {
+  const popular = POPULAR_DECKS.flatMap((p) => {
+    const d = intlDeckBySlug.get(p.slug);
+    return d ? [{ ...p, count: d.questions.length }] : [];
+  });
+  const jsonLd = collectionPage(
+    "Conversation questions for every kind of talk",
+    "/questions/",
+    metadata.description as string,
+    intlGroups().flatMap((g) => g.decks.map((d) => ({ name: d.seoTitle.split(/[:?]/)[0], path: `/questions/${d.slug}/` })))
+  );
   return (
     <>
       <IntlHeader />
@@ -24,6 +37,18 @@ export default function QuestionIndex() {
         <p className="mt-4 max-w-2xl text-lg text-blaek-2">
           All {INTL_CARD_COUNT.toLocaleString("en-US")} questions, sorted by topic. Read them here, use them at dinner, or play them as cards.
         </p>
+        <nav aria-labelledby="popular" className="mt-8">
+          <h2 id="popular" className="text-xl font-bold sm:text-2xl">Most popular question sets</h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {popular.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/questions/${p.slug}/`} className="inline-flex min-h-11 items-center rounded-full bg-flade px-4 font-semibold ring-1 ring-streg hover:bg-flade-2">
+                  {p.anchor} <span className="ml-2 text-sm font-normal text-blaek-2">{p.count} cards</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         {intlGroups().map((g) => (
           <section key={g.id} aria-labelledby={`topic-${g.id}`}>
             <h2 id={`topic-${g.id}`} className="mt-12 text-2xl font-bold sm:text-3xl">{ui.groups[g.id]}</h2>
@@ -44,6 +69,7 @@ export default function QuestionIndex() {
         ))}
       </main>
       <IntlFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
     </>
   );
 }
