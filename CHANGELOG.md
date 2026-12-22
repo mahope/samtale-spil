@@ -10,6 +10,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Fixed
 - Deep links can now verify: the real Apple Team ID and Play app signing fingerprint in `apple-app-site-association` and `assetlinks.json`, Associated Domains on the App ID, and the iOS entitlement back in signing
 
+### Security
+- Updated vulnerable transitive dependencies in `bun.lock`: `@babel/generator` 7.29.21 (with `parser`, `types` and two helpers), `cross-spawn` 7.1.2, `js-yaml` 4.3.3, `undici` 8.14.1 and `ws` 7.5.16. All are build or development tooling; none ships in the websites or apps
+
 ### Changed
 - The websites use the official App Store and Google Play badges (Danish on snakkespil.dk, English elsewhere) instead of home-made buttons, and the bottom app banner is one compact row: icon, name, one line of text, the badge and a close button
 
