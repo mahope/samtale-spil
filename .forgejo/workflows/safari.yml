@@ -1,0 +1,49 @@
+name: Safari
+
+# "Del som billede" in the real Safari on an iPhone simulator (#103, docs/del-som-billede.md)
+on:
+  pull_request:
+    paths:
+      - "src/lib/cardImage.ts"
+      - "src/lib/platform.ts"
+      - "src/components/ShareButton.tsx"
+      - "src/components/ShareCardDialog.tsx"
+      - "scripts/safari/**"
+      - ".forgejo/workflows/safari.yml"
+  workflow_dispatch:
+  # TEMPORARY
+  push:
+    branches: ["issue/103-del-som-billede"]
+
+permissions:
+  contents: write # TEMPORARY
+
+jobs:
+  share:
+    runs-on: macos
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: https://github.com/oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.5.0"
+          # Same reason as in ios.yml: the cache's post step can hang
+          no-cache: true
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Share a card from Safari
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/safari"
+          bash scripts/safari/run.sh "$RUNNER_TEMP/safari" 2>&1 | tee "$RUNNER_TEMP/safari/log.txt"
+      - name: TEMPORARY result branch
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/safari" && cd "$RUNNER_TEMP/safari"
+          echo "${{ job.status }} $GITHUB_SHA" > status.txt
+          rm -rf .git && git init -q -b result && git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Safari result (temporary)"
+          git -c http.extraHeader="Authorization: token ${{ github.token }}" push -f "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" result:refs/heads/ci/safari-103-result
