@@ -8,6 +8,7 @@
 import { Capacitor } from "@capacitor/core";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { Share } from "@capacitor/share";
+import { TIMING } from "@/constants";
 import { ui } from "@/locale/ui";
 
 export const isNative = () => Capacitor.isNativePlatform();
@@ -53,6 +54,34 @@ export async function shareText(text: string, url?: string): Promise<"delt" | "k
   } catch {
     return "afbrudt";
   }
+}
+
+/** Whether the browser's share sheet takes this file. The app's share plugin only takes files on disk, so never there. */
+export function canShareFile(file: File): boolean {
+  return !isNative() && !!navigator.share && !!navigator.canShare?.({ files: [file] });
+}
+
+/** Web Share with the file, or a download where the browser cannot share files. Call it straight from a click. */
+export async function shareFile(file: File): Promise<"delt" | "hentet" | "afbrudt"> {
+  if (canShareFile(file)) {
+    try {
+      await navigator.share({ files: [file] });
+      return "delt";
+    } catch (error) {
+      // InvalidStateError: a second tap while the share sheet is already open
+      if (["AbortError", "InvalidStateError"].includes((error as DOMException).name)) return "afbrudt";
+      // refused for another reason: the person still gets the picture
+    }
+  }
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), TIMING.OBJECT_URL_REVOKE);
+  return "hentet";
 }
 
 /** "2.1.0 (57)" from the installed app, or null on the web */

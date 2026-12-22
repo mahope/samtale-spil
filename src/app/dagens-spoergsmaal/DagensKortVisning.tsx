@@ -34,7 +34,7 @@ export function DagensKortVisning({ buildKey, app = false }: { buildKey: string;
             Spil videre med {c.name}
           </Link>
           <span className="rounded-full bg-flade ring-1 ring-streg">
-            <ShareButton text={q.text} categoryName="Dagens spørgsmål" path="/dagens-spoergsmaal/" />
+            <ShareButton text={q.text} categoryName="Dagens spørgsmål" path="/dagens-spoergsmaal/" card={{ categoryId: c.id, categoryName: c.name, type: q.type }} />
           </span>
         </div>
       </section>

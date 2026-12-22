@@ -1,14 +1,22 @@
 "use client";
 
+import { useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { ShareCardDialog, type ShareCard } from "@/components/ShareCardDialog";
 import { useShare } from "@/hooks/useShare";
+import { isNative } from "@/lib/platform";
 import { ui } from "@/locale/ui";
+
+const noSubscribe = () => () => {};
+const onServer = () => false;
 
 interface ShareButtonProps {
   text?: string;
   /** Path of the card itself, e.g. /spil/venner/?question=ven-4 */
   path?: string;
   categoryName?: string;
+  /** The card itself: offers it as an image too (websites only) */
+  card?: ShareCard;
   className?: string;
 }
 
@@ -16,18 +24,30 @@ export function ShareButton({
   text, 
   path,
   categoryName, 
+  card,
   className = "" 
 }: ShareButtonProps) {
   const { shareQuestion, copied, canShare } = useShare();
 
-  const handleShare = async (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const [choosing, setChoosing] = useState(false);
+  // The apps' share plugin cannot take the image, so they share text and link at once, as always
+  const native = useSyncExternalStore(noSubscribe, isNative, onServer);
+  const asImage = process.env.APP_BUILD !== "1" && !native && !!text && !!card;
+
+  const shareAsText = async () => {
     if (text) await shareQuestion(text, categoryName, path);
   };
 
-  const ariaLabel = canShare ? ui.share.question : ui.share.copy;
+  const handleShare = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (asImage) setChoosing(true);
+    else await shareAsText();
+  };
+
+  const ariaLabel = asImage || canShare ? ui.share.question : ui.share.copy;
 
   return (
+    <>
     <motion.button
       type="button"
       onClick={handleShare}
@@ -35,6 +55,7 @@ export function ShareButton({
       whileTap={{ scale: 0.9 }}
       className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-black/5 transition-colors relative ${className}`}
       aria-label={ariaLabel}
+      aria-haspopup={asImage ? "dialog" : undefined}
     >
       <AnimatePresence mode="wait">
         {copied ? (
@@ -74,5 +95,9 @@ export function ShareButton({
         )}
       </AnimatePresence>
     </motion.button>
+    {process.env.APP_BUILD !== "1" && choosing && text && card && (
+      <ShareCardDialog card={card} text={text} canShareText={canShare} onShareText={shareAsText} onClose={() => setChoosing(false)} />
+    )}
+    </>
   );
 }

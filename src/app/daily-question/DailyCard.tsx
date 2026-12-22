@@ -46,7 +46,7 @@ export function DailyCard({ buildKey, pool: fullPool, app = false }: { buildKey:
             {t.keepPlaying(deck.name)}
           </Link>
           <span className="rounded-full bg-flade ring-1 ring-streg">
-            <ShareButton text={q.text} categoryName={t.shareName} path="/daily-question/" />
+            <ShareButton text={q.text} categoryName={t.shareName} path="/daily-question/" card={{ categoryId: q.categoryId, categoryName: deck.name, type: q.type }} />
           </span>
         </div>
       </section>
