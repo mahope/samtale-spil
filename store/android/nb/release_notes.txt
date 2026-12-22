@@ -1,5 +1,3 @@
 Nytt i 2.3.1:
 • Vurder og del appen under Mer
-• En kortstokk er først spilt gjennom når alle kortene på valgt nivå er vist
-• Gjenopprett kjøp kjenner nå igjen tidligere brukere etter ny installasjon
-• Små rettelser for joker, stokk på nytt og lenker til appen
+• Små rettelser for stokk på nytt og lenker til appen

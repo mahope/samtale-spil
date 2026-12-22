@@ -1,5 +1,3 @@
 Nytt i 2.3.1:
 • Betygsätt och dela appen under Mer
-• En kortlek är färdigspelad först när alla kort på vald nivå har visats
-• Återställ köp känner nu igen tidigare användare efter ominstallation
-• Små rättelser för joker, blanda om och länkar till appen
+• Små rättelser för blanda om och länkar till appen

@@ -1,5 +1,4 @@
 Neu in 2.3.1:
 • App bewerten und teilen unter Mehr
-• Ein Stapel ist erst durchgespielt, wenn alle Karten der gewählten Tiefe gezeigt wurden
 • Kauf wiederherstellen erkennt frühere Nutzer nach einer Neuinstallation
-• Kleine Korrekturen an Joker, Neu mischen und Links zur App
+• Kleine Korrekturen an Neu mischen und Links zur App

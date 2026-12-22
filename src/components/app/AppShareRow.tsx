@@ -46,7 +46,7 @@ export function AppShareRow({
 /**
  * "Bedøm appen": opens the store's review page (the App Store's write-a-review sheet, the Play
  * listing). A row the player taps, never a pop-up. Only inside the app and only where the store
- * page is live, so a browser or Android before Google's approval shows nothing.
+ * page is live, so a browser shows nothing.
  */
 export function AppRateRow({ label }: { label: string }) {
   // The static export renders "web"; the app's own platform comes in after hydration

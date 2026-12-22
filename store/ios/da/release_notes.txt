@@ -1,5 +1,5 @@
 Nyt i 2.3.1:
 • Bedøm og del appen under Mere
 • En bunke er først spillet igennem, når alle kort i det valgte niveau er vist
-• Gendan køb finder nu tidligere brugere på en geninstalleret telefon
+• Gendan køb finder nu tidligere brugere på en geninstalleret iPhone
 • Små rettelser til joker, bland forfra og links til appen
