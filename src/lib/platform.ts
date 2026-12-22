@@ -12,6 +12,22 @@ import { ui } from "@/locale/ui";
 
 export const isNative = () => Capacitor.isNativePlatform();
 
+/** "ios" or "android" inside the app; "web" in a browser, also with the ?platform= preview */
+export function nativePlatform(): "ios" | "android" | "web" {
+  if (!isNative()) return "web";
+  const p = Capacitor.getPlatform();
+  return p === "ios" || p === "android" ? p : "web";
+}
+
+/**
+ * Opens a page outside the app (a store page). Capacitor hands a top-level navigation to another
+ * host to the system: UIApplication.open on iOS, an ACTION_VIEW intent on Android, so the App
+ * Store or the Play Store app opens.
+ */
+export function openExternal(url: string) {
+  window.location.href = url;
+}
+
 export async function tap(strength: "let" | "fast" = "let") {
   if (!isNative()) return;
   try {

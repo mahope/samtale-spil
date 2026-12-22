@@ -51,6 +51,7 @@ export const screens = {
     partyGames: "Party games",
     about: "About Goodtalk",
     privacy: "Privacy",
+    rate: "Rate Goodtalk",
     share: "Share Goodtalk",
     shareText: "Goodtalk: free conversation cards for couples, families and friends.",
     copied: "Link copied",

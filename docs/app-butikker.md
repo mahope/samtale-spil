@@ -65,7 +65,16 @@ Den gamle Play-app `dk.snakkespil.app` (Play-id 4972270857359594126) blev overf�
 
 Derfor er Android-appen en ny Play-app: pakkenavn `dk.mahoje.snakkespil` (Play-id 4976425745649696286), titel Snakkespil, standardsprog da-DK, kategori Spil. `android.yml` bygger det pakkenavn; iOS bevarer bundle-id'et `dk.snakkespil.app`. Den gamle app står urørt i lukket alpha og bruges ikke mere. Pakkenavnet kan ikke ændres, når appen først findes.
 
-Tjek, når den nye app er godkendt og live: `src/locales/da/site.ts` peger stadig på `play.google.com/store/apps/details?id=dk.snakkespil.app`, og `STORES_LIVE` for Android er `false`. Ret begge, når Google har udgivet den nye app (ellers viser hjemmesiden et dødt link).
+Butiksflagene (`STORES_LIVE`) og linkene til butikssiderne står i `src/config/stores.ts` (App Store-id `6825365746`, Play-pakke `dk.mahoje.snakkespil`); websitets URL'er står i `src/locales/<sprog>/site.ts`. Peg aldrig på en butiksside, der ikke er live, for det giver 404.
+
+## »Bedøm appen« og »Del appen« i appen (#126)
+
+Begge rækker står nederst på Mere/More i hovedappen, på alle sprog (`AppRateRow` og `AppShareRow` i `src/components/app/AppShareRow.tsx`).
+
+- **Bedøm appen** vises kun i appen og kun på en platform, hvis butiksside er live. Den åbner App Storens »skriv en anmeldelse« (`apps.apple.com/app/id6825365746?action=write-review`) eller Play-siden. Capacitor sender en navigation til en anden vært videre til systemet, så App Store- eller Play Butik-appen åbner. Det er en række, spilleren selv trykker på, aldrig en pop-up.
+- **Del appen** deler butikssiden for den platform, man sidder på. Dansk deler `apps.apple.com/dk/app/id6825365746`, de andre sprog deler linket uden land, så Apple viser modtagerens egen butik. I browseren deles websitet som før.
+- 18+-appen (`dk.snakkespil.voksen`) har ingen butiksside her. Den deler stadig websitet og har ingen »Bedøm appen«.
+- Butikkens egen anmeldelsesdialog efter en positiv handling ligger i `src/lib/review.ts` (2.3.0).
 
 ## Fælles
 

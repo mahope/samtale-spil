@@ -1,6 +1,6 @@
 import { AppScreen } from "@/components/app/AppScreen";
 import { AppRow, AppSection } from "@/components/app/AppList";
-import { AppShareRow, AppVersion } from "@/components/app/AppShareRow";
+import { AppRateRow, AppShareRow, AppVersion } from "@/components/app/AppShareRow";
 import { AppLanguage } from "@/components/app/AppLanguage";
 import { AppPurchaseRows } from "@/components/app/AppPurchaseRows";
 import { IconBog, IconFest, IconInfo, IconLaas, IconTandhjul } from "@/components/app/icons";
@@ -34,11 +34,13 @@ export default function MoreTab() {
       </AppSection>
 
       <AppSection>
+        <AppRateRow label={t.rate} />
         <AppShareRow
           label={t.share}
           text={t.shareText}
           url={`${site.url}/`}
           copied={t.copied}
+          store={{}}
         />
       </AppSection>
 

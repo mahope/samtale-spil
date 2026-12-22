@@ -48,6 +48,7 @@ export const screens: Screens = {
     partyGames: "Juegos de grupo",
     about: "Sobre Charlando",
     privacy: "Privacidad",
+    rate: "Valorar Charlando",
     share: "Compartir Charlando",
     shareText: "Charlando: cartas de conversación gratis para parejas, familias y amigos.",
     copied: "Enlace copiado",
