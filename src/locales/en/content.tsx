@@ -32,7 +32,7 @@ export function AboutText({ app = false }: { app?: boolean }) {
       </p>
       <h2>No account, no ads</h2>
       {app ? (
-        <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, and we never sell data. The only thing that leaves your phone is your anonymous purchase, handled by RevenueCat (see Privacy).</p>
+        <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, and we never sell data. Your purchase is anonymous and handled by RevenueCat (see Privacy).</p>
       ) : (
         <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, and we never sell or share data.</p>
       )}

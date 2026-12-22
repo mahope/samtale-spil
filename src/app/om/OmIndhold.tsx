@@ -29,7 +29,7 @@ export function OmIndhold({ app = false }: { app?: boolean }) {
       {app ? (
       <p>
         Snakkespil er lavet af Mads Holst Jensen, der driver det lille webbureau{" "}
-        <a href="https://mahoje.dk">Mahoje</a>. Spillet har ingen reklamer og sælger aldrig dine data. Det eneste, der forlader telefonen, er dit anonyme køb, som RevenueCat håndterer (se Privatliv).
+        <a href="https://mahoje.dk">Mahoje</a>. Spillet har ingen reklamer og sælger aldrig dine data. Dit køb er anonymt og håndteres af RevenueCat (se Privatliv).
       </p>
       ) : (
       <p>
