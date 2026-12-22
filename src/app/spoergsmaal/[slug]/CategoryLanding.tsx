@@ -138,6 +138,12 @@ export function CategoryLanding({ categoryId }: { categoryId: string }) {
               )}
             </div>
           )}
+          {category.id === "dybe" && (
+            <p className="mt-10 leading-relaxed">
+              Kender I ikke hinanden så godt endnu? Start med{" "}
+              <Link href="/spoergsmaal/laer-hinanden-at-kende/" className="underline">spørgsmål til at lære hinanden at kende</Link>.
+            </p>
+          )}
           {AFTENSMAD_DECKS.includes(category.id) && (
             <p className="mt-10 leading-relaxed">
               Skal kortene med til middagsbordet? Læs{" "}

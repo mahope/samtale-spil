@@ -498,9 +498,9 @@ const basePages: CuratedPage[] = [
   },
   {
     "slug": "laer-hinanden-at-kende",
-    "seoTitle": "Lær hinanden at kende: 60 spørgsmål fra let til dyb",
+    "seoTitle": "Spørgsmål til at lære hinanden at kende: 60 fra let til dyb",
     "metaDescription": "60 spørgsmål til at lære et andet menneske at kende, delt op i lette, personlige og dybe. Til nye venner, kolleger og dates.",
-    "h1": "Spørgsmål til at lære hinanden at kende",
+    "h1": "Spørgsmål til at lære hinanden at kende: 60 fra let til dyb",
     "intro": "Det er svært at komme forbi »hvad laver du?«, når man ikke kender hinanden. Spørgsmålene her er bygget op i tre trin. De første kan stilles til hvem som helst. De næste kræver lidt tillid, og de sidste er til, når I har snakket et stykke tid og har lyst til at gå tættere på.",
     "sections": [
       {
@@ -586,13 +586,13 @@ const basePages: CuratedPage[] = [
   },
   {
     "slug": "graenseoverskridende",
-    "seoTitle": "Grænseoverskridende spørgsmål: 50 modige og ærlige",
+    "seoTitle": "10 grænseoverskridende spørgsmål (og 40 mere)",
     "metaDescription": "50 grænseoverskridende spørgsmål til kæresten, vennen eller dig selv. Ærlige og lidt ubehagelige, men ikke frække. Start med de første ti.",
     "h1": "Grænseoverskridende spørgsmål: 50 modige og ærlige spørgsmål",
     "intro": "Grænseoverskridende spørgsmål er dem, man normalt springer over: om frygt, skam, tvivl og det, man aldrig har sagt. De er ikke frække, men de kræver mod at svare ærligt på. Stil dem til en, du stoler på, og husk, at det altid er i orden at sige »det vil jeg ikke svare på«.",
     "sections": [
       {
-        "heading": "10 grænseoverskridende spørgsmål at starte med",
+        "heading": "De 10 bedste grænseoverskridende spørgsmål",
         "text": "Hvis I kun tager ti, så tag disse.",
         "questionIds": [
           "dyb-25",

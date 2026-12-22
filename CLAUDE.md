@@ -68,6 +68,7 @@ Byg aldrig lokalt. Rediger og commit lokalt; byg og test på agent-worker (Tails
 - Farver pr. kategori kommer kun fra `src/data/decks.ts`. Testen kræver AA-kontrast mellem `bg` og `ink`.
 - Spilskærme (`/spil/...`, favoritter, statistik, egne spørgsmål, send rundt) er `noindex` via `appScreenMetadata`. Indhold til søgning hører under `/spoergsmaal/`.
 - Canonical sættes pr. side, aldrig i et layout (Next arver `alternates` til alle børn).
+- `openGraph` på en side spreder `OG_BASE` (sitets delebillede) eller, hvis mappen har sin egen `opengraph-image.tsx`, `OG_BASE_OWN_IMAGE` (ellers vinder sitets billede over mappens). CI kræver og:image på alle sider i sitemap.
 - Antal spørgsmål i tekster afledes af data (`src/config/site.ts`), aldrig hardkodet.
 - Dansk UI-tekst: ingen anglicismer, ingen pointtal eller emoji-pynt i UI (undtagen gættetilstandens point i /spil/gaet/, som spillerne selv slår til), ingen "→" i knapper.
 

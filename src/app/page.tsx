@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OG_BASE, SITE_URL, SITE_NAME, QUESTION_COUNT, CATEGORY_COUNT } from "@/config/site";
+import { OG_BASE_OWN_IMAGE, SITE_URL, SITE_NAME, QUESTION_COUNT, CATEGORY_COUNT } from "@/config/site";
 import Link from "next/link";
 import { categories } from "@/data/categories";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -13,7 +13,7 @@ import { homeLanguages } from "@/locales/alternates";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/", languages: homeLanguages },
-  openGraph: { ...OG_BASE,
+  openGraph: { ...OG_BASE_OWN_IMAGE,
     url: "/",
     title: "Gratis samtalekort og samtalespil på dansk",
   },
@@ -153,6 +153,17 @@ export default function Home() {
             </div>
           </div>
           <GroupedDecks headingLevel="h3" />
+          <p className="mt-8 leading-relaxed">
+            Se også{" "}
+            <Link href="/spoergsmaal/laer-hinanden-at-kende/" className="font-semibold underline underline-offset-4">
+              spørgsmål til at lære hinanden at kende
+            </Link>{" "}
+            og{" "}
+            <Link href="/lege/sjove-udfordringer/" className="font-semibold underline underline-offset-4">
+              sjove udfordringer til voksne
+            </Link>
+            .
+          </p>
         </section>
 
         <section className="mx-auto mt-20 max-w-6xl px-4 sm:px-6" aria-labelledby="saadan-overskrift">
