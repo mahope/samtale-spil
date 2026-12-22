@@ -7,6 +7,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+- Goodtalk SEO (#130): JSON-LD on the home page, the tool pages and the two hubs, hreflang between /questions/ and /spoergsmaal/, links to the five biggest question sets, and /games/fun-challenges/ split into four sections with 100 ideas
+
 ### Fixed
 - Deep links can now verify: the real Apple Team ID and Play app signing fingerprint in `apple-app-site-association` and `assetlinks.json`, Associated Domains on the App ID, and the iOS entitlement back in signing
 

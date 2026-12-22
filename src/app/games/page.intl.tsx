@@ -31,7 +31,7 @@ export default function GamesIndex() {
                 <DeckBack categoryId={g.deckId} className="h-20 w-14 shrink-0 rounded-lg" />
                 <span>
                   <span className="block text-lg font-bold group-hover:underline">{g.h1.split(":")[0]}</span>
-                  <span className="mt-1 block text-[0.95rem] leading-snug text-blaek-2">{g.metaDescription}</span>
+                  <span className="mt-1 block text-[0.95rem] leading-snug text-blaek-2">{(g.web ?? g).metaDescription}</span>
                 </span>
               </Link>
             </li>

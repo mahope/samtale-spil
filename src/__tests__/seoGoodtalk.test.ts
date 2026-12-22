@@ -46,8 +46,18 @@ describe("Goodtalk SEO (issue #130)", () => {
     let n = 0;
     for (const g of groups) {
       expect(g.offset).toBe(n);
-      n += g.cards.length;
+      n += g.cards.length + g.more.length;
     }
+  });
+
+  it("lists as many different ideas as the website title, description, heading and intro promise", () => {
+    const game = enGame("fun-challenges");
+    const ideas = cardGroups(game).flatMap((g) => [...g.cards.map((c) => c.text), ...g.more]);
+    expect(ideas.length).toBe(100);
+    expect(new Set(ideas).size).toBe(ideas.length);
+    for (const text of Object.values(game.web!)) expect(text).toContain(String(ideas.length));
+    expect(game.web!.intro).toContain(`${game.cards.length} of them are also cards`);
+    expect(game.web!.seoTitle.length).toBeLessThanOrEqual(60);
   });
 
   it("links the popular decks to decks that exist", () => {
