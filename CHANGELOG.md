@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploaded to the stores yet.
+
+### Security
+- Updated vulnerable transitive dependencies in `bun.lock`: `@babel/generator` 7.29.21 (with `parser`, `types` and two helpers), `cross-spawn` 7.1.2, `js-yaml` 4.3.3, `undici` 8.14.1 and `ws` 7.5.16. All are build or development tooling; none ships in the websites or apps
+
 ## [2.3.1] - 2026-12-22
 
 ### Added
@@ -21,9 +26,6 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - "Bland forfra"/reshuffle in a locked deck opens the purchase screen once the three trial cards are used, instead of dealing free cards
 - Restore purchase on a reinstalled iPhone recognises someone who had 2.1.x and opens every deck at once; before, it said there was nothing to restore
 - Deep links can now verify: the real Apple Team ID and Play app signing fingerprint in `apple-app-site-association` and `assetlinks.json`, Associated Domains on the App ID, and the iOS entitlement back in signing
-
-### Security
-- Updated vulnerable transitive dependencies in `bun.lock`: `@babel/generator` 7.29.21 (with `parser`, `types` and two helpers), `cross-spawn` 7.1.2, `js-yaml` 4.3.3, `undici` 8.14.1 and `ws` 7.5.16. All are build or development tooling; none ships in the websites or apps
 
 ### Changed
 - Search titles, headings and internal links on /spoergsmaal/graenseoverskridende/, /spoergsmaal/laer-hinanden-at-kende/, /print/ and towards /lege/sjove-udfordringer/ (#131)
