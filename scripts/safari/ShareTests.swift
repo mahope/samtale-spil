@@ -11,7 +11,7 @@ final class ShareTests: XCTestCase {
     }
 
     override func tearDown() {
-        guard let run = testRun, !run.hasSucceeded else { return }
+        guard let run = testRun, run.totalFailureCount > 0 else { return }
         shot("failed-\(name.filter(\.isLetter))")
         print(safari.debugDescription)
     }

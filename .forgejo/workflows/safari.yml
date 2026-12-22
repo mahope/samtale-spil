@@ -37,8 +37,14 @@ jobs:
       - name: Share a card from Safari
         run: |
           set -o pipefail
-          mkdir -p "$RUNNER_TEMP/safari"
+          rm -rf "$RUNNER_TEMP/safari" && mkdir -p "$RUNNER_TEMP/safari"
           bash scripts/safari/run.sh "$RUNNER_TEMP/safari" 2>&1 | tee "$RUNNER_TEMP/safari/log.txt"
+      - name: TEMPORARY sabotage, shares a link instead of the image
+        run: |
+          sed -i '' 's|navigator.share({ files: \[file\] })|navigator.share({ url: location.href })|' src/lib/platform.ts
+          git diff --exit-code src/lib/platform.ts && exit 1
+          bun run build >/dev/null
+          if bash scripts/safari/run.sh "$RUNNER_TEMP/sabotage" > "$RUNNER_TEMP/safari/sabotage.txt" 2>&1; then echo "sabotage passed"; exit 1; fi
       - name: TEMPORARY result branch
         if: always()
         run: |
