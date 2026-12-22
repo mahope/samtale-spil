@@ -35,7 +35,7 @@ export function ShareButton({
   const asImage = process.env.APP_BUILD !== "1" && !native && !!text && !!card;
 
   const shareAsText = async () => {
-    if (text) await shareQuestion(text, categoryName, path);
+    return !!text && (await shareQuestion(text, categoryName, path)).success;
   };
 
   const handleShare = async (e: React.MouseEvent) => {

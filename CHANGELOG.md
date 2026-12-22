@@ -9,6 +9,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploaded to the stores yet.
 
+### Added
+- Websites: "Del som billede"/"Share as image" (#103). The share button on a card opens a dialog with the card drawn as a 1080x1350 PNG, shared as a file or downloaded where the browser cannot share files. Umami event `Del-billede` with `bunke` (the deck id, never the question)
+
+### Changed
+- Websites: sharing a card as text and link takes one more tap, because the choice is in the same dialog. The apps share text and link at once, as before
+
+### Fixed
+- The timer on a card waits while a dialog is open. Before, time could run out and deal the next card, which closed the report dialog in the middle of writing
+
 ### Security
 - Updated vulnerable transitive dependencies in `bun.lock`: `@babel/generator` 7.29.21 (with `parser`, `types` and two helpers), `cross-spawn` 7.1.2, `js-yaml` 4.3.3, `undici` 8.14.1 and `ws` 7.5.16. All are build or development tooling; none ships in the websites or apps
 

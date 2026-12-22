@@ -79,6 +79,28 @@ describe("Del som billede", () => {
     expect(screen.queryByRole("dialog")).not.toBeNull();
   });
 
+  it("downloads the image when the browser refuses to share it", async () => {
+    webShare(true);
+    share.mockRejectedValue(new DOMException("refused", "NotAllowedError"));
+    open();
+    const button = await screen.findByRole("button", { name: "Del som billede" });
+    await waitFor(() => expect(button).toHaveProperty("disabled", false));
+    fireEvent.click(button);
+    await waitFor(() => expect(clicked).toEqual(["snakkespil-venner.png"]));
+    expect(tracked).toEqual([["Del-billede", { bunke: "venner" }]]);
+  });
+
+  it("stays open when sharing as text was cancelled", async () => {
+    webShare(true);
+    share.mockRejectedValue(new DOMException("closed", "AbortError"));
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Del som tekst og link" }));
+    await waitFor(() => expect(share).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.queryByRole("dialog")).not.toBeNull();
+    expect(tracked).toEqual([]);
+  });
+
   it("still shares text and link from the dialog", async () => {
     webShare(true);
     open();

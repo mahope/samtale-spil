@@ -30,7 +30,8 @@ export function ShareCardDialog({
   card: ShareCard;
   text: string;
   canShareText: boolean;
-  onShareText: () => Promise<void>;
+  /** False when nothing was shared or copied: the dialog stays open */
+  onShareText: () => Promise<boolean>;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -72,8 +73,7 @@ export function ShareCardDialog({
   };
 
   const shareText = async () => {
-    await onShareText();
-    onClose();
+    if (await onShareText()) onClose();
   };
 
   return createPortal(
@@ -85,7 +85,6 @@ export function ShareCardDialog({
         e.stopPropagation();
         if (e.target === e.currentTarget) onClose();
       }}
-      onKeyDown={(e) => e.stopPropagation()}
       aria-labelledby={titleId}
       className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-2xl bg-flade p-0 text-blaek shadow-kort backdrop:bg-black/50"
     >
