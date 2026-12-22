@@ -1,4 +1,5 @@
 import { createRevenueCatGateway, type RevenueCatSdk } from "./revenuecat";
+import { ALLE, type StoreProduct } from "./products";
 import { unavailableGateway, type PurchaseGateway } from "./gateway";
 
 export interface StoreKeys {
@@ -33,13 +34,18 @@ async function loadSdk(): Promise<RevenueCatSdk> {
  * sales (everything open, offer hidden). A broken native module must not take the app down, so any
  * failure ends in the no-store path.
  */
-export async function createGateway(platform: string, keys: StoreKeys = ENV_KEYS, sdk: () => Promise<RevenueCatSdk> = loadSdk): Promise<PurchaseGateway> {
+export async function createGateway(
+  platform: string,
+  keys: StoreKeys = ENV_KEYS,
+  sdk: () => Promise<RevenueCatSdk> = loadSdk,
+  product: StoreProduct = ALLE
+): Promise<PurchaseGateway> {
   const key = storeKeyFor(platform, keys);
   if (!key) return unavailableGateway;
   try {
     const loaded = await sdk();
     await loaded.configure(key);
-    return createRevenueCatGateway(loaded);
+    return createRevenueCatGateway(loaded, product);
   } catch {
     return unavailableGateway;
   }

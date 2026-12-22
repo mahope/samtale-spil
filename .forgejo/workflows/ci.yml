@@ -152,6 +152,14 @@ jobs:
           grep -rqE '"adult-[0-9]+"' out/ || { echo "guard finds no adult cards in the web build"; exit 1; }
           # the dares (hot-N) belong to the Snakkespil 18+ app only (issue #57)
           if grep -rqE '"hot-[0-9]+"' out/; then echo "18+-app dares in the web build"; exit 1; fi
+      - name: The workplace page sells the pack without giving it away
+        run: |
+          set -euo pipefail
+          f=out/arbejdsplads/index.html
+          grep -q 'rel="canonical" href="https://snakkespil.dk/arbejdsplads/"' "$f" || { echo "/arbejdsplads/ has no canonical"; exit 1; }
+          grep -q 'ct=arbejdsplads' "$f" || { echo "/arbejdsplads/ has no store link"; exit 1; }
+          # paid cards are in the app only; the page writes out a few of them without ids
+          if grep -rqE 'atryg-[0-9]|astart-[0-9]|aeval-[0-9]|atrivsel-[0-9]' out/; then echo "cards of the workplace pack in the web build"; exit 1; fi
       - name: App promotion has live store links, no "coming soon", app links and a QR code
         run: |
           set -euo pipefail
@@ -221,6 +229,9 @@ jobs:
           for p in mere indstillinger privatliv favoritter dagens-spoergsmaal spil/parforhold multiplayer; do
             test -f "out/da/$p/index.html" || { echo "missing /da/$p/ in the app"; exit 1; }
           done
+          # the workplace pack: the screen, and its decks (the same pattern the website must not contain)
+          test -f out/da/arbejdsplads/index.html && test -f out/da/spil/arbejdsplads/arbejde-tryghed/index.html || { echo "the workplace pack is missing in the app"; exit 1; }
+          grep -rqE 'atryg-[0-9]' out/da/ || { echo "guard finds no workplace cards in the app build"; exit 1; }
           test ! -e out/da/spoergsmaal && test ! -e out/da/guide || { echo "website pages leaked into the app build"; exit 1; }
           grep -q '>English<' out/da/mere/index.html || { echo "no language switch on Mere"; exit 1; }
           bun run check:links out/da --base /da

@@ -4,6 +4,7 @@ import { categoryTexts } from "@/data/categoryTexts";
 import { curatedPages } from "@/data/curatedPages";
 import { legeSider } from "@/data/lege";
 import { guides } from "@/data/guides";
+import { WORK_PACK_LIVE } from "@/purchases/products";
 import { SITE_URL } from "@/config/site";
 
 export const dynamic = "force-static";
@@ -53,6 +54,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/generator/`, lastModified, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/saadan-spiller-i/`, lastModified, changeFrequency: "yearly", priority: 0.5 },
     { url: `${SITE_URL}/statistik/samlet/`, lastModified, changeFrequency: "daily", priority: 0.4 },
+    ...(WORK_PACK_LIVE
+      ? [{ url: `${SITE_URL}/arbejdsplads/`, lastModified, changeFrequency: "monthly" as const, priority: 0.8 }]
+      : []),
     { url: `${SITE_URL}/app/`, lastModified, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/ikke-terapi/`, lastModified, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/om/`, lastModified, changeFrequency: "yearly", priority: 0.3 },

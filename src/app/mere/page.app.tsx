@@ -5,6 +5,7 @@ import { version } from "../../../package.json";
 import { AppRateRow, AppShareRow, AppVersion } from "@/components/app/AppShareRow";
 import { AppLanguage } from "@/components/app/AppLanguage";
 import { AppPurchaseRows } from "@/components/app/AppPurchaseRows";
+import { WorkPackRow } from "../arbejdsplads/WorkPackRow";
 import { SITE_URL } from "@/config/site";
 
 export const metadata = { title: "Mere" };
@@ -19,7 +20,12 @@ export default function MereTab() {
         <AppRow href="/indstillinger/" label="Indstillinger" icon={<IconTandhjul className={icon} />} tone="#66756e" />
       </AppSection>
 
-      <AppPurchaseRows unlockHref="/laas-op/" />
+      <AppPurchaseRows
+        unlockHref="/laas-op/"
+        workPackFound="Dit abonnement på Arbejdspladspakken er aktivt. Vi fandt intet køb af Alle bunker."
+      />
+
+      <WorkPackRow />
 
       <AppLanguage title="Sprog" footer="Favoritter, historik og indstillinger følger med, når du skifter sprog." />
 
@@ -50,7 +56,7 @@ export default function MereTab() {
       <p className="mt-8 text-center text-[13px] text-blaek-2">
         <AppVersion name="Snakkespil" fallback={version} />
         <br />
-        Gratis at spille. Ét engangskøb åbner alle bunker. Uden reklamer og uden konto.
+        Gratis at spille. Alle bunker er et engangskøb, og Arbejdspladspakken er et abonnement. Uden reklamer og uden konto.
       </p>
     </AppScreen>
   );

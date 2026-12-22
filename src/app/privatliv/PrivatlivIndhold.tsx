@@ -1,3 +1,5 @@
+import { WORK_PACK_LIVE } from "@/purchases/products";
+
 export const PRIVATLIV_LEAD =
   "Kort fortalt: Snakkespil ved ikke, hvem du er. Der er ingen konto, ingen cookies og ingen reklamer.";
 
@@ -46,11 +48,11 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
         <>
           <h2>Købet i appen</h2>
           <p>
-            I appen kan du købe Alle bunker som et engangskøb. Betalingen går gennem App Store eller Google Play, og vi ser
+            I appen kan du købe Alle bunker som et engangskøb og Arbejdspladspakken som et årligt abonnement. Betalingen går gennem App Store eller Google Play, og vi ser
             aldrig dine kortoplysninger. For at huske dit køb bruger appen RevenueCat, som er vores databehandler. Når appen
             starter, sender den et anonymt app-id, dit køb samt enhedstype og styresystem til RevenueCat, og RevenueCat ser din
             IP-adresse. Der er ingen konto, og id&rsquo;et kan ikke føres tilbage til dig. Oplysningerne bruges kun til at vide,
-            om du har købt, og til at gendanne købet på en ny telefon.
+            om du har købt, om abonnementet er aktivt, og til at gendanne købet på en ny telefon.
           </p>
         </>
       )}
@@ -59,7 +61,7 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
           <h2>Køb i appen</h2>
           <p>
             Hjemmesiden har ingen køb og sender intet til RevenueCat. Appen er gratis at bruge og har ét valgfrit
-            engangskøb, Alle bunker. Betalingen går gennem App Store eller Google Play, og vi ser aldrig dine
+            engangskøb, Alle bunker{WORK_PACK_LIVE && ", og et valgfrit årligt abonnement til arbejdspladser"}. Betalingen går gennem App Store eller Google Play, og vi ser aldrig dine
             kortoplysninger. For at huske dit køb bruger appen RevenueCat, som er vores databehandler. Når appen starter,
             sender den et tilfældigt, anonymt app-id, dit køb samt enhedstype og styresystem til RevenueCat, og
             RevenueCat ser din IP-adresse. Der er ingen konto og intet navn eller mail, og id&rsquo;et kan ikke føres

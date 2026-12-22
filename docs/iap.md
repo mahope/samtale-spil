@@ -1,8 +1,10 @@
 # Alle bunker: engangskøbet i appen (2.2.0)
 
-Beslutning (Mads, 5/12-2026): appen har en gratis, brugbar kerne og **ét** billigt engangskøb (non-consumable, ca. 19 kr., prisen sættes i butikkerne og står aldrig i koden eller i butikstekster). Ingen abonnement. **Websitet snakkespil.dk er gratis og uændret**; al gating ligger i app-træerne (`*.app.tsx`, `*.intlapp.tsx`) og i `src/purchases/`, som er død kode i weblaget (`APP_BUILD` er tom dér).
+Beslutning (Mads, 5/12-2026): appen har en gratis, brugbar kerne og **ét** billigt engangskøb (non-consumable, ca. 19 kr., prisen sættes i butikkerne og står aldrig i koden eller i butikstekster). Alle bunker er ikke et abonnement. **Websitet snakkespil.dk er gratis og uændret**; al gating ligger i app-træerne (`*.app.tsx`, `*.intlapp.tsx`) og i `src/purchases/`, som er død kode i weblaget (`APP_BUILD` er tom dér).
 
 Leveren er RevenueCat (`@revenuecat/purchases-capacitor` 15.0.0, se »Pakken« nederst). Mønstret er Sussli's (`whitenoise-app`), tilpasset Capacitor.
+
+**Arbejdspladspakken (#148)** er et særskilt årligt abonnement med eget entitlement og kun på dansk. Alt om den, også trinene i RevenueCat, App Store Connect og Play Console, står i README under »Workplace pack«. Resten af dette dokument handler om Alle bunker. Når pakken sendes til review, skal reviewnoterne nedenfor rettes, for de siger, at der ikke er noget abonnement.
 
 ## Produkt og ids
 

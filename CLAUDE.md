@@ -33,7 +33,11 @@ Butikstekster ligger som filer i `store/` (iOS, Android, købet) for alle 8 app-
 
 ## Engangskøb i appen (2.2.0, prøvekort og måling fra 2.3.0)
 
-Apparne er gratis med 14 bunker og alle spil, og ét engangskøb, »Alle bunker« (`snakkespil_alle`, RevenueCat), åbner de 22 andre. Websitet er gratis og uændret: al gating ligger i `src/purchases/` og bag `APP_BUILD`/`isNative()`. Listen over gratis og betalte bunker står kun i `src/purchases/entitlements.ts`; blandede puljer går gennem `playableCategories()`. Uden RevenueCat-nøgle sælges intet, og alt er åbent; release-workflowene afviser et signeret build uden nøgle. Alle med 2.1.x beholder alle bunker (grandfather, `src/purchases/grandfather.ts`). Alt til butikkerne står i `docs/iap.md`; ingen pris i butikstekster eller kode.
+Apparne er gratis med 14 bunker og alle spil, og ét engangskøb, »Alle bunker« (`snakkespil_alle`, RevenueCat), åbner de 22 andre. Websitet er gratis og uændret: al gating ligger i `src/purchases/` og bag `APP_BUILD`/`isNative()`. Listen over gratis og betalte bunker står kun i `src/purchases/entitlements.ts`; blandede puljer går gennem `playableCategories()`. Uden RevenueCat-nøgle sælges intet, og alt er åbent; release-workflowene afviser et signeret build uden nøgle. Alle med 2.1.x beholder alle bunker (grandfather, `src/purchases/grandfather.ts`). Alt til butikkerne står i `docs/iap.md`; ingen pris i butikstekster eller kode (undtagen Arbejdspladspakkens i `products.ts`, se nedenfor).
+
+## Arbejdspladspakken (#148)
+
+Årligt abonnement (299 kr., eget entitlement `arbejdsplads`) med fire bunker til teammøder, kun i den danske halvdel af appen. Kortene står i `src/data/questions/arbejdsplads.ts` og må aldrig ind i `categories`: så bliver de gratis på websitet og kommer med i Bland alle, Dagens spørgsmål og print. Kun app-ruterne og den serverrenderede `/arbejdsplads/` må importere filen (test og CI). Pris og produkt-id'er står kun i `src/purchases/products.ts`; appen viser altid butikkens pris. Pakken er låst uden entitlement, også i builds uden nøgle, og hverken Alle bunker eller legacy åbner den. `WORK_PACK_LIVE` er `false`, til en app-version med pakken er live i begge butikker; indtil da er websiden noindex og uden links. Butikstrin: README, »Workplace pack«.
 
 ## Nytårsquiz (J4, 2.3.0)
 

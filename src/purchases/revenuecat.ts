@@ -1,5 +1,5 @@
 import type { PurchaseGateway, PurchaseOutcome } from "./gateway";
-import { ALLE_ENTITLEMENT_ID } from "./products";
+import { ALLE, type StoreProduct } from "./products";
 
 export interface PackageLike {
   identifier: string;
@@ -17,8 +17,8 @@ export interface CustomerInfoLike {
  */
 export interface RevenueCatSdk {
   configure(apiKey: string): Promise<void>;
-  /** The `$rc_lifetime` package of offering `default`, null when it is not set up */
-  getPackage(): Promise<PackageLike | null>;
+  /** One package of one offering, null when it is not set up */
+  getPackage(offeringId: string, packageId: string): Promise<PackageLike | null>;
   purchasePackage(pkg: PackageLike): Promise<{ customerInfo: CustomerInfoLike }>;
   restorePurchases(): Promise<CustomerInfoLike>;
   getCustomerInfo(): Promise<CustomerInfoLike>;
@@ -28,15 +28,15 @@ export interface RevenueCatSdk {
   errorCodes: { cancelled: unknown; pending: unknown };
 }
 
-const owns = (info: CustomerInfoLike) => ALLE_ENTITLEMENT_ID in info.entitlements.active;
-
-export function createRevenueCatGateway(sdk: RevenueCatSdk): PurchaseGateway {
+export function createRevenueCatGateway(sdk: RevenueCatSdk, product: StoreProduct = ALLE): PurchaseGateway {
+  const owns = (info: CustomerInfoLike) => product.entitlementId in info.entitlements.active;
+  const getPackage = () => sdk.getPackage(product.offeringId, product.packageId);
   return {
     kind: "store",
-    getPrice: async () => (await sdk.getPackage())?.product.priceString ?? null,
+    getPrice: async () => (await getPackage())?.product.priceString ?? null,
     purchase: async (): Promise<PurchaseOutcome> => {
       try {
-        const pkg = await sdk.getPackage();
+        const pkg = await getPackage();
         if (!pkg) return "unavailable";
         const { customerInfo } = await sdk.purchasePackage(pkg);
         return owns(customerInfo) ? "purchased" : "failed";

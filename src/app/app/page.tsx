@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { OG_BASE, QUESTION_COUNT_LABEL, SITE_URL, SHOW_APP_PROMO } from "@/config/site";
 import { FREE_DECK_IDS } from "@/purchases/entitlements";
+import { WORK_PACK_LIVE } from "@/purchases/products";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { StoreButtons } from "@/components/site/StoreButtons";
@@ -37,7 +38,7 @@ const benefits = [
 const faq = [
   {
     q: "Er appen gratis?",
-    a: `Ja. Appen er gratis at hente og bruge, med ${FREE_DECK_IDS.length} gratis bunker og alle spillene. Vil du have resten af bunkerne, er der ét valgfrit engangskøb i appen. Det er ikke et abonnement. Hjemmesiden er og bliver gratis.`,
+    a: `Ja. Appen er gratis at hente og bruge, med ${FREE_DECK_IDS.length} gratis bunker og alle spillene. Vil du have resten af bunkerne, er der ét valgfrit engangskøb i appen. Det er ikke et abonnement.${WORK_PACK_LIVE ? " Til teammøder findes Arbejdspladspakken, som er et særskilt årligt abonnement." : ""} Hjemmesiden er og bliver gratis.`,
   },
   { q: "Virker appen uden internet?", a: "Ja. Alle kortene ligger i appen, så den virker også uden netforbindelse." },
   { q: "Skal jeg oprette en konto?", a: "Nej. Åbn appen og træk et kort. Det, du gemmer, bliver på din telefon." },
