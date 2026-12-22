@@ -4,9 +4,13 @@ Free Danish conversation cards for couples, families, friends and colleagues. Dr
 
 Live at **https://snakkespil.dk**.
 
+## Signed card updates
+
+Run `bun run feed` after editing decks or translations. Commit `public/content/v1/` and `src/feed/release.json`, then sign the branch with Forgejo’s **content-feed-sign** workflow. Native apps fetch verified changes for their selected language at startup, at most every six hours. Only the Danish website exports `content/v1`. The app checks locally stored access rules before play and uses updated cards for daily picks and reminders. Both websites stay free. See [Sådan udgiver du nye kort](docs/kortfeed.md).
+
 ## What it is
 
-- About 2,700 cards in 35 decks grouped by audience (couples, family, friends, school, scouts, deep talks) plus an 18+ deck on the website and in the separate Snakkespil 18+ app; counts are derived from `src/data/`
+- Cards in decks grouped by audience (couples, family, friends, school, scouts, deep talks) plus an 18+ deck on the website and in the separate Snakkespil 18+ app; counts are derived from `src/data/`
 - Card types: question, task, point-at, never-have-I-ever and joker (`src/data/cardTypes.ts`), and a "family friendly" filter
 - Play screen per deck, "shuffle all", pass-the-phone, Trappen, Aftensmad, Året der gik, Gæt svaret (secret answers and points), "Spørg videre" follow-ups and your own question sets
 - Server-rendered pages for search: decks and curated pages under `/spoergsmaal/`, party games under `/lege/`, guides under `/guide/`, `/dagens-spoergsmaal/` and `/generator/`

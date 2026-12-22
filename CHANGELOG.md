@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.4.0]
+
+### Added
+- A signed card feed for the apps: new decks and edited cards can be published from snakkespil.dk without a new store version (`docs/kortfeed.md`). The app verifies an Ed25519 signature and a SHA-256 per file, works offline on the last verified pack or the bundled cards, and marks decks added in the last 14 days as new. The websites are unchanged
+- Cards from the feed follow the same rules as the decks: free decks stay free, paid decks stay behind "Alle bunker" with three trial cards, and everyone who had 2.1.x still has every deck. The feed can never open a paid deck; it only decides for decks it adds
+- The apps remember the answered cards in every language until the deck is reset
+
+### Fixed
+- A locked deck gave more than three free cards: after "shuffle again", or when a link or reminder opened a specific card face up
+
 ### Fixed
 - Deep links can now verify: the real Apple Team ID and Play app signing fingerprint in `apple-app-site-association` and `assetlinks.json`, Associated Domains on the App ID, and the iOS entitlement back in signing
 

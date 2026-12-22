@@ -4,13 +4,14 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { iap } from "@/locale/iap";
 import { tap } from "@/lib/platform";
+import { useFeed } from "@/feed/useFeed";
 import { notePurchaseUi } from "@/lib/review";
 import { track } from "@/utils/track";
 import { canOffer } from "@/purchases/entitlements";
 import { getPurchaseStore, usePurchaseState } from "@/purchases/access";
 import { PURCHASE_EVENTS, sourceFromQuery } from "@/purchases/events";
 import { isNewYearOffer } from "@/purchases/offer";
-import type { PaywallDeck, PaywallSample } from "@/purchases/samples";
+import { paywallWithFeed, type PaywallDeck, type PaywallSample } from "@/purchases/samples";
 import type { PurchaseNotice } from "@/purchases/store";
 
 const NOTICE_TEXT: Record<PurchaseNotice, string> = {
@@ -37,7 +38,9 @@ const noSubscribe = () => () => {};
  * one product, no pressure. Until 6 January 2027 a note says the price rises afterwards (src/purchases/offer.ts).
  * Shown as a screen of its own (route /laas-op/ and /unlock/); `?kilde=` says where it was opened from.
  */
-export function Paywall({ decks, samples, freeCount, homeHref }: { decks: PaywallDeck[]; samples: PaywallSample[]; freeCount: number; homeHref: string }) {
+export function Paywall({ decks: bundledDecks, samples, freeCount: bundledFree, homeHref }: { decks: PaywallDeck[]; samples: PaywallSample[]; freeCount: number; homeHref: string }) {
+  // Decks the card feed has added or renamed since the app was built
+  const { decks, freeCount } = paywallWithFeed(bundledDecks, bundledFree, useFeed());
   const router = useRouter();
   const state = usePurchaseState();
   const store = getPurchaseStore();

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CardFace } from "@/components/deck/DeckParts";
 import { dagensKortForDato, danishDateKey, tidligereDatoer } from "@/lib/dagensKort";
 import { ShareButton } from "@/components/ShareButton";
+import { useFeed } from "@/feed/useFeed";
 import { useUnlocks } from "@/purchases/access";
 
 const noSubscribe = () => () => {};
@@ -18,6 +19,7 @@ const datoTekst = (key: string) =>
  */
 export function DagensKortVisning({ buildKey, app = false }: { buildKey: string; app?: boolean }) {
   const key = useSyncExternalStore(noSubscribe, () => danishDateKey(new Date()), () => buildKey);
+  useFeed();
   const unlocks = useUnlocks();
   const { q, c } = dagensKortForDato(key, unlocks);
   return (

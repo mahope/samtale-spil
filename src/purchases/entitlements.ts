@@ -1,3 +1,4 @@
+import { snapshot } from "@/feed/store";
 /**
  * What is free and what is paid in the apps. This is the one place that says so; everything else asks
  * isDeckLocked(). The websites are free and never call a lock: there `selling` is false.
@@ -51,6 +52,7 @@ export const LOCKED_DECK_IDS = [
 ] as const;
 
 const LOCKED = new Set<string>(LOCKED_DECK_IDS);
+const FREE = new Set<string>(FREE_DECK_IDS);
 
 /**
  * Why paid decks may be open.
@@ -68,9 +70,14 @@ export interface Unlocks {
 /** Everything open: the websites and builds without a store key */
 export const ALL_OPEN: Unlocks = { selling: false, owned: false, legacy: false };
 
-/** True when the deck is paid and this person has not unlocked it */
-export function isDeckLocked(deckId: string, unlocks: Unlocks): boolean {
-  return unlocks.selling && !unlocks.owned && !unlocks.legacy && LOCKED.has(deckId);
+/**
+ * True when the deck is paid and this person has not unlocked it. The lists above decide for every deck
+ * the app ships with, whatever the card feed says, so the feed can neither open a paid deck nor lock a
+ * free one. The feed's `access` only decides for the decks it adds.
+ */
+export function isDeckLocked(deckId: string, unlocks: Unlocks, feed = snapshot()): boolean {
+  const paid = LOCKED.has(deckId) || (!FREE.has(deckId) && feed.get(deckId)?.access === "alle");
+  return paid && canOffer(unlocks);
 }
 
 /** True when the offer ("Alle bunker") may be shown at all */

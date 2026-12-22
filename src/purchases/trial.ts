@@ -33,6 +33,10 @@ export const trialLeft = (map: TrialMap, deckId: string): number => Math.max(0, 
 /** True once the free cards are used up: the next card needs the purchase */
 export const trialExhausted = (map: TrialMap, deckId: string): boolean => trialUsed(map, deckId) >= TRIAL_CARDS;
 
+/** Whether this card may be turned face up in a locked deck: one of the three already tried, or one of them is left */
+export const trialAllows = (map: TrialMap, deckId: string, cardId: string): boolean =>
+  !trialExhausted(map, deckId) || map[deckId].includes(cardId);
+
 /** Records a card turned face up. Returns the same map when nothing changes (already seen, or no cards left). */
 export function addTrialCard(map: TrialMap, deckId: string, cardId: string): TrialMap {
   const ids = map[deckId] ?? [];

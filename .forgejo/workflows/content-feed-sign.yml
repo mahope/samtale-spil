@@ -1,0 +1,44 @@
+name: content-feed-sign
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: content-feed-sign-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: startsWith(github.ref, 'refs/heads/') && github.ref_name != 'master'
+    runs-on: docker
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: https://github.com/oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: "1.5.0"
+          no-cache: true
+      - run: bun install --frozen-lockfile --ignore-scripts && bun run feed check
+      - name: Sign the exact manifest bytes
+        env:
+          SNAKKESPIL_FEED_SIGNING_KEY: ${{ secrets.SNAKKESPIL_FEED_SIGNING_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import { sign } from "node:crypto";
+          import { readFileSync, writeFileSync } from "node:fs";
+          const file = "public/content/v1/manifest.json";
+          const signature = sign(null, readFileSync(file), process.env.SNAKKESPIL_FEED_SIGNING_KEY);
+          writeFileSync(file + ".sig", signature.toString("base64") + "\n");
+          JS
+      - run: bun run feed signed && bun run test:run src/__tests__/feed.test.ts
+      - name: Push only the signature
+        run: |
+          set -eu
+          git add -- public/content/v1/manifest.json.sig
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="Snakkespil feed" -c user.email="noreply@snakkespil.dk" commit -m "Sign the card feed manifest"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

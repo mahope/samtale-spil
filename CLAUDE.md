@@ -76,3 +76,9 @@ Byg aldrig lokalt. Rediger og commit lokalt; byg og test på agent-worker (Tails
 ```bash
 bun run typecheck && bun run lint && bun run test:run && bun run build
 ```
+
+## Signeret kortfeed
+
+Ved ændrede bunker, kort, adgang eller oversættelser skal du køre `bun run feed`, medtage `public/content/v1/` og `src/feed/release.json` og følge [udgivelsesguiden](docs/kortfeed.md). Kun Forgejo-workflowet `content-feed-sign` signerer på en gennemgået gren. CI kræver `bun run feed signed` og på PR'er `bun run feed newer-than origin/master`. Genbrug aldrig kort-id'er. Vælg en allerede udgivet paletnøgle i `feedColors` for nye bunker. For indbyggede bunker afgør `entitlements.ts` alene, om de er låst; feedets `access` gælder kun nye bunker. Kun den almindelige native app henter feedet via NativeBoot. Web er gratis. Nye skærme, spiltyper og farver kræver et nyt app-build.
+
+Brug `bun run build` til direkte eksport. Kun den danske webeksport må indeholde `content/v1`. Spilstart afventer den lokale kontrol af feedet.

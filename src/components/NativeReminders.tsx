@@ -1,5 +1,6 @@
 "use client";
 
+import { useFeed, useFeedReady } from "@/feed/useFeed";
 import { useEffect } from "react";
 import { isNative } from "@/lib/platform";
 import { readReminder } from "@/lib/reminder";
@@ -9,11 +10,13 @@ import { readReminder } from "@/lib/reminder";
  * Separate from NativeBoot because @/lib/native pulls in the Danish cards.
  */
 export function NativeReminders() {
+  const feed = useFeed();
+  const ready = useFeedReady();
   useEffect(() => {
-    if (!isNative()) return;
+    if (!ready || !isNative()) return;
     const reminder = readReminder();
     if (!reminder.enabled) return;
     import("@/lib/native").then(({ scheduleDailyQuestion }) => scheduleDailyQuestion(reminder, { ask: false })).catch(() => {});
-  }, []);
+  }, [ready, feed]);
   return null;
 }
