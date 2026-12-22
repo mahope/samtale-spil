@@ -47,11 +47,12 @@ final class ShareTests: XCTestCase {
         image.tap()
 
         // Only offered when the sheet has an image, not a link
-        let save = safari.cells.matching(labelled("Arkivér billede", "Save Image")).firstMatch
+        let save = safari.cells.matching(labelled("Gem billede", "Save Image")).firstMatch
         XCTAssert(save.waitForExistence(timeout: 15), "Save Image in the share sheet")
         shot("2-share-sheet")
 
-        safari.buttons["header.closeButton"].firstMatch.tap()
+        // A tap outside the sheet closes it
+        safari.otherElements["PopoverDismissRegion"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
         XCTAssert(save.waitForNonExistence(timeout: 15), "the share sheet closes")
         XCTAssert(image.exists && image.isEnabled, "the dialog stays open after a cancelled share")
         shot("3-cancelled")
@@ -60,6 +61,7 @@ final class ShareTests: XCTestCase {
         XCTAssert(save.waitForExistence(timeout: 15), "the share sheet opens again")
         save.tap()
         XCTAssert(image.waitForNonExistence(timeout: 20), "the dialog closes after sharing")
+        sleep(3)
         shot("4-shared")
     }
 
