@@ -76,12 +76,17 @@ function PlayDeckCards({ deckId, name, sharePath, backHref, questions, jokers = 
   const joker = jokerAt(at.turn, deckId, jokerOn);
   const card = joker ?? pile[at.pos];
 
-  const next = () => {
-    // The trial cards are used up: the next card is the purchase screen
+  // The trial cards are used up: any new card (the next one, or a reshuffle) is the purchase screen
+  const needsPurchase = () => {
     if (process.env.APP_BUILD === "1" && trial?.exhausted) {
       router.push("/unlock/?kilde=fjerde-kort");
-      return;
+      return true;
     }
+    return false;
+  };
+
+  const next = () => {
+    if (needsPurchase()) return;
     if (at.turn === 0) track("Spil startet", { kategori: deckId });
     setIsFlipped(false);
     const step = stepDeck(at, pile.length, jokerOn, deckId);
@@ -100,6 +105,7 @@ function PlayDeckCards({ deckId, name, sharePath, backHref, questions, jokers = 
       answered={at.pos}
       total={pile.length}
       onReset={() => {
+        if (needsPurchase()) return;
         setPile(shuffle(questions));
         setAt({ pos: 0, turn: 0 });
         setIsFlipped(false);

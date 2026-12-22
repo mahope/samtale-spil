@@ -179,7 +179,7 @@ Appen indeholder ingen voksenkort. Et par kort i de almindelige bunker nævner d
 
 ## Dybe links (web til app, J2, 21/12-2026)
 
-`snakkespil.dk/spil/…` og `goodtalkcards.com/play/…` åbner appen, når den er installeret. Appen tager imod linket i `NativeBoot` (`appUrlOpen`, `deepLinkTarget` i `src/lib/appLang.ts`) og åbner spillet i den rigtige halvdel (`/da/spil/…`, `/en/play/…`). Andre sider på hjemmesiderne åbner stadig i browseren.
+`snakkespil.dk/spil/…` og `goodtalkcards.com/play/…` åbner appen, når den er installeret. Appen tager imod linket i `NativeBoot` (`appUrlOpen`, `deepLinkTarget` i `src/lib/appLang.ts`) og åbner spillet i den rigtige halvdel (`/da/spil/…`, `/en/play/…`). Findes skærmen ikke i appen (`/spil/` og `/play/` selv, 18+-bunken eller en bunke, der er nyere end den installerede app), åbner appen den første fane (`existingTarget`). Andre sider på hjemmesiderne åbner stadig i browseren.
 
 Delene, som skal sige det samme:
 
