@@ -15,7 +15,7 @@ Websitets build blev serveret lokalt, og siden `/spil/venner/?question=ven-4` bl
 
 - »Del som billede« åbner Androids deleark med kortet som billede (`snakkespil-venner.png`, `image/png`).
 - Tilbage-knappen lukker delearket, og dialogen bliver stående, så man kan prøve igen.
-- Vælges Beskeder, åbner den med delingen, `navigator.share` melder fuldført, og dialogen lukker.
+- Vælges Beskeder, åbner den på valg af modtager, `navigator.share` melder fuldført, og dialogen lukker. Der blev ikke sendt en besked.
 - Over almindelig http, hvor browseren ikke kan dele, hedder knappen »Hent som billede«, og filen lander i Overførsler som PNG på 1080x1350.
 
 En fysisk Android-telefon er ikke prøvet, og det er eventet `Del-billede` heller ikke på Android, kun i enhedstesten.
