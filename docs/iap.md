@@ -42,7 +42,7 @@ Fejl ved læsning: et tvivlsomt resultat gemmes ikke (næste opstart prøver ige
 - En bruger der aldrig trak et kort, har ingen nøgler og regnes som ny. De har intet mistet, men skal købe, hvis de senere vil have de betalte bunker.
 - Android har intet StoreKit-signal. En Android-bruger, der geninstallerer (data og Preferences væk) uden at have åbnet appen i 2.2.0 først, bliver regnet som ny.
 - Android-brugere, der opdaterer uden at åbne appen før 2.2.0 har kørt én gang, er stadig dækket (data ligger i WebView'en indtil første kørsel).
-- iOS-brugeren, der har slettet appen og installerer 2.2.0 frisk, er dækket af StoreKit-signalet (build ≤ 1369). Det kræver forbindelse én gang.
+- iOS-brugeren, der har slettet appen og installerer 2.2.0 frisk, er dækket af StoreKit-signalet (build ≤ 1369). RevenueCat kender først den oprindelige version efter et køb eller »Gendan køb«, så brugeren skal trykke »Gendan køb« én gang (med forbindelse); alle bunker åbnes så med det samme.
 - `LAST_FREE_IOS_BUILD` skal være **højeste udgivne iOS-build** (se »Før udgivelse«). Er tallet for lavt, mister de nyeste 2.1.x-brugere deres gratis bunker på geninstallation; for højt giver nye brugere gratis adgang.
 - En helt ny bruger, der lukker appen i de første millisekunder efter at 2.2.0 har skrevet sin første `samtale-spil-*`-nøgle, men før flaget er gemt, regnes som legacy ved næste start. Det falder til brugerens fordel.
 - iOS-projektet er fælles, så `PrivacyInfo.xcprivacy` (Purchase History, Device ID) følger også med Snakkespil 18+, som ikke sælger noget. Appens App Privacy-svar skal derfor stå som for 18+ i butikken; en separat manifestfil pr. variant kan laves senere.

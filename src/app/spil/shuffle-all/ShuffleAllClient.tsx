@@ -1,8 +1,8 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { useState, useCallback, useEffect, useRef } from "react";
-import { getCategory, getRandomQuestionFromAllWithCustom, getTotalQuestionCountWithCustom } from "@/data/categories";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { getAllQuestionsWithCustom, getCategory, getRandomQuestionFromAllWithCustom, getTotalQuestionCountWithCustom } from "@/data/categories";
 import { useCustomQuestions } from "@/hooks/useCustomQuestions";
 import type { Question } from "@/types";
 import { useFavorites, useProgress, useTimerSettings, useDifficultyFilter } from "@/hooks/useLocalStorage";
@@ -15,6 +15,8 @@ import { QuestionCard } from "@/components/QuestionCard";
 import { PlayScreen, PlayScreenLoading, dealMotion } from "@/components/PlayScreen";
 import { TIMING } from "@/constants";
 import { track } from "@/utils/track";
+import { pileDone, playedCount, resumeIds } from "@/lib/pileProgress";
+import { useUnlocks } from "@/purchases/access";
 
 const SHUFFLE_ALL_ID = "shuffle-all";
 
@@ -47,15 +49,21 @@ export default function ShuffleAllClient() {
 
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
   const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>([]);
-  const [answeredCount, setAnsweredCount] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [hasShownCelebration, setHasShownCelebration] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
 
   const totalQuestions = getTotalQuestionCountWithCustom(customQuestions);
-  const filteredQuestionCount = getTotalQuestionCountWithCustom(customQuestions, difficultyFilter);
+  const unlocks = useUnlocks();
+  // The cards the depth filter shows. They also depend on the purchase, which the store may report after
+  // this screen has opened (getAllQuestionsWithCustom reads it itself).
+  const pool = useMemo(() => {
+    void unlocks;
+    return getAllQuestionsWithCustom(customQuestions, difficultyFilter);
+  }, [customQuestions, difficultyFilter, unlocks]);
+  const answeredCount = playedCount(pool, askedQuestionIds);
+  const filteredQuestionCount = pool.length;
   const activeQuestionCount = filteredQuestionCount > 0 ? filteredQuestionCount : totalQuestions;
 
   // Track if initial load has been done
@@ -67,42 +75,17 @@ export default function ShuffleAllClient() {
     if (hasInitializedRef.current) return;
     hasInitializedRef.current = true;
     
-    const savedProgress = getCategoryProgress(SHUFFLE_ALL_ID);
+    const savedIds = resumeIds(pool, getCategoryProgress(SHUFFLE_ALL_ID).answeredIds);
     
     // Use requestAnimationFrame to defer state updates
     requestAnimationFrame(() => {
-      if (savedProgress.answeredIds.length > 0) {
-        setAskedQuestionIds(savedProgress.answeredIds);
-        setAnsweredCount(savedProgress.answeredIds.length);
-      }
+      setAskedQuestionIds(savedIds);
       
       // Get initial question excluding already answered ones, respecting filter
-      const excludeIds = savedProgress.answeredIds.length >= activeQuestionCount 
-        ? [] 
-        : savedProgress.answeredIds;
-      const firstQuestion = getRandomQuestionFromAllWithCustom(customQuestions, excludeIds, difficultyFilter);
+      const firstQuestion = getRandomQuestionFromAllWithCustom(customQuestions, savedIds, difficultyFilter);
       setCurrentQuestion(firstQuestion);
     });
-  }, [progressLoaded, filterLoaded, customLoaded, activeQuestionCount, getCategoryProgress, difficultyFilter, customQuestions]);
-
-  // Check for completion - use callback pattern to avoid setState in effect
-  const checkCompletion = useCallback(() => {
-    if (hasShownCelebration) return;
-    
-    if (answeredCount >= activeQuestionCount && answeredCount > 0) {
-      playSuccess();
-      setShowCelebration(true);
-      setHasShownCelebration(true);
-    }
-  }, [answeredCount, activeQuestionCount, hasShownCelebration, playSuccess]);
-
-  // Trigger completion check with requestAnimationFrame to avoid cascading renders
-  useEffect(() => {
-    const frameId = requestAnimationFrame(() => {
-      checkCompletion();
-    });
-    return () => cancelAnimationFrame(frameId);
-  }, [checkCompletion]);
+  }, [progressLoaded, filterLoaded, customLoaded, pool, getCategoryProgress, difficultyFilter, customQuestions]);
 
   const hasTrackedStartRef = useRef(false);
   const handleFlip = useCallback(() => {
@@ -143,8 +126,9 @@ export default function ShuffleAllClient() {
         ? [...askedQuestionIds, currentQuestion.id]
         : askedQuestionIds;
 
-      const isComplete = newAskedIds.length >= activeQuestionCount;
-      if (isComplete && newAskedIds.length > 0) {
+      const isComplete = pileDone(pool, newAskedIds);
+      if (isComplete) {
+        playSuccess();
         triggerConfetti();
         setShowCelebration(true);
         setTimeout(() => setShowCelebration(false), TIMING.CELEBRATION_SHORT);
@@ -154,11 +138,8 @@ export default function ShuffleAllClient() {
       const nextQuestion = getRandomQuestionFromAllWithCustom(customQuestions, idsToExclude, difficultyFilter);
 
       if (nextQuestion) {
-        setAskedQuestionIds(
-          idsToExclude.length === 0 ? [nextQuestion.id] : [...idsToExclude]
-        );
+        setAskedQuestionIds(idsToExclude);
         setCurrentQuestion(nextQuestion);
-        setAnsweredCount((prev) => prev + 1);
         setTimerKey((prev) => prev + 1);
       }
 
@@ -169,9 +150,10 @@ export default function ShuffleAllClient() {
     askedQuestionIds,
     isFlipped,
     isTransitioning,
-    activeQuestionCount,
+    pool,
     markAnswered,
     playTap,
+    playSuccess,
     triggerConfetti,
     difficultyFilter,
     customQuestions,
@@ -191,8 +173,6 @@ export default function ShuffleAllClient() {
   const handleResetProgress = useCallback(() => {
     resetCategory(SHUFFLE_ALL_ID);
     setAskedQuestionIds([]);
-    setAnsweredCount(0);
-    setHasShownCelebration(false);
     const firstQuestion = getRandomQuestionFromAllWithCustom(customQuestions, [], difficultyFilter);
     setCurrentQuestion(firstQuestion);
     setIsFlipped(false);

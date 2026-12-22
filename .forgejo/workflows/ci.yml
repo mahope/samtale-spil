@@ -92,6 +92,19 @@ jobs:
           echo "og:image -> $og"
           case "$og" in */opengraph-image) test -f "out$og" ;; *) echo "unexpected og:image path"; exit 1 ;; esac
 
+      - name: Every page in the sitemap has a share image
+        run: |
+          set -euo pipefail
+          n=0
+          for url in $(grep -o '<loc>[^<]*</loc>' out/sitemap.xml | sed -E 's#</?loc>##g'); do
+            f="out${url#https://snakkespil.dk}index.html"
+            og=$(grep -o '<meta property="og:image" content="[^"]*"' "$f" | head -1 | sed -E 's#.*content="https://snakkespil.dk([^"?]*).*#\1#') || { echo "$url has no og:image"; exit 1; }
+            test -f "out$og" || { echo "$url: og:image $og is not in the export"; exit 1; }
+            n=$((n + 1))
+          done
+          echo "$n pages with og:image"
+          [ "$n" -ge 50 ] || { echo "only $n URLs in the sitemap"; exit 1; }
+
       - name: New site pages (app, dinner, not-therapy) and the menu
         run: |
           set -euo pipefail
@@ -292,6 +305,12 @@ jobs:
           grep -qi 'hreflang="da"' out/questions/questions-for-couples/index.html || { echo "missing hreflang to the Danish deck"; exit 1; }
           grep -qi 'hreflang="da"' out/index.html || { echo "missing hreflang to the Danish home page"; exit 1; }
           test ! -e out/spil && test ! -e out/spoergsmaal || { echo "Danish routes leaked into the English build"; exit 1; }
+          # issue #130: structured data and hreflang must be in the built HTML, not only in the sources
+          for p in "" play question-generator daily-question print questions games; do
+            grep -q 'application/ld+json' "out/$p/index.html" || { echo "no JSON-LD on /$p"; exit 1; }
+          done
+          grep -qi 'hreflang="da"' out/questions/index.html || { echo "/questions/ has no hreflang da"; exit 1; }
+          grep -qi 'hreflang="en"' out/questions/index.html || { echo "/questions/ has no hreflang en"; exit 1; }
           grep -q "<loc>https://goodtalkcards.com/questions/" out/sitemap.xml || { echo "English sitemap missing deck pages"; exit 1; }
           for f in out/questions/*/index.html; do
             n=$(grep -o 'data-kort="true"' "$f" | wc -l)

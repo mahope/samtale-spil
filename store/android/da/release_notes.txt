@@ -1,1 +1,4 @@
-Nyt i 2.3.0: en nytårsbunke, nytårsquiz og 36 spørgsmål. Prøv tre kort i alle låste bunker. Købet af alle bunker virker på alle appens otte sprog.
+Nyt i 2.3.1:
+• Bedøm og del appen under Mere
+• En bunke er først spillet igennem, når alle kort i det valgte niveau er vist
+• Små rettelser til joker, bland forfra og links til appen

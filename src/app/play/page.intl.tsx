@@ -10,6 +10,7 @@ import { screens } from "@/locale/screens";
 import { nytaarsquiz } from "@/locale/nytaarsquiz";
 import { danishDateKey } from "@/lib/dagDato";
 import { OG_BASE } from "@/config/site";
+import { jsonLdString, webApplication } from "@/lib/jsonLd";
 
 export const metadata: Metadata = {
   title: "Choose a deck",
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
   openGraph: { ...OG_BASE, url: "/play/" },
 };
 
+const jsonLd = webApplication("Goodtalk conversation cards", "/play/", "Free conversation cards for couples, first dates, families, kids and friends. Pick a deck and play in your browser.", "en");
 export default function PlayChooser() {
   return (
     <>
@@ -58,6 +60,7 @@ export default function PlayChooser() {
         </div>
       </main>
       <IntlFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
     </>
   );
 }

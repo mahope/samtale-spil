@@ -1,6 +1,4 @@
-Nouveau dans la 2.3.0 :
-• Nouvel An : un jeu pour la table du réveillon
-• Un quiz du réveillon pour toute la tablée
-• 36 questions pour rapprocher deux personnes
-• Essayez trois cartes dans chaque jeu verrouillé avant de choisir
-• L'achat de tous les jeux fonctionne dans les huit langues de l'app
+Nouveau dans la 2.3.1 :
+• Notez et partagez l'app depuis l'onglet Plus
+• Restaurer l'achat reconnaît les anciens utilisateurs après une réinstallation
+• Petites corrections du nouveau mélange et des liens vers l'app

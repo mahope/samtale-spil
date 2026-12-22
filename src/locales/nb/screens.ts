@@ -48,6 +48,7 @@ export const screens: Screens = {
     partyGames: "Selskapsleker",
     about: "Om Pratespill",
     privacy: "Personvern",
+    rate: "Gi Pratespill en vurdering",
     share: "Del Pratespill",
     shareText: "Pratespill: gratis samtalekort for par, familier og venner.",
     copied: "Lenken er kopiert",

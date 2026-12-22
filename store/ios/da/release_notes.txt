@@ -1,6 +1,5 @@
-Nyt i 2.3.0:
-• Nytår: en bunke til nytårsaftensbordet
-• Nytårsquiz til hele bordet
-• 36 spørgsmål, der skal bringe to mennesker tættere på hinanden
-• Prøv tre kort i alle låste bunker, før du vælger
-• Købet af alle bunker virker på alle appens otte sprog
+Nyt i 2.3.1:
+• Bedøm og del appen under Mere
+• En bunke er først spillet igennem, når alle kort i det valgte niveau er vist
+• Gendan køb finder nu tidligere brugere på en geninstalleret iPhone
+• Små rettelser til joker, bland forfra og links til appen

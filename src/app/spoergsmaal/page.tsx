@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OG_BASE, QUESTION_COUNT } from "@/config/site";
+import { OG_BASE_OWN_IMAGE, QUESTION_COUNT } from "@/config/site";
 import Link from "next/link";
 import { groupedCategories } from "@/data/deckGroups";
 import { categoryTexts } from "@/data/categoryTexts";
@@ -7,13 +7,14 @@ import { curatedPages } from "@/data/curatedPages";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { DeckBack } from "@/components/deck/DeckParts";
+import { questionsLanguages } from "@/locales/sites";
 
 export const metadata: Metadata = {
   title: "Samtalespørgsmål til par, familie og venner",
   description:
     "Alle spørgsmålene fra Snakkespil samlet efter emne: til kæresten, familien, vennerne, børnene, kollegerne og første date. Gratis at læse og spille.",
-  alternates: { canonical: "/spoergsmaal/" },
-  openGraph: { ...OG_BASE, url: "/spoergsmaal/" },
+  alternates: { canonical: "/spoergsmaal/", languages: questionsLanguages },
+  openGraph: { ...OG_BASE_OWN_IMAGE, url: "/spoergsmaal/" },
 };
 
 export default function QuestionIndexPage() {
