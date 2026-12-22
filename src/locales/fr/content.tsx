@@ -60,6 +60,11 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         navigateur un identifiant de visite anonyme, calculé à partir de ton adresse IP et de ton navigateur avec une valeur secrète changée régulièrement : il peut ainsi
         savoir que des pages vues sur une même période viennent du même navigateur, mais pas qui tu es.
       </p>
+      <h2>Nouvelles cartes dans l&rsquo;appli</h2>
+      <p>
+        Au démarrage, l&rsquo;appli télécharge les cartes nouvelles ou corrigées depuis snakkespil.dk, au plus une fois toutes les six heures par langue. Comme pour toute visite d&rsquo;un site web, le serveur voit ton adresse IP et l&rsquo;heure. Nous n&rsquo;envoyons rien sur toi, tes favoris ou ton achat.
+      </p>
+
       <h2>Signaler une carte</h2>
       <p>
         Si tu signales une carte, nous recevons par e-mail la carte, le motif choisi et ton commentaire, envoyés par le service d&rsquo;e-mail Resend. Nous ne recevons

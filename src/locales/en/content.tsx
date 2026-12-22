@@ -58,6 +58,11 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         Umami gives your browser an anonymous visit ID calculated from your IP address and browser with a secret value that is changed regularly, so it can
         tell that page views within the same period come from the same browser, but not who you are.
       </p>
+      <h2>New cards in the app</h2>
+      <p>
+        The app fetches new and corrected cards from snakkespil.dk when it starts, at most once every six hours per language. As with any visit to a website, the server sees your IP address and the time. We don&rsquo;t send anything about you, your favorites or your purchase with the request.
+      </p>
+
       <h2>Reporting a card</h2>
       <p>
         If you report a card, we receive the card, the reason you picked and your comment by email, sent through the email service Resend.

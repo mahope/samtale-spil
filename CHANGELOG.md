@@ -16,8 +16,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 - A locked deck gave more than three free cards: after "shuffle again", or when a link or reminder opened a specific card face up
-
-### Fixed
+- A card of a locked deck skipped face down no longer shows up in the statistics' latest cards
 - Deep links can now verify: the real Apple Team ID and Play app signing fingerprint in `apple-app-site-association` and `assetlinks.json`, Associated Domains on the App ID, and the iOS entitlement back in signing
 
 ### Changed

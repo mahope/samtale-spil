@@ -63,7 +63,7 @@ export function PlayDeck(props: PlayDeckProps) {
         },
       }
     : null;
-  return <PlayDeckCards {...props} key={update?.hash ?? props.deckId} name={name} questions={update?.questions ?? props.questions} trial={trial} />;
+  return <PlayDeckCards {...props} key={props.deckId} name={name} questions={update?.questions ?? props.questions} trial={trial} />;
 }
 
 /** The three trial cards of a locked deck (the apps only; null on websites and for decks that are open) */
@@ -74,7 +74,9 @@ interface Trial {
   record: (cardId: string) => void;
 }
 
-function PlayDeckCards({ deckId, name, sharePath, backHref, questions, jokers = true, trial }: PlayDeckProps & { trial: Trial | null }) {
+function PlayDeckCards({ deckId, name, sharePath, backHref, questions: latest, jokers = true, trial }: PlayDeckProps & { trial: Trial | null }) {
+  // A feed update during a game takes effect the next time the deck is opened, so the card on the table stays
+  const [questions] = useState(latest);
   const router = useRouter();
   const { getCategoryProgress, markAnswered, resetCategory } = useProgress();
   const [pile, setPile] = useState(() => {

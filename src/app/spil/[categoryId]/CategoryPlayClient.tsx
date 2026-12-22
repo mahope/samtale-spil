@@ -43,7 +43,8 @@ interface Trial {
 
 // A new ?question (e.g. tapping today's question while this deck is open) starts a fresh game
 export default function CategoryPlayClient({ categoryId }: Props) {
-  const update = useFeed().get(categoryId);
+  // Re-renders when the feed changes; the card on the table is state and stays
+  useFeed();
   const question = useSearchParams().get("question") ?? "";
   const isLocked = useIsDeckLocked();
   const deckTrial = useDeckTrial(categoryId);
@@ -72,7 +73,7 @@ export default function CategoryPlayClient({ categoryId }: Props) {
         },
       }
     : null;
-  return <CategoryPlay key={(update?.hash ?? categoryId) + question} categoryId={categoryId} trial={trial} />;
+  return <CategoryPlay key={categoryId + question} categoryId={categoryId} trial={trial} />;
 }
 
 function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
@@ -259,12 +260,15 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
     // Mark current question as answered and add to history
     if (currentQuestion) {
       markAnswered(categoryId, currentQuestion.id);
-      addToHistory({
-        id: currentQuestion.id,
-        categoryId: currentQuestion.categoryId,
-        text: currentQuestion.text,
-        depth: currentQuestion.depth,
-      });
+      // A card of a locked deck skipped face down is not listed as seen: the statistics show the text
+      if (!trial || isFlipped) {
+        addToHistory({
+          id: currentQuestion.id,
+          categoryId: currentQuestion.categoryId,
+          text: currentQuestion.text,
+          depth: currentQuestion.depth,
+        });
+      }
       // Record streak activity
       recordActivity();
     }

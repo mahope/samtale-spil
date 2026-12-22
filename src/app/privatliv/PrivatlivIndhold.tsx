@@ -27,6 +27,11 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
         Tallene på siden »Hvad spiller folk?« kommer fra den samme anonyme statistik og viser kun summer.
       </p>
 
+      <h2>Nye kort i appen</h2>
+      <p>
+        Appen henter nye og rettede kort fra snakkespil.dk, når den starter, dog højst hver sjette time pr. sprog. Som ved ethvert besøg på en hjemmeside ser serveren din IP-adresse og tidspunktet. Vi sender ikke noget om dig, dine favoritter eller dit køb med.
+      </p>
+
       <h2>Når du rapporterer et kort</h2>
       <p>
         Rapportér-knappen sender kortets nummer, den årsag, du vælger, og din kommentar, hvis du skriver en, til os som en
@@ -74,7 +79,7 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
         Snakkespil er lavet af Mahope ved Mads Holst Jensen. Har du spørgsmål om privatliv, så skriv til{" "}
         <a href="mailto:mads@mahoje.dk">mads@mahoje.dk</a>.
       </p>
-      <p className="text-sm text-blaek-2">Opdateret 5. december 2026.</p>
+      <p className="text-sm text-blaek-2">Opdateret 22. december 2026.</p>
     </>
   );
 }

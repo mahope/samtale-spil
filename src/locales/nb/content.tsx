@@ -58,6 +58,11 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         Umami gir nettleseren din en anonym besøks-id som regnes ut fra IP-adressen og nettleseren din med en hemmelig verdi som byttes jevnlig, slik at den kan
         se at sidevisninger i samme periode kommer fra samme nettleser, men ikke hvem du er.
       </p>
+      <h2>Nye kort i appen</h2>
+      <p>
+        Appen henter nye og rettede kort fra snakkespil.dk når den starter, men høyst hver sjette time per språk. Som ved ethvert besøk på et nettsted ser serveren IP-adressen din og tidspunktet. Vi sender ikke med noe om deg, favorittene dine eller kjøpet ditt.
+      </p>
+
       <h2>Rapporter et kort</h2>
       <p>
         Hvis du rapporterer et kort, får vi kortet, årsaken du valgte og kommentaren din i en e-post, som sendes via e-posttjenesten Resend.

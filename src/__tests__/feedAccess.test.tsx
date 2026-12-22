@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CategoryPlayClient from "@/app/spil/[categoryId]/CategoryPlayClient";
+import { STORAGE_KEYS } from "@/constants";
 import type { FeedDeck } from "@/feed/schema";
 import { publish, snapshot } from "@/feed/store";
 import { PlayDeck } from "@/intl/PlayDeck";
@@ -167,6 +168,18 @@ describe.each(games)("a paid deck from the feed in $game", ({ paywall, next, res
     expect(trialIds()).toEqual(tried);
   });
 
+  it("keeps the card on the table when the feed updates the deck mid-game", async () => {
+    publish([feedDeck("ekstra", "gratis")]);
+    render(element("ekstra"));
+    fireEvent.click(await screen.findByRole("button", { name: ui.card.flip }));
+    const shown = () => screen.getAllByText(/^Card \d$/).map((node) => node.textContent);
+    const before = shown();
+    act(() =>
+      publish([{ ...feedDeck("ekstra", "gratis"), hash: "def", questions: cards("ekstra").map((q) => ({ ...q, text: "New " + q.id })) }])
+    );
+    expect(shown()).toEqual(before);
+  });
+
   it("leaves a free feed deck open", async () => {
     publish([feedDeck("ekstra", "gratis")]);
     render(element("ekstra"));
@@ -189,6 +202,23 @@ describe("opening a game", () => {
     expect(window.localStorage.getItem(IAP_TRIAL_KEY)).toBeNull();
     fireEvent.click(card);
     expect(JSON.parse(window.localStorage.getItem(IAP_TRIAL_KEY)!).ekstra).toEqual(["ekstra-5"]);
+  });
+
+  it("does not list a card of a locked deck skipped face down as seen", async () => {
+    publish([feedDeck("ekstra", "alle")]);
+    render(<CategoryPlayClient categoryId="ekstra" />);
+    await screen.findByRole("button", { name: ui.card.flip });
+    fireEvent.click(screen.getByRole("button", { name: "Næste kort" }));
+    expect(window.localStorage.getItem(STORAGE_KEYS.QUESTION_HISTORY)).toBeNull();
+  });
+
+  it("shows no back link for a feed deck while the saved feed is still being read", () => {
+    vi.resetModules();
+    return import("@/app/spil/ny/FeedGame").then(({ FeedGame }) => {
+      h.query = "id=ekstra";
+      render(<FeedGame />);
+      expect(screen.queryByRole("link")).toBeNull();
+    });
   });
 
   it("waits for the saved feed before showing a deck, and then shows its cards", () => {
