@@ -1,6 +1,5 @@
-Nytt i 2.3.0:
-• Nyår: en kortlek för nyårsaftonens bord
-• Nyårsquiz för hela sällskapet
-• 36 frågor som ska föra två människor närmare varandra
-• Prova tre kort i alla låsta kortlekar innan du väljer
-• Köpet av alla kortlekar fungerar på appens alla åtta språk
+Nytt i 2.3.1:
+• Betygsätt och dela appen under Mer
+• En kortlek är färdigspelad först när alla kort på vald nivå har visats
+• Återställ köp känner nu igen tidigare användare efter ominstallation
+• Små rättelser för joker, blanda om och länkar till appen

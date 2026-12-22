@@ -1,6 +1,5 @@
-Nytt i 2.3.0:
-• Nyttår: en kortstokk til nyttårsaftens bord
-• Nyttårsquiz for hele selskapet
-• 36 spørsmål som skal bringe to mennesker nærmere hverandre
-• Prøv tre kort i alle låste kortstokker før du velger
-• Kjøpet av alle kortstokkene virker på alle appens åtte språk
+Nytt i 2.3.1:
+• Vurder og del appen under Mer
+• En kortstokk er først spilt gjennom når alle kortene på valgt nivå er vist
+• Gjenopprett kjøp kjenner nå igjen tidligere brukere etter ny installasjon
+• Små rettelser for joker, stokk på nytt og lenker til appen

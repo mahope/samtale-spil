@@ -1,6 +1,5 @@
-Novedades de la 2.3.0:
-• Nochevieja: una baraja para la mesa de fin de año
-• Un quiz de Nochevieja para toda la mesa
-• 36 preguntas para acercar a dos personas
-• Prueba tres cartas en cada baraja bloqueada antes de decidir
-• La compra de todas las barajas funciona en los ocho idiomas de la app
+Novedades de la 2.3.1:
+• Valora y comparte la app desde la pestaña Más
+• Una baraja solo se termina cuando se han visto todas las cartas del nivel elegido
+• Restaurar compra reconoce a los usuarios anteriores tras reinstalar
+• Pequeñas correcciones del comodín, volver a barajar y los enlaces a la app

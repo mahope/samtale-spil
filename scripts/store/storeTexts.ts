@@ -91,13 +91,12 @@ export function checkStoreTexts(root: string, locales: StoreLocale[]): string[] 
       }
     }
 
-    // What is new in 2.3.0 is in the notes and the description, on both platforms
+    // The notes name the version being released; the description keeps the 36 questions, on both platforms
     for (const [rel, t] of [
       [`store/ios/${code}/release_notes.txt`, ios.release_notes],
       [`store/android/${code}/release_notes.txt`, android.release_notes],
     ] as const) {
-      if (t !== undefined && !t.includes("2.3.0")) errors.push(`${rel}: must name version 2.3.0`);
-      if (t !== undefined && !t.includes("36")) errors.push(`${rel}: must mention the 36 questions`);
+      if (t !== undefined && !t.includes("2.3.1")) errors.push(`${rel}: must name version 2.3.1`);
     }
     for (const [rel, t] of [
       [`store/ios/${code}/description.txt`, ios.description],

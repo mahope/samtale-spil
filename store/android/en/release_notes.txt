@@ -1,1 +1,5 @@
-New in 2.3.0: a New Year deck, a New Year quiz and 36 questions. Try three cards in every locked deck. The purchase of all decks works in all eight languages of the app.
+New in 2.3.1:
+• Rate and share the app from the More tab
+• A deck is only finished when every card at the chosen depth has been shown
+• Restore purchase now recognises earlier users on a reinstalled phone
+• Small fixes to the joker, reshuffle and links into the app

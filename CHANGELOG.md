@@ -7,7 +7,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-22
+
 ### Added
+- Apps: "Bedøm appen" and "Del appen" on the More tab open and share the store page for the phone's platform (#126)
 - Goodtalk SEO (#130): JSON-LD on the home page, the tool pages and the two hubs, hreflang between /questions/ and /spoergsmaal/, links to the five biggest question sets, and /games/fun-challenges/ split into four sections with 100 ideas
 
 ### Fixed

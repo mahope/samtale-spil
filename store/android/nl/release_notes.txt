@@ -1,1 +1,5 @@
-Nieuw in 2.3.0: een stapel voor oud en nieuw, een oudejaarsquiz en 36 vragen. Probeer drie kaarten in elke vergrendelde stapel. De aankoop van alle stapels werkt in alle acht talen van de app.
+Nieuw in 2.3.1:
+• Beoordeel en deel de app via het tabblad Meer
+• Een stapel is pas uit als alle kaarten van het gekozen niveau zijn getoond
+• Aankoop herstellen herkent eerdere gebruikers na opnieuw installeren
+• Kleine verbeteringen aan de joker, opnieuw schudden en links naar de app
