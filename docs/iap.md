@@ -4,7 +4,7 @@ Beslutning (Mads, 5/12-2026): appen har en gratis, brugbar kerne og **ét** bill
 
 Leveren er RevenueCat (`@revenuecat/purchases-capacitor` 15.0.0, se »Pakken« nederst). Mønstret er Sussli's (`whitenoise-app`), tilpasset Capacitor.
 
-**Arbejdspladspakken (#148)** er et særskilt årligt abonnement med eget entitlement og kun på dansk. Alt om den, også trinene i RevenueCat, App Store Connect og Play Console, står i README under »Workplace pack«. Resten af dette dokument handler om Alle bunker. Når pakken sendes til review, skal reviewnoterne nedenfor rettes, for de siger, at der ikke er noget abonnement.
+**Arbejdspladspakken (#148)** er et særskilt årligt abonnement med eget entitlement og kun på dansk. Alt om den, også trinene i RevenueCat, App Store Connect og Play Console, står i README under »Workplace pack«. Resten af dette dokument handler om Alle bunker. Før versionen med pakken sendes til review, skal butiksteksterne på alle 8 sprog (`store/ios/*/description.txt`, `store/android/*/full_description.txt` og kopierne i `docs/app-butikker.md`) og reviewnoterne her og i `docs/app-butikker.md` rettes, for de siger, at der ikke er noget abonnement (README, »Setting it up in the stores«, trin 4). Teksterne til selve købet (`store/iap/`) er stadig rigtige.
 
 ## Produkt og ids
 

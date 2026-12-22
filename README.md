@@ -1,6 +1,6 @@
 # Snakkespil
 
-Free Danish conversation cards for couples, families, friends and colleagues. Draw a card, read the question out loud, talk. The website is free; the apps have a free core an optional one-time purchase (see "In-app purchase") and an optional subscription for workplaces (see "Workplace pack").
+Free Danish conversation cards for couples, families, friends and colleagues. Draw a card, read the question out loud, talk. The website is free; the apps have a free core, an optional one-time purchase (see "In-app purchase") and an optional subscription for workplaces (see "Workplace pack").
 
 Live at **https://snakkespil.dk**.
 
@@ -132,8 +132,12 @@ Nothing below has been created yet. The names must match exactly.
 1. **App Store Connect** (app `dk.snakkespil.app`): Monetization > Subscriptions. Create the subscription group "Arbejdsplads" with a Danish display name, and in it the auto-renewable subscription with the product id above, duration 1 year. Set the price for Denmark to 299 DKK (if Apple has no such price point, choose the nearest and change `WORK_PRICE_KR` to match) and choose availability. Add the Danish name "Arbejdspladspakken" and description "Bunker til teammøder. Fornyes hvert år.", and a review screenshot of the pack's screen. Leave Family Sharing off. The first subscription must be submitted together with an app version. The app's metadata needs a link to the terms of use (Apple's standard EULA) and the privacy policy.
 2. **Google Play Console** (app `dk.mahoje.snakkespil`): Monetize with Play > Products > Subscriptions. Create the subscription with the product id above and the name "Arbejdspladspakken", add the base plan with the id above (auto-renewing, billing period 1 year), set the price for Denmark to 299 DKK including VAT, and activate the base plan.
 3. **RevenueCat**: import the product for both apps (Google's is shown as product id and base plan id with a colon between them). Create the entitlement and attach both products. Create the offering, add the Annual package and attach both products to it. The SDK keys are the ones the app already uses.
-4. **Test** with a sandbox account (iOS) and a licence tester (Android): the pack is locked, buying opens it, "Gendan køb" on another phone finds it, and it locks again when the subscription runs out (a sandbox year is much shorter than a real one).
-5. **Go live**: when the version with the pack is live in both stores, set `WORK_PACK_LIVE` to `true` and deploy the website. That puts the page in the sitemap and the footer, makes it indexable, and adds the subscription to the `/app/` FAQ and the privacy page.
+4. **Correct the store texts before the version goes to review.** They were written when the app had no subscription, and a listing that says "no subscription" next to one is misleading metadata. Make the changes in `store/`, run `bun run check:store`, and copy them to both stores:
+   - the listings in all eight languages, `store/ios/<lang>/description.txt` and `store/android/<lang>/full_description.txt`: the bullet about the free core ends in "intet abonnement" ("no subscription", "kein Abo", "sans abonnement" and so on). Remove those words, and mention the pack in the Danish texts as an optional yearly subscription, without a price
+   - the copies of the listings and the review notes in `docs/app-butikker.md`, and the review notes in `docs/iap.md`: replace "No subscription" with a sentence about the pack and how the reviewer finds it (Mere > Arbejdspladspakken)
+   - leave `store/iap/*.json` and the purchase screen of "Alle bunker" alone: they describe that purchase only, and it is still not a subscription
+5. **Test** with a sandbox account (iOS) and a licence tester (Android): the pack is locked, buying opens it, "Gendan køb" on another phone finds it, and it locks again when the subscription runs out (a sandbox year is much shorter than a real one).
+6. **Go live**: when the version with the pack is live in both stores, set `WORK_PACK_LIVE` to `true` and deploy the website. That puts the page in the sitemap and the footer, makes it indexable, and adds the subscription to the `/app/` FAQ and the privacy page.
 
 ## Licence
 

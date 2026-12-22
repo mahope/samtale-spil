@@ -1,5 +1,5 @@
 import type { PurchaseGateway, PurchaseOutcome } from "./gateway";
-import { ALLE, type StoreProduct } from "./products";
+import type { StoreProduct } from "./products";
 
 export interface PackageLike {
   identifier: string;
@@ -28,7 +28,7 @@ export interface RevenueCatSdk {
   errorCodes: { cancelled: unknown; pending: unknown };
 }
 
-export function createRevenueCatGateway(sdk: RevenueCatSdk, product: StoreProduct = ALLE): PurchaseGateway {
+export function createRevenueCatGateway(sdk: RevenueCatSdk, product: StoreProduct): PurchaseGateway {
   const owns = (info: CustomerInfoLike) => product.entitlementId in info.entitlements.active;
   const getPackage = () => sdk.getPackage(product.offeringId, product.packageId);
   return {

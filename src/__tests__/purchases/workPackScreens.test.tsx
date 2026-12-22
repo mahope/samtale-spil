@@ -11,7 +11,7 @@ vi.mock("@/purchases/workPackAccess", () => ({
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }), usePathname: () => "/arbejdsplads/" }));
 
-import { WorkPackRow } from "@/app/arbejdsplads/WorkPackRow";
+import { WorkPackPriceNote, WorkPackRow } from "@/app/arbejdsplads/WorkPackRow";
 import { WorkPackScreen } from "@/app/arbejdsplads/WorkPackScreen";
 import { dealWorkDeck, WorkDeck } from "@/app/spil/arbejdsplads/[bunke]/WorkDeck";
 
@@ -85,5 +85,13 @@ describe("the row on the Spil and Mere tabs", () => {
     state = { ...state, active: true };
     rerender(<WorkPackRow />);
     expect(hrefs()).toEqual(["/arbejdsplads"]);
+  });
+
+  it("takes the sentence about the subscription with it on the Mere tab", () => {
+    const { container, rerender } = render(<WorkPackPriceNote />);
+    expect(container.textContent).toContain("Arbejdspladspakken er et abonnement");
+    state = { ...INITIAL_WORK_STATE, ready: true, selling: true, offered: false };
+    rerender(<WorkPackPriceNote />);
+    expect(container.textContent).toBe("");
   });
 });

@@ -1,30 +1,27 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { AppRow, AppSection } from "@/components/app/AppList";
 import { IconLaas } from "@/components/app/icons";
 import { iap } from "@/locale/iap";
 import { canOffer } from "@/purchases/entitlements";
-import { useWorkPack } from "@/purchases/workPackAccess";
 import { getPurchaseStore, usePurchaseState } from "@/purchases/access";
 
 /**
  * "Lås alle bunker op" and "Gendan køb" on the More tab. Nothing at all on builds that do not sell
  * (websites, no store key); "Lås op" is hidden for someone who owns the purchase or is grandfathered.
- * `workPackFound` (Danish only) replaces "nothing to restore" for someone whose only purchase is the workplace pack.
+ * `nothingToRestore` replaces that message where the app sells more than this purchase (Danish only).
  * Restore is always there while the app sells, so a fresh phone can fetch the purchase back.
  */
-export function AppPurchaseRows({ unlockHref, workPackFound }: { unlockHref: string; workPackFound?: string }) {
+export function AppPurchaseRows({ unlockHref, nothingToRestore = iap.notices.nothingToRestore }: { unlockHref: string; nothingToRestore?: ReactNode }) {
   const state = usePurchaseState();
-  const workPack = useWorkPack();
   if (!state.selling) return null;
   const store = getPurchaseStore();
   const notice =
     state.notice === "restored"
       ? iap.notices.restored
       : state.notice === "nothing-to-restore"
-        ? workPack.active && workPackFound
-          ? workPackFound
-          : iap.notices.nothingToRestore
+        ? nothingToRestore
         : state.notice === "restore-failed"
           ? iap.notices.restoreFailed
           : null;

@@ -11,12 +11,12 @@ import type { Category, Question } from "@/types";
  * diagnoses, private life or named colleagues, because people answer in front of their manager.
  * Card ids are never changed or reused (favourites point at them).
  */
-/** The last card of every deck rounds off the meeting; the game keeps it last */
 type Row = [text: string, depth: Question["depth"]];
 
 const cards = (deckId: string, prefix: string, rows: Row[]): Question[] =>
   rows.map(([text, depth], i) => ({ id: `${prefix}-${i + 1}`, categoryId: deckId, text, depth }));
 
+/** The last card of every deck rounds off the meeting; the game keeps it last */
 export const workDecks: Category[] = [
   {
     id: "arbejde-tryghed",

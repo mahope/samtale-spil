@@ -19,7 +19,7 @@ export function getWorkPackStore(): WorkPackStore | null {
       get: (key) => window.localStorage.getItem(key),
       set: (key, value) => window.localStorage.setItem(key, value),
     },
-    createGateway: () => createGateway(Capacitor.getPlatform(), undefined, undefined, WORK),
+    createGateway: () => createGateway(Capacitor.getPlatform(), WORK),
     onEvent: (event, props) => {
       track(event, props);
       if (event === WORK_EVENTS.bought) notePurchaseUi();

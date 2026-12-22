@@ -1,5 +1,5 @@
 import { createRevenueCatGateway, type RevenueCatSdk } from "./revenuecat";
-import { ALLE, type StoreProduct } from "./products";
+import type { StoreProduct } from "./products";
 import { unavailableGateway, type PurchaseGateway } from "./gateway";
 
 export interface StoreKeys {
@@ -32,13 +32,13 @@ async function loadSdk(): Promise<RevenueCatSdk> {
 /**
  * Picks the purchase backend: the real store (RevenueCat) when this platform has a key, otherwise no
  * sales (everything open, offer hidden). A broken native module must not take the app down, so any
- * failure ends in the no-store path.
+ * failure ends in the no-store path. The product has no default: a forgotten one would sell the wrong thing.
  */
 export async function createGateway(
   platform: string,
+  product: StoreProduct,
   keys: StoreKeys = ENV_KEYS,
-  sdk: () => Promise<RevenueCatSdk> = loadSdk,
-  product: StoreProduct = ALLE
+  sdk: () => Promise<RevenueCatSdk> = loadSdk
 ): Promise<PurchaseGateway> {
   const key = storeKeyFor(platform, keys);
   if (!key) return unavailableGateway;

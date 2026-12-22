@@ -137,7 +137,7 @@ describe("the two purchases do not open each other", () => {
     };
     return { sdk, getPackage };
   };
-  const gatewayFor = (sdk: RevenueCatSdk, product: typeof ALLE) => createGateway("ios", { ios: "appl_x" }, async () => sdk, product);
+  const gatewayFor = (sdk: RevenueCatSdk, product: typeof ALLE) => createGateway("ios", product, { ios: "appl_x" }, async () => sdk);
 
   it("reads only its own entitlement", async () => {
     const alle = sdkFor(info(ALLE.entitlementId)).sdk;
