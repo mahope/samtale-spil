@@ -9,8 +9,9 @@ Live at **https://snakkespil.dk**.
 - About 2,700 cards in 35 decks grouped by audience (couples, family, friends, school, scouts, deep talks) plus an 18+ deck on the website and in the separate Snakkespil 18+ app; counts are derived from `src/data/`
 - Card types: question, task, point-at, never-have-I-ever and joker (`src/data/cardTypes.ts`), and a "family friendly" filter
 - Play screen per deck, "shuffle all", pass-the-phone, Trappen, Aftensmad, Året der gik, Gæt svaret (secret answers and points), "Spørg videre" follow-ups and your own question sets
-- Server-rendered pages for search: decks and curated pages under `/spoergsmaal/`, party games under `/lege/`, guides under `/guide/`, `/dagens-spoergsmaal/` and `/generator/`
+- Server-rendered pages for search: decks and curated pages under `/spoergsmaal/`, party games under `/lege/`, guides under `/guide/`, `/til-arbejdspladsen/`, `/dagens-spoergsmaal/` and `/generator/`
 - Free print-yourself PDFs for every deck under `/print/`, built at export time (`src/lib/printPdf.ts`)
+- "Del som billede" on the websites: the share button on a card opens a dialog with the card drawn as a 1080x1350 PNG in the deck's colour and pattern (`src/lib/cardImage.ts`, `ShareCardDialog`), shared as a file where the browser can and downloaded otherwise; text and link are still there. The apps share text and link only, because their share plugin cannot take the image. Phone tests and their status: `docs/del-som-billede.md`
 - "Rapportér" on every card and a public stats page (`/statistik/samlet/`), served by the Cloudflare Worker in `worker/`
 - The iOS and Android apps are free to play with 14 decks and every game mode; one one-time purchase, "Alle bunker", opens the other 22 decks (see "In-app purchase")
 - No accounts and no cookies: favourites, progress and custom questions live in `localStorage`
@@ -56,7 +57,19 @@ bun run build      # static export to out/
 
 Bun is pinned to 1.5.0 (`packageManager`, `setup-bun` in `.forgejo/workflows/*.yml`, and `oven/bun:1.5.0-alpine` with its digest in the `Dockerfile`). Bun only installs dependencies and runs scripts here; Next, eslint, tsc and vitest still run on Node. No process in this repo runs under Bun at runtime (the site is static files served by nginx, the API is a Cloudflare Worker), so there is no AOT build (`bun build --compile --aot`). Exit plan: set the three pins back to 1.4.4 and run `bun install --lockfile-only`. Details: `docs/bun-1.5-aot-maaling.md`.
 
-CI (`.forgejo/workflows/ci.yml`) runs as three parallel jobs (`checks`, `app`, `variants`) plus a gate job named `check`, which is the required status check and fails unless all three succeeded (`scripts/ci-parallel.sh` runs independent checks side by side; `scripts/build-in-tree.sh` and `APP_BUILD_JOBS` run the differently configured builds in private copies of the tree) and runs typecheck, lint, tests, build, checks the export (noindex on play screens, questions in landing-page HTML, canonical URLs) and validates the nginx config.
+CI (`.forgejo/workflows/ci.yml`) runs as three parallel jobs (`checks`, `app`, `variants`) plus a gate job named `check`, which is the required status check and fails unless all three succeeded (`scripts/ci-parallel.sh` runs independent checks side by side; `scripts/build-in-tree.sh` and `APP_BUILD_JOBS` run the differently configured builds in private copies of the tree) and runs typecheck, lint, tests, build, checks the export (noindex on play screens, questions in landing-page HTML, canonical URLs) and validates the nginx config. `.forgejo/workflows/safari.yml` shares a card as an image in the real Safari on an iPhone simulator (Mac runner), when a pull request touches the sharing code.
+
+### Secrets
+
+The repo is public, so nothing secret is committed: signing keys, store credentials and worker secrets live in Bitwarden, Forgejo repo secrets and Cloudflare worker secrets, and the code reads them from the environment. `.gitignore` covers `.env*` and `*.pem`. The `checks` job runs `scripts/secret-scan.py` (and its tests) first and fails on any finding in tracked files; it prints only `path:line:rule`, never the matched value.
+
+```bash
+python3 scripts/secret-scan.py            # tracked files (what CI runs)
+python3 scripts/secret-scan.py --history  # every blob in all branches and tags
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+It covers AWS, Anthropic and OpenAI key formats, private keys, JWTs, database URLs with a password, `password`/`secret`/`token` assignments and high-entropy `*key` values. Harmless matches (public keys, examples, test data) are allowlisted in `.gitleaks.toml` (gitleaks format, so `gitleaks detect` reads the same list), one exact path and rule per entry with the reason.
 
 The Danish website footer links to Natsnak (18+). It uses the existing `APP_BUILD` flag to omit the link from native builds; the English website uses its own footer. CI requires the link and age label in the Danish web export and checks that no `natsnak` text exists anywhere in the bilingual app export or English web export.
 
@@ -69,6 +82,8 @@ After deploy, check the live site directly: `/`, `/spil/`, `/spil/parforhold/`, 
 ## API worker
 
 `worker/` is a Cloudflare Worker on `snakkespil.dk/api/*`: `POST /api/flag` mails reports to the owner via Resend (Turnstile, honeypot, rate limit, known card ids only) and `GET /api/stats` serves cached Umami totals (the Worker reads the Umami REST API with the secret `UMAMI_API_KEY`, optional var `UMAMI_API_URL`; `worker/src/umami.ts`). `scripts/export-cards.ts` generates the card list it validates against. Deploy with wrangler from agent-worker; secrets live in Bitwarden and as worker secrets.
+
+App-only languages report through `goodtalkcards.com/api/flag` with `sprog` in both the query string and JSON body. The query lets even rate-limit, parsing and upstream errors use the app language; the body remains compatible with older app builds. The worker includes the reported language's card text and deck in the mail. New languages must register their card data in `scripts/export-cards.ts` and their brand and error translations in `APP_LANGS` and `TEXT` in `worker/src/index.ts` (see `docs/app-butikker.md`). Tests generate the worker's card list from the real decks before running.
 
 ## Research
 

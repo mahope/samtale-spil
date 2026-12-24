@@ -9,8 +9,28 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploaded to the stores yet.
 
+### Added
+- Websites: "Del som billede"/"Share as image" (#103). The share button on a card opens a dialog with the card drawn as a 1080x1350 PNG, shared as a file or downloaded where the browser cannot share files. Umami event `Del-billede` with `bunke` (the deck id, never the question)
+- snakkespil.dk: pages for anniversaries, long distance and life stories under /spoergsmaal/, with 136 new questions that are not in any deck (#97)
+- snakkespil.dk/til-arbejdspladsen/: a 30-minute conversation exercise for teams with twelve cards from the colleague deck (#99)
+- snakkespil.dk: the 404 page has search and six deck shortcuts, and four guessed addresses redirect to the right deck (#102)
+- snakkespil.dk: CollectionPage and ItemList JSON-LD on the pages under /spoergsmaal/ and /lege/ (#101)
+- `docs/analyse-maal.md` lists every analytics event, and a test keeps it current (#104)
+- CI scans tracked files for secrets (`scripts/secret-scan.py`) and checks the four season game pages (#42)
+
+### Changed
+- Apps: the setup screens of Trappen, Send telefonen rundt and Gæt svaret have the app's navigation bar and tab bar (#108)
+- Card reports answer in the app's language for every error (#116). The Worker must be deployed separately
+- snakkespil.dk: the front page loads the card animation when the page is idle, not with the first load (#100)
+- Websites: sharing a card as text and link takes one more tap, because the choice is in the same dialog. The apps share text and link at once, as before
+
+### Fixed
+- The timer on a card waits while a dialog is open. Before, time could run out and deal the next card, which closed the report dialog in the middle of writing
+
 ### Security
 - Updated vulnerable transitive dependencies in `bun.lock`: `@babel/generator` 7.29.21 (with `parser`, `types` and two helpers), `cross-spawn` 7.1.2, `js-yaml` 4.3.3, `undici` 8.14.1 and `ws` 7.5.16. All are build or development tooling; none ships in the websites or apps
+- Capacitor 8.7.1 (`android`, `ios`, `core`, `cli`; `capacitor-swift-pm` in `Package.swift`) fixes GHSA-jjx3-p5hf-mvvc in the native bridge. This one ships in the apps, so it reaches users with the next store build
+- Next.js 16.5.3 (with `eslint-config-next` and `@next/bundle-analyzer`), `tar` 8.1.10 (through `@capacitor/cli`) and `flatted` 3.6.1 (through ESLint). The websites are static exports, so the Next.js server advisories did not apply to them
 
 ## [2.3.1] - 2026-12-22
 

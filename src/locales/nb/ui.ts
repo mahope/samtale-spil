@@ -146,6 +146,11 @@ export const ui: typeof da = {
     category: "Del fremdriften",
     copied: "Kopiert",
     dialogTitle: "Del spørsmålet",
+    image: "Del som bilde",
+    downloadImage: "Last ned som bilde",
+    text: "Del som tekst og lenke",
+    makingImage: "Lager bildet",
+    imageFailed: "Bildet kunne ikke lages. Del kortet som tekst i stedet.",
   },
   shell: {
     tabs: "Faner",
