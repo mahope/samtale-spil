@@ -33,10 +33,13 @@ const hideQuoted = (text: string) =>
     .replace(/(["`“”„»«]|(^|\W)['‘’])[\s\S]*["'`“”»«‘’]/, `$2${HIDDEN}`)
     .replace(/(["`“”„»«]|(^|\W)['‘’])[\s\S]*$/, `$2${HIDDEN}`);
 
+/** The patterns below get slow on very long texts, so only the start is read, up to the last whole word */
+const clip = (text: string) => (text.length > 2000 ? text.slice(0, 2000).replace(/\S+$/, "") : text);
+
 /** Hides what an error message may quote from the user or a database */
 export function cleanText(text: string): string {
   return (
-    text
+    clip(text)
       // Drizzle/SQL values, what somebody threw instead of an error, and Chrome's "to search for 'x' in <text>": to the end
       .replace(/\b(params|with value|with keys)\s*:[\s\S]*$/i, `$1: ${HIDDEN}`)
       .replace(/\b(to search for )[\s\S]*$/i, `$1${HIDDEN}`)
@@ -48,6 +51,7 @@ export function cleanText(text: string): string {
       .map((part, i) => (i % 2 ? part : hideQuoted(part)))
       .join("")
       .replace(UUID, HIDDEN)
+      .replace(/-?\b\d{1,3}\.\d+\s*[,;]\s*-?\d{1,3}\.\d+\b/g, HIDDEN)
       .replace(/-?\b\d{1,3}[.,]\d{3,}\b/g, HIDDEN)
       .replace(/\+?\d(?:[\s().-]?\d){6,}/g, HIDDEN)
       .replace(/\b(?=\w*\d)(?=\w*[a-z])\w{12,}\b|\b[\w-]{32,}\b/gi, HIDDEN)

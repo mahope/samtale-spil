@@ -89,6 +89,13 @@ describe("what is sent", () => {
   it("is errors only: no sessions, traces or client reports", async () => {
     const sent = initWithFakeTransport();
     Sentry.captureException(new Error("x"));
+    // A dropped event is what a client report counts; it is sent when the page is hidden
+    Sentry.getCurrentScope().addEventProcessor(() => null);
+    Sentry.captureException(new Error("dropped"));
+    await Sentry.flush(2000);
+    const hidden = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    hidden.mockRestore();
     await Sentry.flush(2000);
     expect(sent).toHaveLength(1);
     expect(sent[0]).toContain('"type":"event"');
@@ -111,10 +118,18 @@ describe("the cleaning", () => {
     ["Failed query: select 1\nparams: Anna,42", "Failed query: select 1\nparams: [skjult]"],
     ["Key (email)=(Anna) already exists", "Key (email)=([skjult]) already exists"],
     ["Token eyJhbGciOiJIUzI1NiJ9 rejected", "Token [skjult] rejected"],
+    ["at 55.67, 12.56 now", "at [skjult] now"],
     ["id 550e8400-e29b-41d4-a716-446655440000 gone", "id [skjult] gone"],
     ["Minified React error #418; visit https://react.dev/errors/418?args[]=Anna for more", "Minified React error #418; visit https://react.dev/errors/418 for more"],
   ])("%s", (text, clean) => {
     expect(cleanText(text)).toBe(clean);
+  });
+
+  it("is quick on very long texts and leaves no half address where it cuts", () => {
+    const start = performance.now();
+    for (const text of ["a".repeat(50_000), "1".repeat(50_000), "a1".repeat(25_000)]) cleanText(text);
+    expect(performance.now() - start).toBeLessThan(500);
+    expect(cleanText(`"${"x ".repeat(992)}" frida.hansen@example.com`)).toBe("[skjult] ");
   });
 
   it("keeps page names in addresses and hides codes, logins and queries", () => {
@@ -155,8 +170,8 @@ describe("when reports start", () => {
     expect(await initCalls({ ...APP, NEXT_PUBLIC_FEJL_DSN: "" })).toHaveLength(0);
   });
 
-  it("passes the session switch on to the native SDK (patches/)", async () => {
+  it("passes the session and client report switches on to the native SDK (patches/)", async () => {
     const { FilterNativeOptions } = await import("../../node_modules/@sentry/capacitor/dist/esm/nativeOptions.js");
-    expect(FilterNativeOptions(errorOptions(DSN))).toMatchObject({ enableAutoSessionTracking: false, sendDefaultPii: false });
+    expect(FilterNativeOptions(errorOptions(DSN))).toMatchObject({ enableAutoSessionTracking: false, sendClientReports: false, sendDefaultPii: false });
   });
 });

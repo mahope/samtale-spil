@@ -32,7 +32,7 @@ export function AboutText({ app = false }: { app?: boolean }) {
       </p>
       <h2>Kein Konto, keine Werbung</h2>
       {app ? (
-        <p>Nichts, was du hier tust, wird mit dir verknüpft. Es gibt keine Konten, keine Tracking-Cookies, und wir verkaufen niemals Daten. Dein Handy verlassen nur anonyme Nutzungszahlen, dein anonymer Kauf, den RevenueCat verarbeitet, und ein technischer Bericht, wenn in der App etwas schiefgeht (siehe Datenschutz).</p>
+        <p>Nichts, was du hier tust, wird mit dir verknüpft. Es gibt keine Konten, keine Tracking-Cookies, und wir verkaufen niemals Daten. Dein Handy verlassen nur anonyme Nutzungszahlen, dein anonymer Kauf, den RevenueCat verarbeitet, was du beim Melden einer Karte sendest, und ein technischer Bericht, wenn in der App etwas schiefgeht (siehe Datenschutz).</p>
       ) : (
         <p>Nichts, was du hier tust, wird mit dir verknüpft. Es gibt keine Konten, keine Tracking-Cookies, und wir verkaufen oder teilen niemals Daten.</p>
       )}

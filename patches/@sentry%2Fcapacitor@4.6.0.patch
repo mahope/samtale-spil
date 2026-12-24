@@ -1,18 +1,33 @@
 diff --git a/android/src/main/java/io/sentry/capacitor/SentryCapacitor.java b/android/src/main/java/io/sentry/capacitor/SentryCapacitor.java
-index 9cda3fad77327e5768e603d2ba7be39c7ab31880..6b73f3c70156abe31771ffcfeb806ebcc215e0ef 100644
+index 9cda3fad77327e5768e603d2ba7be39c7ab31880..9ea3c0226f7c8ebae9666275226f183f7fe42975 100644
 --- a/android/src/main/java/io/sentry/capacitor/SentryCapacitor.java
 +++ b/android/src/main/java/io/sentry/capacitor/SentryCapacitor.java
-@@ -30,7 +30,9 @@ import io.sentry.android.core.AnrIntegration;
+@@ -30,7 +30,13 @@ import io.sentry.android.core.AnrIntegration;
  import io.sentry.android.core.InternalSentrySdk;
  import io.sentry.android.core.NdkIntegration;
  import io.sentry.android.core.SentryAndroid;
++import io.sentry.protocol.App;
++import io.sentry.protocol.Contexts;
 +import io.sentry.protocol.Device;
++import io.sentry.protocol.Mechanism;
++import io.sentry.protocol.OperatingSystem;
  import io.sentry.protocol.SdkVersion;
 +import io.sentry.protocol.SentryException;
  import io.sentry.protocol.SentryPackage;
  import io.sentry.protocol.User;
  import java.nio.charset.StandardCharsets;
-@@ -140,6 +142,7 @@ public class SentryCapacitor extends Plugin {
+@@ -113,6 +119,10 @@ public class SentryCapacitor extends Plugin {
+                     options.setEnableAutoSessionTracking(capOptions.getBool("enableAutoSessionTracking"));
+                 }
+ 
++                if (capOptions.has("sendClientReports")) {
++                    options.setSendClientReports(capOptions.getBool("sendClientReports"));
++                }
++
+                 if (capOptions.has("sessionTrackingIntervalMillis")) {
+                     options.setSessionTrackingIntervalMillis(capOptions.getInteger("sessionTrackingIntervalMillis"));
+                 }
+@@ -140,6 +150,7 @@ public class SentryCapacitor extends Plugin {
                      (event, hint) -> {
                          setEventOriginTag(event);
                          addPackages(event, options.getSdkVersion());
@@ -20,28 +35,75 @@ index 9cda3fad77327e5768e603d2ba7be39c7ab31880..6b73f3c70156abe31771ffcfeb806ebc
  
                          return event;
                      }
-@@ -181,6 +184,28 @@ public class SentryCapacitor extends Plugin {
+@@ -181,6 +192,75 @@ public class SentryCapacitor extends Plugin {
          call.resolve(resp);
      }
  
-+    // Snakkespil: native crashes never pass beforeSend in JavaScript (src/lib/fejlRens.ts), so
-+    // everything but error type, stack, app version, OS and phone model is removed here.
-+    private void scrub(SentryEvent event) {
++    // Snakkespil: native crashes never pass beforeSend in JavaScript, so this keeps the same few
++    // fields as rebuild() in src/lib/fejlRens.ts and removes the rest.
++    private static void scrub(SentryEvent event) {
 +        event.setUser(null);
 +        event.setServerName(null);
 +        event.setRequest(null);
 +        event.setExtras(null);
 +        event.setMessage(null);
 +        event.setBreadcrumbs(null);
-+        Device device = event.getContexts().getDevice();
-+        if (device != null) {
-+            device.setId(null);
-+            device.setName(null);
++        event.setLogger(null);
++        event.setTransaction(null);
++        event.setFingerprints(null);
++        event.setModules(null);
++        event.setUnknown(null);
++
++        Map<String, String> tags = new HashMap<>();
++        for (String key : new String[] { "event.origin", "event.environment" }) {
++            String value = event.getTag(key);
++            if (value != null) {
++                tags.put(key, value);
++            }
 +        }
++        event.setTags(tags);
++
++        Contexts contexts = event.getContexts();
++        App app = contexts.getApp();
++        Device device = contexts.getDevice();
++        OperatingSystem os = contexts.getOperatingSystem();
++        contexts.clear();
++        if (app != null) {
++            App kept = new App();
++            kept.setAppIdentifier(app.getAppIdentifier());
++            kept.setAppName(app.getAppName());
++            kept.setAppVersion(app.getAppVersion());
++            kept.setAppBuild(app.getAppBuild());
++            contexts.setApp(kept);
++        }
++        if (device != null) {
++            Device kept = new Device();
++            kept.setModel(device.getModel());
++            kept.setModelId(device.getModelId());
++            kept.setFamily(device.getFamily());
++            kept.setBrand(device.getBrand());
++            kept.setManufacturer(device.getManufacturer());
++            kept.setArchs(device.getArchs());
++            kept.setSimulator(device.isSimulator());
++            contexts.setDevice(kept);
++        }
++        if (os != null) {
++            OperatingSystem kept = new OperatingSystem();
++            kept.setName(os.getName());
++            kept.setVersion(os.getVersion());
++            kept.setBuild(os.getBuild());
++            contexts.setOperatingSystem(kept);
++        }
++
 +        List<SentryException> exceptions = event.getExceptions();
 +        if (exceptions != null) {
 +            for (SentryException exception : exceptions) {
 +                exception.setValue(null);
++                Mechanism mechanism = exception.getMechanism();
++                if (mechanism != null) {
++                    mechanism.setDescription(null);
++                    mechanism.setData(null);
++                }
 +            }
 +        }
 +    }
@@ -74,7 +136,7 @@ index 1d7095586b9dcb6da9385210c6141e2709118c2a..92cd44afdfde4d018ae455802811adac
          enableWatchdogTerminationTracking: options.enableWatchdogTerminationTracking,
          environment: options.environment,
 diff --git a/ios/Sources/SentryCapacitorPlugin/SentryCapacitorPlugin.swift b/ios/Sources/SentryCapacitorPlugin/SentryCapacitorPlugin.swift
-index 497387d216299861de85c812956b286f9d5e0592..a02880585b18cd7c1fd2ebe4f43fe3d4768c8098 100644
+index 497387d216299861de85c812956b286f9d5e0592..a2f29ae7213a92e77229628e8eb710ff336fcfa9 100644
 --- a/ios/Sources/SentryCapacitorPlugin/SentryCapacitorPlugin.swift
 +++ b/ios/Sources/SentryCapacitorPlugin/SentryCapacitorPlugin.swift
 @@ -78,6 +78,7 @@ public class SentryCapacitorPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -85,12 +147,30 @@ index 497387d216299861de85c812956b286f9d5e0592..a02880585b18cd7c1fd2ebe4f43fe3d4
                  return event
              }
  
-@@ -536,6 +537,23 @@ public class SentryCapacitorPlugin: CAPPlugin, CAPBridgedPlugin {
+@@ -134,6 +135,10 @@ public class SentryCapacitorPlugin: CAPPlugin, CAPBridgedPlugin {
+             options.enableAutoSessionTracking = enableAutoSessionTracking
+         }
+ 
++        if let sendClientReports = dict["sendClientReports"] as? Bool {
++            options.sendClientReports = sendClientReports
++        }
++
+         if let sessionTrackingIntervalMillis = dict["sessionTrackingIntervalMillis"] as? Int {
+             options.sessionTrackingIntervalMillis = UInt(sessionTrackingIntervalMillis)
+         }
+@@ -536,6 +541,43 @@ public class SentryCapacitorPlugin: CAPPlugin, CAPBridgedPlugin {
          }
      }
  
-+    // Snakkespil: native crashes never pass beforeSend in JavaScript (src/lib/fejlRens.ts), so
-+    // everything but error type, stack, app version, OS and phone model is removed here.
++    // Snakkespil: native crashes never pass beforeSend in JavaScript, so this keeps the same few
++    // fields as rebuild() in src/lib/fejlRens.ts and removes the rest.
++    private static let keptTags: Set<String> = ["event.origin", "event.environment"]
++    private static let keptContext: [String: Set<String>] = [
++        "app": ["app_identifier", "app_name", "app_version", "app_build"],
++        "device": ["model", "model_id", "family", "brand", "manufacturer", "arch", "simulator"],
++        "os": ["name", "version", "build"]
++    ]
++
 +    private static func scrub(event: Event) {
 +        event.user = nil
 +        event.serverName = nil
@@ -98,11 +178,24 @@ index 497387d216299861de85c812956b286f9d5e0592..a02880585b18cd7c1fd2ebe4f43fe3d4
 +        event.extra = nil
 +        event.message = nil
 +        event.breadcrumbs = nil
-+        event.context?["app"]?["device_app_hash"] = nil
-+        event.context?["device"]?["name"] = nil
++        event.logger = nil
++        event.transaction = nil
++        event.fingerprint = nil
++        event.modules = nil
++        event.tags = event.tags?.filter { keptTags.contains($0.key) }
++
++        var context: [String: [String: Any]] = [:]
++        for (name, keys) in keptContext {
++            if let values = event.context?[name] {
++                context[name] = values.filter { keys.contains($0.key) }
++            }
++        }
++        event.context = context
++
 +        event.exceptions?.forEach { exception in
 +            exception.value = nil
 +            exception.mechanism?.desc = nil
++            exception.mechanism?.data = nil
 +        }
 +    }
 +

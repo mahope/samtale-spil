@@ -32,7 +32,7 @@ export function AboutText({ app = false }: { app?: boolean }) {
       </p>
       <h2>Ingen konto, ingen reklame</h2>
       {app ? (
-        <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger aldri noen opplysninger. Det som forlater telefonen, er anonym bruksstatistikk, det anonyme kjøpet ditt, som RevenueCat håndterer, og en teknisk rapport hvis noe går galt i appen (se personvern).</p>
+        <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger aldri noen opplysninger. Det som forlater telefonen, er anonym bruksstatistikk, det anonyme kjøpet ditt, som RevenueCat håndterer, det du sender når du rapporterer et kort, og en teknisk rapport hvis noe går galt i appen (se personvern).</p>
       ) : (
         <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger eller deler aldri noen opplysninger.</p>
       )}
