@@ -72,7 +72,7 @@ jobs:
 
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: "21"
 
       # Gradle distribution and dependencies: lower-case week key, so each runner saves at most once a week per Gradle
