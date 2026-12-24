@@ -8,6 +8,7 @@ Gratis danske samtalekort: https://snakkespil.dk. Mads' eget produkt uden kunder
 - **CI:** `.forgejo/workflows/ci.yml` på Forgejo-runneren: tsc, lint, vitest, build, eksporttjek, `nginx -t`.
 - **Deploy:** push til `master` -> Forgejo-webhook -> Dokploy-appen `snakkespil` (worker1) bygger `Dockerfile` (Node 24 -> nginx). Detaljer i wikien (`samtale-spil`).
 - **Analytics:** Umami på stats.mahoje.dk (den gamle statistiktjeneste er lukket 20/12-26). Events via `src/utils/track.ts` (danske eventnavne, uændrede, fordi den importerede historik bruger dem). Umami-id'et står i `src/locales/<sprog>/site.ts` (`umamiId`), taggene i `src/app/layout*.tsx` med `data-before-send="umamiBeforeSend"` (scrub i `src/config/headScripts.ts`: kun sti plus utm_* og ref). Websitenes tag har `data-domains`; apperne har ikke (hostnavnet er localhost). Statistiksiden læser Umamis REST API i `worker/src/umami.ts` (Worker-secret `UMAMI_API_KEY`). CSP i `deploy/security-headers.conf`.
+- **404-siden:** `src/app/not-found.tsx` har søgning og seks bunkegenveje (`src/config/notFoundShortcuts.ts`, navne fra `categories`) og sender eventet `404-set` (prop `sti`, uden søgestreng). Gættede adresser omdirigeres med 301 i `deploy/nginx.conf` (kun eksakte aliasser, ingen wildcard; målene tjekkes i CI).
 - **Gammel adresse:** mahope.github.io/samtale-spil er en redirect-stub til snakkespil.dk.
 
 ## Apps (Capacitor)
