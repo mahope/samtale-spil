@@ -32,7 +32,7 @@ export function AboutText({ app = false }: { app?: boolean }) {
       </p>
       <h2>Kein Konto, keine Werbung</h2>
       {app ? (
-        <p>Nichts, was du hier tust, wird mit dir verknüpft. Es gibt keine Konten, keine Tracking-Cookies, und wir verkaufen niemals Daten. Das Einzige, was dein Handy verlässt, ist dein anonymer Kauf, den RevenueCat verarbeitet (siehe Datenschutz).</p>
+        <p>Nichts, was du hier tust, wird mit dir verknüpft. Es gibt keine Konten, keine Tracking-Cookies, und wir verkaufen niemals Daten. Dein Handy verlassen nur anonyme Nutzungszahlen, dein anonymer Kauf, den RevenueCat verarbeitet, und ein technischer Bericht, wenn in der App etwas schiefgeht (siehe Datenschutz).</p>
       ) : (
         <p>Nichts, was du hier tust, wird mit dir verknüpft. Es gibt keine Konten, keine Tracking-Cookies, und wir verkaufen oder teilen niemals Daten.</p>
       )}
@@ -70,6 +70,8 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
           <p>Die App verkauft einen Einmalkauf, Alle Kartenstapel. Die Zahlung läuft über den App Store oder Google Play, und wir sehen deine Kartendaten nie. Um sich deinen Kauf zu merken, nutzt die App RevenueCat, unseren Auftragsverarbeiter. Beim Start sendet die App an RevenueCat eine anonyme App-Nutzer-ID, deinen Kauf sowie Gerätetyp und Systemversion, und RevenueCat sieht deine IP-Adresse. Es gibt kein Konto, und die ID lässt sich nicht auf dich zurückführen. Die Daten dienen nur dazu, zu wissen, ob du gekauft hast, und den Kauf auf einem neuen Telefon wiederherzustellen.</p>
         </>
       )}
+      <h2>Fehlerberichte aus der App</h2>
+      <p>Wenn in der App etwas schiefgeht, sendet sie über Cloudflare einen technischen Fehlerbericht an unseren eigenen Server bei Hetzner in Finnland. Der Bericht enthält die Art des Fehlers und die Stelle in der App, die App-Version, das Handymodell und das Betriebssystem. Wir nutzen ihn nur, um Fehler zu beheben, und er wird nach 90 Tagen gelöscht.</p>
       <h2>Wer verantwortlich ist</h2>
       <p>Mahope, Dänemark. Fragen zum Datenschutz: mads@mahoje.dk.</p>
     </>

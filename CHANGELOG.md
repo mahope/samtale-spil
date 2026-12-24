@@ -18,6 +18,7 @@ Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploa
 - `docs/analyse-maal.md` lists every analytics event, and a test keeps it current (#104)
 - CI scans tracked files for secrets (`scripts/secret-scan.py`) and checks the four season game pages (#42)
 
+- Apps: errors and crashes are reported to our own server (fejlspor.mahoje.dk) without anything about the user. Privacy texts in all eight languages, the privacy manifest and the store answers say so. Off with an empty `NEXT_PUBLIC_FEJL_DSN`
 ### Changed
 - Apps: the setup screens of Trappen, Send telefonen rundt and Gæt svaret have the app's navigation bar and tab bar (#108)
 - Card reports answer in the app's language for every error (#116). The Worker must be deployed separately

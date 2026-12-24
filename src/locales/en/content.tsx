@@ -32,7 +32,7 @@ export function AboutText({ app = false }: { app?: boolean }) {
       </p>
       <h2>No account, no ads</h2>
       {app ? (
-        <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, and we never sell data. The only thing that leaves your phone is your anonymous purchase, handled by RevenueCat (see Privacy).</p>
+        <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, and we never sell data. What leaves your phone is anonymous usage counts, your anonymous purchase, handled by RevenueCat, and a technical report if the app fails (see Privacy).</p>
       ) : (
         <p>Nothing you do here is tied to you. There are no accounts, no tracking cookies, and we never sell or share data.</p>
       )}
@@ -84,6 +84,8 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
           </p>
         </>
       )}
+      <h2>Error reports from the app</h2>
+      <p>If something goes wrong in the iPhone or Android app, it sends a technical error report to our own server at Hetzner in Finland, through Cloudflare. The report has the type of error and where in the app it happened, the app version, phone model and operating system. We only use it to fix errors, and it is deleted after 90 days.</p>
       <h2>Who is responsible</h2>
       <p>Mahope, Denmark. Questions about privacy: mads@mahoje.dk.</p>
     </>

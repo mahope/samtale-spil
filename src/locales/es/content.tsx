@@ -32,7 +32,7 @@ export function AboutText({ app = false }: { app?: boolean }) {
       </p>
       <h2>Sin cuenta y sin anuncios</h2>
       {app ? (
-        <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos datos. Lo único que sale de tu teléfono es tu compra anónima, que gestiona RevenueCat (consulta Privacidad).</p>
+        <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos datos. De tu teléfono salen estadísticas de uso anónimas, tu compra anónima, que gestiona RevenueCat, y un informe técnico si algo falla en la aplicación (consulta Privacidad).</p>
       ) : (
         <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos ni compartimos datos.</p>
       )}
@@ -70,6 +70,8 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
           <p>La aplicación vende una compra única, Todas las barajas. El pago se hace a través de App Store o Google Play, y nunca vemos los datos de tu tarjeta. Para recordar tu compra, la aplicación usa RevenueCat, nuestro encargado del tratamiento. Al arrancar, envía a RevenueCat un identificador anónimo de usuario, tu compra, el tipo de dispositivo y la versión del sistema, y RevenueCat ve tu dirección IP. No hay cuenta, y el identificador no puede vincularse contigo. Los datos solo sirven para saber si has comprado y para restaurar la compra en un teléfono nuevo.</p>
         </>
       )}
+      <h2>Informes de errores de la aplicación</h2>
+      <p>Si algo falla en la aplicación, esta envía un informe técnico del error a nuestro propio servidor en Hetzner (Finlandia) a través de Cloudflare. Contiene el tipo de error y en qué parte de la aplicación ocurrió, la versión de la aplicación, el modelo del teléfono y el sistema operativo. Solo lo usamos para corregir errores y se borra a los 90 días.</p>
       <h2>Responsable</h2>
       <p>Mahope, Dinamarca. Preguntas sobre privacidad: mads@mahoje.dk.</p>
     </>

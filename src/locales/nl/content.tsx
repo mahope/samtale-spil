@@ -32,7 +32,7 @@ export function AboutText({ app = false }: { app?: boolean }) {
       </p>
       <h2>Geen account, geen reclame</h2>
       {app ? (
-        <p>Niets wat je hier doet, wordt aan jou gekoppeld. Er zijn geen accounts en geen trackingcookies, en we verkopen nooit gegevens. Het enige wat je telefoon verlaat, is je anonieme aankoop, die RevenueCat verwerkt (zie privacy).</p>
+        <p>Niets wat je hier doet, wordt aan jou gekoppeld. Er zijn geen accounts en geen trackingcookies, en we verkopen nooit gegevens. Wat je telefoon verlaat, zijn anonieme gebruikscijfers, je anonieme aankoop, die RevenueCat verwerkt, en een technisch rapport als er iets misgaat in de app (zie privacy).</p>
       ) : (
         <p>Niets wat je hier doet, wordt aan jou gekoppeld. Er zijn geen accounts en geen trackingcookies, en we verkopen of delen nooit gegevens.</p>
       )}
@@ -70,6 +70,8 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
           <p>De app verkoopt één eenmalige aankoop, Alle stapels. De betaling loopt via de App Store of Google Play, en wij zien nooit je kaartgegevens. Om je aankoop te onthouden gebruikt de app RevenueCat, onze verwerker. Bij het starten stuurt de app een anoniem app-gebruikers-id, je aankoop en het apparaattype en de systeemversie naar RevenueCat, en RevenueCat ziet je IP-adres. Er is geen account en het id is niet naar jou te herleiden. De gegevens dienen alleen om te weten of je hebt gekocht en om de aankoop op een nieuwe telefoon te herstellen.</p>
         </>
       )}
+      <h2>Foutrapporten uit de app</h2>
+      <p>Als er iets misgaat in de app, stuurt die via Cloudflare een technisch foutrapport naar onze eigen server bij Hetzner in Finland. Het rapport bevat het soort fout en waar in de app die optrad, de appversie, het telefoonmodel en het besturingssysteem. We gebruiken het alleen om fouten op te lossen, en het wordt na 90 dagen verwijderd.</p>
       <h2>Wie is verantwoordelijk</h2>
       <p>Mahope, Denemarken. Vragen over privacy: mads@mahoje.dk.</p>
     </>

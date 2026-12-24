@@ -32,7 +32,7 @@ export function AboutText({ app = false }: { app?: boolean }) {
       </p>
       <h2>Ingen konto, ingen reklame</h2>
       {app ? (
-        <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger aldri noen opplysninger. Det eneste som forlater telefonen, er det anonyme kjøpet ditt, som RevenueCat håndterer (se personvern).</p>
+        <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger aldri noen opplysninger. Det som forlater telefonen, er anonym bruksstatistikk, det anonyme kjøpet ditt, som RevenueCat håndterer, og en teknisk rapport hvis noe går galt i appen (se personvern).</p>
       ) : (
         <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger eller deler aldri noen opplysninger.</p>
       )}
@@ -70,6 +70,8 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
           <p>Appen selger ett engangskjøp, Alle kortstokker. Betalingen går via App Store eller Google Play, og vi ser aldri kortopplysningene dine. For å huske kjøpet ditt bruker appen RevenueCat, som er databehandleren vår. Når appen starter, sender den en anonym app-ID, kjøpet ditt samt enhetstype og systemversjon til RevenueCat, og RevenueCat ser IP-adressen din. Det finnes ingen konto, og ID-en kan ikke spores tilbake til deg. Opplysningene brukes bare til å vite om du har kjøpt, og til å gjenopprette kjøpet på en ny telefon.</p>
         </>
       )}
+      <h2>Feilrapporter fra appen</h2>
+      <p>Hvis noe går galt i appen, sender den en teknisk feilrapport til vår egen server hos Hetzner i Finland, via Cloudflare. Rapporten inneholder feiltypen og hvor i appen feilen skjedde, appversjonen, telefonmodellen og operativsystemet. Vi bruker den bare til å rette feil, og den slettes etter 90 dager.</p>
       <h2>Hvem som er ansvarlig</h2>
       <p>Mahope, Danmark. Spørsmål om personvern: mads@mahoje.dk.</p>
     </>
