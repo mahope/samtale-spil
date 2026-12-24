@@ -9,7 +9,7 @@ Live at **https://snakkespil.dk**.
 - About 2,700 cards in 35 decks grouped by audience (couples, family, friends, school, scouts, deep talks) plus an 18+ deck on the website and in the separate Snakkespil 18+ app; counts are derived from `src/data/`
 - Card types: question, task, point-at, never-have-I-ever and joker (`src/data/cardTypes.ts`), and a "family friendly" filter
 - Play screen per deck, "shuffle all", pass-the-phone, Trappen, Aftensmad, Året der gik, Gæt svaret (secret answers and points), "Spørg videre" follow-ups and your own question sets
-- Server-rendered pages for search: decks and curated pages under `/spoergsmaal/`, party games under `/lege/`, guides under `/guide/`, `/dagens-spoergsmaal/` and `/generator/`
+- Server-rendered pages for search: decks and curated pages under `/spoergsmaal/`, party games under `/lege/`, guides under `/guide/`, `/til-arbejdspladsen/`, `/dagens-spoergsmaal/` and `/generator/`
 - Free print-yourself PDFs for every deck under `/print/`, built at export time (`src/lib/printPdf.ts`)
 - "Del som billede" on the websites: the share button on a card opens a dialog with the card drawn as a 1080x1350 PNG in the deck's colour and pattern (`src/lib/cardImage.ts`, `ShareCardDialog`), shared as a file where the browser can and downloaded otherwise; text and link are still there. The apps share text and link only, because their share plugin cannot take the image. Phone tests and their status: `docs/del-som-billede.md`
 - "Rapportér" on every card and a public stats page (`/statistik/samlet/`), served by the Cloudflare Worker in `worker/`

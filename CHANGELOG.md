@@ -11,8 +11,17 @@ Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploa
 
 ### Added
 - Websites: "Del som billede"/"Share as image" (#103). The share button on a card opens a dialog with the card drawn as a 1080x1350 PNG, shared as a file or downloaded where the browser cannot share files. Umami event `Del-billede` with `bunke` (the deck id, never the question)
+- snakkespil.dk: pages for anniversaries, long distance and life stories under /spoergsmaal/, with 136 new questions that are not in any deck (#97)
+- snakkespil.dk/til-arbejdspladsen/: a 30-minute conversation exercise for teams with twelve cards from the colleague deck (#99)
+- snakkespil.dk: the 404 page has search and six deck shortcuts, and four guessed addresses redirect to the right deck (#102)
+- snakkespil.dk: CollectionPage and ItemList JSON-LD on the pages under /spoergsmaal/ and /lege/ (#101)
+- `docs/analyse-maal.md` lists every analytics event, and a test keeps it current (#104)
+- CI scans tracked files for secrets (`scripts/secret-scan.py`) and checks the four season game pages (#42)
 
 ### Changed
+- Apps: the setup screens of Trappen, Send telefonen rundt and Gæt svaret have the app's navigation bar and tab bar (#108)
+- Card reports answer in the app's language for every error (#116). The Worker must be deployed separately
+- snakkespil.dk: the front page loads the card animation when the page is idle, not with the first load (#100)
 - Websites: sharing a card as text and link takes one more tap, because the choice is in the same dialog. The apps share text and link at once, as before
 
 ### Fixed
