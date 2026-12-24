@@ -1,0 +1,111 @@
+diff --git a/android/src/main/java/io/sentry/capacitor/SentryCapacitor.java b/android/src/main/java/io/sentry/capacitor/SentryCapacitor.java
+index 9cda3fad77327e5768e603d2ba7be39c7ab31880..6b73f3c70156abe31771ffcfeb806ebcc215e0ef 100644
+--- a/android/src/main/java/io/sentry/capacitor/SentryCapacitor.java
++++ b/android/src/main/java/io/sentry/capacitor/SentryCapacitor.java
+@@ -30,7 +30,9 @@ import io.sentry.android.core.AnrIntegration;
+ import io.sentry.android.core.InternalSentrySdk;
+ import io.sentry.android.core.NdkIntegration;
+ import io.sentry.android.core.SentryAndroid;
++import io.sentry.protocol.Device;
+ import io.sentry.protocol.SdkVersion;
++import io.sentry.protocol.SentryException;
+ import io.sentry.protocol.SentryPackage;
+ import io.sentry.protocol.User;
+ import java.nio.charset.StandardCharsets;
+@@ -140,6 +142,7 @@ public class SentryCapacitor extends Plugin {
+                     (event, hint) -> {
+                         setEventOriginTag(event);
+                         addPackages(event, options.getSdkVersion());
++                        scrub(event);
+ 
+                         return event;
+                     }
+@@ -181,6 +184,28 @@ public class SentryCapacitor extends Plugin {
+         call.resolve(resp);
+     }
+ 
++    // Snakkespil: native crashes never pass beforeSend in JavaScript (src/lib/fejlRens.ts), so
++    // everything but error type, stack, app version, OS and phone model is removed here.
++    private void scrub(SentryEvent event) {
++        event.setUser(null);
++        event.setServerName(null);
++        event.setRequest(null);
++        event.setExtras(null);
++        event.setMessage(null);
++        event.setBreadcrumbs(null);
++        Device device = event.getContexts().getDevice();
++        if (device != null) {
++            device.setId(null);
++            device.setName(null);
++        }
++        List<SentryException> exceptions = event.getExceptions();
++        if (exceptions != null) {
++            for (SentryException exception : exceptions) {
++                exception.setValue(null);
++            }
++        }
++    }
++
+     @PluginMethod
+     public void setUser(PluginCall call) {
+         Sentry.configureScope(scope -> {
+diff --git a/dist/build/nativeOptions.js b/dist/build/nativeOptions.js
+index dcd3acd9e8e9eb24f27918d450c30fb3dbe35491..c44dac4d8de3c47cf08d90b347e974616812cd12 100644
+--- a/dist/build/nativeOptions.js
++++ b/dist/build/nativeOptions.js
+@@ -19,6 +19,7 @@ function FilterNativeOptions(options) {
+         dist: options.dist,
+         dsn: options.dsn,
+         enabled: options.enabled,
++        enableAutoSessionTracking: options.enableAutoSessionTracking,
+         enableNdkScopeSync: options.enableNdkScopeSync,
+         enableWatchdogTerminationTracking: options.enableWatchdogTerminationTracking,
+         environment: options.environment,
+diff --git a/dist/esm/nativeOptions.js b/dist/esm/nativeOptions.js
+index 1d7095586b9dcb6da9385210c6141e2709118c2a..92cd44afdfde4d018ae455802811adac9df993a6 100644
+--- a/dist/esm/nativeOptions.js
++++ b/dist/esm/nativeOptions.js
+@@ -16,6 +16,7 @@ export function FilterNativeOptions(options) {
+         dist: options.dist,
+         dsn: options.dsn,
+         enabled: options.enabled,
++        enableAutoSessionTracking: options.enableAutoSessionTracking,
+         enableNdkScopeSync: options.enableNdkScopeSync,
+         enableWatchdogTerminationTracking: options.enableWatchdogTerminationTracking,
+         environment: options.environment,
+diff --git a/ios/Sources/SentryCapacitorPlugin/SentryCapacitorPlugin.swift b/ios/Sources/SentryCapacitorPlugin/SentryCapacitorPlugin.swift
+index 497387d216299861de85c812956b286f9d5e0592..a02880585b18cd7c1fd2ebe4f43fe3d4768c8098 100644
+--- a/ios/Sources/SentryCapacitorPlugin/SentryCapacitorPlugin.swift
++++ b/ios/Sources/SentryCapacitorPlugin/SentryCapacitorPlugin.swift
+@@ -78,6 +78,7 @@ public class SentryCapacitorPlugin: CAPPlugin, CAPBridgedPlugin {
+              // Note: For now, in sentry-cocoa, beforeSend is not called before captureEnvelope
+             options.beforeSend = { [weak self] event in
+                 self?.setEventOriginTag(event: event)
++                SentryCapacitorPlugin.scrub(event: event)
+                 return event
+             }
+ 
+@@ -536,6 +537,23 @@ public class SentryCapacitorPlugin: CAPPlugin, CAPBridgedPlugin {
+         }
+     }
+ 
++    // Snakkespil: native crashes never pass beforeSend in JavaScript (src/lib/fejlRens.ts), so
++    // everything but error type, stack, app version, OS and phone model is removed here.
++    private static func scrub(event: Event) {
++        event.user = nil
++        event.serverName = nil
++        event.request = nil
++        event.extra = nil
++        event.message = nil
++        event.breadcrumbs = nil
++        event.context?["app"]?["device_app_hash"] = nil
++        event.context?["device"]?["name"] = nil
++        event.exceptions?.forEach { exception in
++            exception.value = nil
++            exception.mechanism?.desc = nil
++        }
++    }
++
+     private func setEventOriginTag(event: Event) {
+         guard let sdk = event.sdk, isValidSdk(sdk: sdk), let name = sdk["name"] as? String, name == nativeSdkName  else {
+             return
