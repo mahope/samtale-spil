@@ -47,7 +47,7 @@ function FavoriteCard({ favorite, onRemove }: { favorite: FavoriteQuestion; onRe
           <span aria-hidden="true">{depthLabel(favorite.depth)}</span>
         </div>
         <div className="-mr-2 -mt-2 flex items-center">
-          <ShareButton text={favorite.text} categoryName={d.name} />
+          <ShareButton text={favorite.text} categoryName={d.name} card={{ categoryId: d.id, categoryName: d.name }} />
           <button
             type="button"
             onClick={onRemove}

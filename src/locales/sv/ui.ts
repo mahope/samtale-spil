@@ -146,6 +146,11 @@ export const ui: typeof da = {
     category: "Dela framsteg",
     copied: "Kopierat",
     dialogTitle: "Dela frågan",
+    image: "Dela som bild",
+    downloadImage: "Ladda ner som bild",
+    text: "Dela som text och länk",
+    makingImage: "Skapar bilden",
+    imageFailed: "Bilden kunde inte skapas. Dela kortet som text i stället.",
   },
   shell: {
     tabs: "Flikar",

@@ -149,6 +149,7 @@ export const QuestionCard = memo(function QuestionCard({
           <ShareButton
             text={question.text}
             categoryName={categoryName}
+            card={{ categoryId: question.categoryId, categoryName, type: question.type }}
             path={sharePath ?? (question.categoryId === "custom" ? undefined : ui.play.cardPath(question.categoryId, question.id))}
           />
         </span>

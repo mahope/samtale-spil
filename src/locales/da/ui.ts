@@ -148,6 +148,11 @@ export const ui = {
     category: "Del fremskridt i bunken",
     copied: "Kopieret",
     dialogTitle: "Del spørgsmålet",
+    image: "Del som billede",
+    downloadImage: "Hent som billede",
+    text: "Del som tekst og link",
+    makingImage: "Laver billedet",
+    imageFailed: "Billedet kunne ikke laves. Del kortet som tekst i stedet.",
   },
   /** The app shell (src/components/app) */
   shell: {
