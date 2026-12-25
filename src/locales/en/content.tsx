@@ -85,7 +85,7 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         </>
       )}
       <h2>Error reports from the app</h2>
-      <p>If something goes wrong in the iPhone or Android app, it sends a technical error report to our own server at Hetzner in Finland, through Cloudflare. The report has the type of error and where in the app it happened, the app version, phone model and operating system. We only use it to fix errors, and it is deleted after 90 days.</p>
+      <p>If something goes wrong in the iPhone or Android app, it sends a technical error report to our own server at Hetzner in Finland, through Cloudflare. The report has the type of error and where in the app it happened, the app version, phone model and operating system. We only use it to fix errors, and it is deleted after 90 days. Like any server, our server and Cloudflare technically receive the IP address the report comes from, but it is not stored in the report.</p>
       <h2>Who is responsible</h2>
       <p>Mahope, Denmark. Questions about privacy: mads@mahoje.dk.</p>
     </>

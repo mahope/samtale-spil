@@ -20,10 +20,11 @@ const WEBSITE_ONLY = { da: /Hjemmesiden har ingen køb/, en: /The website has no
 describe("error reports from the app", () => {
   for (const code of APP_LOCALE_CODES) {
     for (const app of [true, false]) {
-      it(`${code}: the ${app ? "app" : "website"} text names the server and the 90 days`, async () => {
+      it(`${code}: the ${app ? "app" : "website"} text names the server, the 90 days and the IP address`, async () => {
         const { PrivacyText } = code === "da" ? { PrivacyText: PrivatlivIndhold } : await import(`@/locales/${code}/content`);
         const html = renderToStaticMarkup(<PrivacyText app={app} />);
-        for (const word of ["Hetzner", "Cloudflare", "90 "]) expect(html).toContain(word);
+        const section = html.split("<p>").find((paragraph) => paragraph.includes("Hetzner"));
+        for (const word of ["Cloudflare", "90 ", "IP"]) expect(section).toContain(word);
       });
     }
   }

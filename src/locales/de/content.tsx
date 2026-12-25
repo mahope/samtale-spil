@@ -71,7 +71,7 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         </>
       )}
       <h2>Fehlerberichte aus der App</h2>
-      <p>Wenn in der App etwas schiefgeht, sendet sie über Cloudflare einen technischen Fehlerbericht an unseren eigenen Server bei Hetzner in Finnland. Der Bericht enthält die Art des Fehlers und die Stelle in der App, die App-Version, das Handymodell und das Betriebssystem. Wir nutzen ihn nur, um Fehler zu beheben, und er wird nach 90 Tagen gelöscht.</p>
+      <p>Wenn in der App etwas schiefgeht, sendet sie über Cloudflare einen technischen Fehlerbericht an unseren eigenen Server bei Hetzner in Finnland. Der Bericht enthält die Art des Fehlers und die Stelle in der App, die App-Version, das Handymodell und das Betriebssystem. Wir nutzen ihn nur, um Fehler zu beheben, und er wird nach 90 Tagen gelöscht. Wie alle Server erhalten unser Server und Cloudflare technisch bedingt die IP-Adresse, von der der Bericht kommt, sie wird aber nicht im Bericht gespeichert.</p>
       <h2>Wer verantwortlich ist</h2>
       <p>Mahope, Dänemark. Fragen zum Datenschutz: mads@mahoje.dk.</p>
     </>

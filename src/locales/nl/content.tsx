@@ -71,7 +71,7 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         </>
       )}
       <h2>Foutrapporten uit de app</h2>
-      <p>Als er iets misgaat in de app, stuurt die via Cloudflare een technisch foutrapport naar onze eigen server bij Hetzner in Finland. Het rapport bevat het soort fout en waar in de app die optrad, de appversie, het telefoonmodel en het besturingssysteem. We gebruiken het alleen om fouten op te lossen, en het wordt na 90 dagen verwijderd.</p>
+      <p>Als er iets misgaat in de app, stuurt die via Cloudflare een technisch foutrapport naar onze eigen server bij Hetzner in Finland. Het rapport bevat het soort fout en waar in de app die optrad, de appversie, het telefoonmodel en het besturingssysteem. We gebruiken het alleen om fouten op te lossen, en het wordt na 90 dagen verwijderd. Zoals elke server ontvangen onze server en Cloudflare technisch gezien het IP-adres waar het rapport vandaan komt, maar dat wordt niet in het rapport opgeslagen.</p>
       <h2>Wie is verantwoordelijk</h2>
       <p>Mahope, Denemarken. Vragen over privacy: mads@mahoje.dk.</p>
     </>

@@ -71,7 +71,7 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         </>
       )}
       <h2>Informes de errores de la aplicación</h2>
-      <p>Si algo falla en la aplicación, esta envía un informe técnico del error a nuestro propio servidor en Hetzner (Finlandia) a través de Cloudflare. Contiene el tipo de error y en qué parte de la aplicación ocurrió, la versión de la aplicación, el modelo del teléfono y el sistema operativo. Solo lo usamos para corregir errores y se borra a los 90 días.</p>
+      <p>Si algo falla en la aplicación, esta envía un informe técnico del error a nuestro propio servidor en Hetzner (Finlandia) a través de Cloudflare. Contiene el tipo de error y en qué parte de la aplicación ocurrió, la versión de la aplicación, el modelo del teléfono y el sistema operativo. Solo lo usamos para corregir errores y se borra a los 90 días. Como cualquier servidor, el nuestro y Cloudflare reciben técnicamente la dirección IP desde la que llega el informe, pero no se guarda en el informe.</p>
       <h2>Responsable</h2>
       <p>Mahope, Dinamarca. Preguntas sobre privacidad: mads@mahoje.dk.</p>
     </>

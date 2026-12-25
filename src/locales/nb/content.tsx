@@ -71,7 +71,7 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         </>
       )}
       <h2>Feilrapporter fra appen</h2>
-      <p>Hvis noe går galt i appen, sender den en teknisk feilrapport til vår egen server hos Hetzner i Finland, via Cloudflare. Rapporten inneholder feiltypen og hvor i appen feilen skjedde, appversjonen, telefonmodellen og operativsystemet. Vi bruker den bare til å rette feil, og den slettes etter 90 dager.</p>
+      <p>Hvis noe går galt i appen, sender den en teknisk feilrapport til vår egen server hos Hetzner i Finland, via Cloudflare. Rapporten inneholder feiltypen og hvor i appen feilen skjedde, appversjonen, telefonmodellen og operativsystemet. Vi bruker den bare til å rette feil, og den slettes etter 90 dager. Som alle servere mottar serveren vår og Cloudflare teknisk IP-adressen rapporten kommer fra, men den lagres ikke i rapporten.</p>
       <h2>Hvem som er ansvarlig</h2>
       <p>Mahope, Danmark. Spørsmål om personvern: mads@mahoje.dk.</p>
     </>

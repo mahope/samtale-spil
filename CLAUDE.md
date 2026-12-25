@@ -31,7 +31,7 @@ Gratis danske samtalekort: https://snakkespil.dk. Mads' eget produkt uden kunder
 
 ## Fejlrapporter i apperne
 
-`src/lib/fejl.ts` starter `@sentry/capacitor` i baggrunden fra `NativeBoot`, kun i appens produktionsbyg (`APP_BUILD=1`, native), og `reportError()` kaldes i fejlskærmene. Alt renses i `src/lib/fejlRens.ts`, som bygger rapporten op af få tilladte felter; nye felter skal tilføjes dér. Sæt aldrig brugertekst (navne, egne spørgsmål) i en fejlbesked eller en sti: rensningen kan ikke genkende et navn uden citationstegn. Native nedbrud går uden om JavaScript og renses til de samme felter i `patches/@sentry%2Fcapacitor@4.6.0.patch`, som skal flyttes med ved en opgradering. Aldrig `tracesSampleRate`, replay eller skærmbilleder. Brug ikke lookbehind i regex: iOS 15 kan ikke læse det.
+`src/lib/fejl.ts` starter `@sentry/capacitor` i baggrunden fra `NativeBoot`, kun i appens produktionsbyg (`APP_BUILD=1`, native), og `reportError()` kaldes i fejlskærmene. Alt renses i `src/lib/fejlRens.ts`, som bygger rapporten op af få tilladte felter; nye felter skal tilføjes dér. Sæt aldrig brugertekst (navne, egne spørgsmål) i en fejlbesked eller en sti: rensningen kan ikke genkende et navn uden citationstegn. Native nedbrud går uden om JavaScript og renses til de samme felter i `patches/@sentry%2Fcapacitor@4.6.0.patch`, som skal flyttes med ved en opgradering. Den beholder kun filnavne fra stier (installationsstien har en tilfældig kode pr. telefon), fjerner registre og variabler og slår swizzling og netværkssporing fra på iOS; `src/__tests__/fejlNative.test.ts` holder den fast linje for linje. Aldrig `tracesSampleRate`, replay eller skærmbilleder. Brug ikke lookbehind i regex: iOS 15 kan ikke læse det.
 
 ## Butikstekster (2.3.0)
 

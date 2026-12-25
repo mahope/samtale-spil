@@ -70,14 +70,14 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
       )}
 
       <h2>Fejlrapporter fra appen</h2>
-      <p>Går noget galt i appen til iPhone eller Android, sender den en teknisk fejlrapport til vores egen server hos Hetzner i Finland via Cloudflare. Rapporten indeholder fejltypen og hvor i appen fejlen skete, appens version, telefonmodel og styresystem. Vi bruger den kun til at rette fejl, og den slettes efter 90 dage.</p>
+      <p>Går noget galt i appen til iPhone eller Android, sender den en teknisk fejlrapport til vores egen server hos Hetzner i Finland via Cloudflare. Rapporten indeholder fejltypen og hvor i appen fejlen skete, appens version, telefonmodel og styresystem. Vi bruger den kun til at rette fejl, og den slettes efter 90 dage. Som alle servere modtager serveren og Cloudflare teknisk den IP-adresse, rapporten kommer fra, men den gemmes ikke i rapporten.</p>
 
       <h2>Hvem står bag</h2>
       <p>
         Snakkespil er lavet af Mahope ved Mads Holst Jensen. Har du spørgsmål om privatliv, så skriv til{" "}
         <a href="mailto:mads@mahoje.dk">mads@mahoje.dk</a>.
       </p>
-      <p className="text-sm text-blaek-2">Opdateret 24. december 2026.</p>
+      <p className="text-sm text-blaek-2">Opdateret 25. december 2026.</p>
     </>
   );
 }

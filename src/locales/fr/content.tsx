@@ -73,7 +73,7 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         </>
       )}
       <h2>Rapports d’erreur de l’appli</h2>
-      <p>En cas de problème, l’appli envoie un rapport d’erreur technique à notre propre serveur chez Hetzner, en Finlande, via Cloudflare. Il contient le type d’erreur et l’endroit de l’appli où elle s’est produite, la version de l’appli, le modèle du téléphone et le système d’exploitation. Il sert uniquement à corriger les erreurs et il est supprimé au bout de 90 jours.</p>
+      <p>En cas de problème, l’appli envoie un rapport d’erreur technique à notre propre serveur chez Hetzner, en Finlande, via Cloudflare. Il contient le type d’erreur et l’endroit de l’appli où elle s’est produite, la version de l’appli, le modèle du téléphone et le système d’exploitation. Il sert uniquement à corriger les erreurs et il est supprimé au bout de 90 jours. Comme tout serveur, notre serveur et Cloudflare reçoivent techniquement l’adresse IP d’où provient le rapport, mais elle n’est pas enregistrée dans le rapport.</p>
       <h2>Qui est responsable</h2>
       <p>Mahope, Danemark. Questions sur la confidentialité : mads@mahoje.dk.</p>
     </>
