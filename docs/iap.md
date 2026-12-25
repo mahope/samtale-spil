@@ -18,7 +18,7 @@ Leveren er RevenueCat (`@revenuecat/purchases-capacitor` 15.0.0, se »Pakken« n
 
 Produkt-id, entitlement og offering står kun i `src/purchases/products.ts`. Hvad der er gratis og betalt står kun i `src/purchases/entitlements.ts`.
 
-Uden nøgle (udvikling, tests, PR-builds, websitet) sælges intet: alt er åbent, og købstilbuddet er skjult. Release-workflowene afviser et signeret build uden nøglen (`.forgejo/workflows/android.yml` og `ios.yml`, trinnet »Require the RevenueCat key«) og tjekker bagefter, at nøglen faktisk står i `out/`.
+Uden nøgle (udvikling, tests, PR-builds, websitet) sælges intet: alt er åbent, og købstilbuddet er skjult. Release-workflowene afviser et signeret build uden nøglen (`.forgejo/workflows/android.yml` og `ios.yml`, trinnet »Require the RevenueCat key«), og Gradle (`checkStoreKey` i `android/app/build.gradle`) og Xcode (`ios/App/check-store-key.sh`) stopper et udgivelsesbyg uden nøglen i webindholdet, også lokalt og tjekker bagefter, at nøglen faktisk står i `out/`.
 
 ## Gratis og betalt
 
