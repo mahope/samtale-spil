@@ -180,10 +180,14 @@ Appen indeholder ingen voksenkort. Et par kort i de almindelige bunker nævner d
 - **Indsamlede data:** App-aktivitet: anonym brugsstatistik (hvilke bunker der spilles, antal kort) via selvhostet Umami (stats.mahoje.dk), uden cookies. Ikke koblet til brugeren, ikke brugt til sporing, ikke delt med tredjeparter til reklame.
 - **Rapportér-knappen:** sender kortets id, en årsag og en valgfri kommentar til egen server (`/api`, Worker), beskyttet af Cloudflare Turnstile. Ingen navne, mails eller enheds-id'er. Findes i alle tre apps.
 - **Købet (fra 2.2.0):** RevenueCat er databehandler. Appen sender ved opstart et anonymt app-bruger-id, købet (købshistorik) og enhedstype/OS til RevenueCat, som også ser IP-adressen. Ikke koblet til en person (ingen konto), ikke brugt til sporing, formål App-funktionalitet. Fuldt svar til begge butikker: `docs/iap.md`.
+- **Fejlrapporter (fra 2.3.2):** ved fejl og nedbrud sender appen fejltype, stak, appversion, telefonmodel og styresystem til vores egen server (fejlspor.mahoje.dk, Hetzner i Finland, gennem Cloudflare). Ingen bruger, ingen IP-adresse i rapporten (serveren og Cloudflare modtager den teknisk, og det står i privatlivsteksten), ingen installationssti, ingen spillernavne eller korttekster; slettes efter 90 dage. Kode: `src/lib/fejl.ts` og `src/lib/fejlRens.ts`; native nedbrud renses i `patches/@sentry%2Fcapacitor@4.6.0.patch`.
+  - **App Store, App Privacy:** Diagnostics > **Crash Data** og **Other Diagnostic Data**. Koblet til brugeren: **nej**. Sporing: **nej**. Formål: **App Functionality**. `PrivacyInfo.xcprivacy` siger det samme.
+  - **Google Play, Datasikkerhed:** App info and performance (Appoplysninger og ydeevne) > **Crash logs** og **Diagnostics**: indsamles **ja**, deles **nej**, krypteret under overførsel **ja**, formål **App-funktionalitet**, ikke valgfrit.
+  - Svarene skal være rettet i begge butikker, før den første version med fejlrapporter sendes til gennemgang.
 - **Ikke indsamlet:** navn, mail, telefon, lokation, kontakter, fotos, reklame-id. (Fra 2.2.0 er enheds-id'et, der er RevenueCats anonyme app-bruger-id, indsamlet til købet.)
 - **Kryptering under overførsel:** ja (HTTPS).
 - **Sletning:** ingen konto og ingen data hos os at slette; lokale data slettes ved at afinstallere appen.
-- App Store "Data Not Linked to You": Usage Data (Product Interaction, formål Analytics), User Content (Other User Content, formål App Functionality, for rapportkommentaren) og fra 2.2.0 **Purchases (Purchase History)** og **Identifiers (Device ID)**, begge formål App Functionality. Ikke "Tracking", så ingen ATT-prompt. Det er IKKE længere »Data Not Collected«. Appen har `ios/App/App/PrivacyInfo.xcprivacy` med de to typer.
+- App Store "Data Not Linked to You": Usage Data (Product Interaction, formål Analytics), User Content (Other User Content, formål App Functionality, for rapportkommentaren) og fra 2.2.0 **Purchases (Purchase History)** og **Identifiers (Device ID)**, begge formål App Functionality. Ikke "Tracking", så ingen ATT-prompt. Det er IKKE længere »Data Not Collected«. Appen har `ios/App/App/PrivacyInfo.xcprivacy` med de to typer og de to diagnosetyper fra fejlrapporterne.
 - Google Play Datasikkerhed: App-aktivitet (Interaktioner med appen, Analyse), App-aktivitet (Andet brugergenereret indhold, App-funktionalitet, valgfrit) og fra 2.2.0 Økonomiske oplysninger (Købshistorik) og Enheds- eller andre id'er, begge App-funktionalitet, ikke delt (RevenueCat er databehandler), krypteret under overførsel. Se `docs/iap.md`.
 
 ## Dybe links (web til app, J2, 21/12-2026)
@@ -759,7 +763,7 @@ Lavet i Danmark af Mahoje.
 1. Installér nyeste build fra TestFlight på en iPhone med nyeste iOS.
 2. Optag skærmen fra appen åbnes: vælg en bunke, vend to-tre kort, del et kort, gem en favorit, åbn I dag, slå påmindelsen til i Mere, åbn Rapportér på et kort (vis at formularen indlæses), og send en rapport med Rapportér (flag-ikonet) på et kort og tjek, at mailen kommer frem, og vis Privatliv under Mere. Kommer rapporten ikke frem, skal Rapportér-sætningen ud af review-noten, før der indsendes.
 3. Under App Review: svar på beskeden i Resolution Center med optagelsen og teksten fra *Notes for review* nedenfor. Lav samme upload som vedhæftning under App Review Information.
-4. Tjek App Privacy: Usage Data (Product Interaction), User Content (Other User Content), Purchases (Purchase History) og Identifiers (Device ID), alle "Not linked", ingen tracking.
+4. Tjek App Privacy: Usage Data (Product Interaction), User Content (Other User Content), Purchases (Purchase History), Identifiers (Device ID) og Diagnostics (Crash Data, Other Diagnostic Data), alle "Not linked", ingen tracking.
 5. Skift iPad-screenshots ud (13", 2064×2752).
 6. Vælg den nye build og send til review (eller giv go, så kører agenten `asc review submit`).
 
@@ -804,6 +808,7 @@ External services:
 - Cookieless, anonymous usage statistics (which decks are played, number of cards) via self-hosted Umami (stats.mahoje.dk). No personal data, no advertising IDs and no tracking across apps or websites; Umami derives a short-lived anonymous visit ID that cannot be traced to a person.
 - The optional report button on a card (flag icon, labelled "Rapportér") sends the card id, a reason and an optional comment to the developer's own server (snakkespil.dk/api), protected against spam by Cloudflare Turnstile. No names, emails or device identifiers are sent.
 - Purchases: the one-time purchase is handled by Apple's / Google's store and RevenueCat (RevenueCat, Inc., data processor), which receives an anonymous app user ID, the purchase, device type/OS and IP address. No names, emails or advertising IDs.
+- Error reports: if the app fails, it sends the error type, stack trace, app version, phone model and OS version to the developer's own server (fejlspor.mahoje.dk). No user identifiers, names or content; deleted after 90 days.
 No login provider, advertising SDK or AI service is used.
 
 Accounts: none. There is no account creation, so account deletion does not apply. All data (favourites, settings, progress) is stored locally on the device and removed when the app is deleted.
@@ -830,6 +835,7 @@ External services:
 - Cookieless, anonymous usage statistics (which decks are played, number of cards) via self-hosted Umami (stats.mahoje.dk). No personal data, no advertising IDs and no tracking across apps or websites; Umami derives a short-lived anonymous visit ID that cannot be traced to a person.
 - The optional report button on a card (flag icon, labelled "Report") sends the card id, a reason and an optional comment to the developer's own server (goodtalkcards.com/api), protected against spam by Cloudflare Turnstile. No names, emails or device identifiers are sent.
 - Purchases: the one-time purchase is handled by Apple's / Google's store and RevenueCat (RevenueCat, Inc., data processor), which receives an anonymous app user ID, the purchase, device type/OS and IP address. No names, emails or advertising IDs.
+- Error reports: if the app fails, it sends the error type, stack trace, app version, phone model and OS version to the developer's own server (fejlspor.mahoje.dk). No user identifiers, names or content; deleted after 90 days.
 No login provider, advertising SDK or AI service is used.
 
 Accounts: none. There is no account creation, so account deletion does not apply. Favourites and settings are stored locally on the device and removed when the app is deleted.

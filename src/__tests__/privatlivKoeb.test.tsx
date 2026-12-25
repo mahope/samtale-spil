@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { WEB_LOCALE_CODES } from "@/locales/appLocales";
+import { APP_LOCALE_CODES, WEB_LOCALE_CODES } from "@/locales/appLocales";
 import { PrivatlivIndhold } from "@/app/privatliv/PrivatlivIndhold";
 
 /**
@@ -16,6 +16,19 @@ async function websitePrivacyHtml(code: string): Promise<string> {
 }
 
 const WEBSITE_ONLY = { da: /Hjemmesiden har ingen køb/, en: /The website has no purchases/ } as const;
+
+describe("error reports from the app", () => {
+  for (const code of APP_LOCALE_CODES) {
+    for (const app of [true, false]) {
+      it(`${code}: the ${app ? "app" : "website"} text names the server, the 90 days and the IP address`, async () => {
+        const { PrivacyText } = code === "da" ? { PrivacyText: PrivatlivIndhold } : await import(`@/locales/${code}/content`);
+        const html = renderToStaticMarkup(<PrivacyText app={app} />);
+        const section = html.split("<p>").find((paragraph) => paragraph.includes("Hetzner"));
+        for (const word of ["Cloudflare", "90 ", "IP"]) expect(section).toContain(word);
+      });
+    }
+  }
+});
 
 describe("website privacy pages", () => {
   it("cover every website language", () => {

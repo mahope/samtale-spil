@@ -12,6 +12,7 @@ on:
       - "capacitor.config.ts"
       - "next.config.ts"
       - "package.json"
+      - "patches/**"
       - "bun.lock"
       - "scripts/build-app.sh"
       - "scripts/app-index.mjs"

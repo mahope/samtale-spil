@@ -74,6 +74,22 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
+// A release without RevenueCat's Android key inside the web content sells nothing and unlocks everything (docs/iap.md).
+// Checked here, so it holds for CI, a local build and any way of signing. WITHOUT_STORE_KEY=1 is for the unsigned
+// pull request build. The 18+ app has no purchases.
+if (appId == "dk.mahoje.snakkespil" || appId == "dk.snakkespil.app") {
+    def checkStoreKey = tasks.register("checkStoreKey") {
+        doLast {
+            if (System.getenv("WITHOUT_STORE_KEY") == "1") return
+            def scripts = fileTree("src/main/assets/public") { include "**/*.js" }
+            if (!scripts.any { it.getText("UTF-8") =~ /goog_[A-Za-z0-9]{20,}/ }) {
+                throw new GradleException("NEXT_PUBLIC_REVENUECAT_ANDROID_KEY was missing when the web content was built: a release without it sells nothing (docs/iap.md)")
+            }
+        }
+    }
+    tasks.configureEach { if (name == "mergeReleaseAssets") dependsOn(checkStoreKey) }
+}
+
 try {
     def servicesJSON = file('google-services.json')
     if (servicesJSON.text) {

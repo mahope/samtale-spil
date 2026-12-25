@@ -16,6 +16,7 @@ Live at **https://snakkespil.dk**.
 - The iOS and Android apps are free to play with 14 decks and every game mode; one one-time purchase, "Alle bunker", opens the other 22 decks (see "In-app purchase")
 - No accounts and no cookies: favourites, progress and custom questions live in `localStorage`
 - Cookieless analytics with self-hosted Umami (stats.mahoje.dk): `src/utils/track.ts` sends the custom events, `data-before-send` strips query strings from every pageview (`src/config/headScripts.ts`)
+- Error reports from the apps only (`src/lib/fejl.ts`, `@sentry/capacitor` with `@sentry/react`) to our own server, fejlspor.mahoje.dk; see "Error reports"
 - Installable PWA and native iOS/Android apps (Capacitor) built from the same export; the Snakkespil app holds Danish and English (Goodtalk) in one build and leaves out the 18+ deck; `APP_VARIANT=voksen` builds the separate Snakkespil 18+ app (adult and couple decks only, behind an age check)
 
 ## Stack
@@ -73,6 +74,12 @@ It covers AWS, Anthropic and OpenAI key formats, private keys, JWTs, database UR
 
 The Danish website footer links to Natsnak (18+). It uses the existing `APP_BUILD` flag to omit the link from native builds; the English website uses its own footer. CI requires the link and age label in the Danish web export and checks that no `natsnak` text exists anywhere in the bilingual app export or English web export.
 
+## Error reports
+
+The native apps send errors and crashes to our own server, which speaks Sentry's protocol. The address is in `src/lib/fejl.ts`; `NEXT_PUBLIC_FEJL_DSN` overrides it at build time, and an empty value turns reports off. Websites, the 18+ app, tests and development builds send nothing. Errors only: no traces, replay, screenshots or sessions, and no source maps are uploaded.
+
+`src/lib/fejlRens.ts` rebuilds each report from a short list of fields (error type, stack, app version, OS, phone model) and hides quoted text, addresses, codes and contact details in messages. Native crashes never pass through JavaScript, so `patches/@sentry%2Fcapacitor@4.6.0.patch` cleans them in Swift and Java, down to the same fields. It keeps only file names from paths, because the install path holds a random code per phone, and removes registers and variables; if the cleaning fails on Android, only the error type is sent. The patch also makes the native SDKs obey `enableAutoSessionTracking` and `sendClientReports`, which 4.6.0 forgets, and turns off swizzling and network tracking on iOS, so the SDK adds no headers to native requests. `src/__tests__/fejlNative.test.ts` compares the installed source with the cleaning code, line by line. Bun applies the patch at install. When upgrading, keep `@sentry/react` on the exact version `@sentry/capacitor` asks for, and move the patch to the new version.
+
 ## Deploy
 
 Every push to `master` triggers a Dokploy deploy through a Forgejo webhook. Dokploy builds the Dockerfile and serves the export on port 3000 behind Traefik and Cloudflare.
@@ -119,7 +126,7 @@ The apps are free with a real core and sell **one** non-consumable purchase, "Al
 - **Christmas Eve (2.3.0):** two decks in `src/data/questions/jul.ts` (38 cards each), translated into all eight app languages (`src/locales/<code>/decks/jul.ts`), free everywhere (also on the free list in `src/purchases/entitlements.ts`). "Juleaften med børn" (`juleaften-boern`, ids `julboern-1`..`julboern-38`) is for families with children from about five: questions the children answer, questions they put to the grown-ups and small tasks for the waiting. "Juleaften uden børn" (`juleaften-uden-boern`, ids `julvoksne-1`..`julvoksne-38`) is for couples, friends and grown-up families: traditions, memories, the year that went, gratitude and what Christmas means; not 18+. Both are featured at the top of the Spil/Play tab and on the front pages 21 to 25 December (`JulSpotlight`; the New Year deck takes over on 26 December), "Dagens spørgsmål" draws only from them on 24 December (also 25 December on the international sites), and the reminder on 24 December has a Christmas greeting. All dates are in `src/lib/jul.ts`. `snakkespil.dk/juleaften/` and `goodtalkcards.com/christmas/` (`JulLanding`, hreflang in `src/locales/alternates.ts`, 1200x630 share image from `renderJulOgImage`) present both decks.
 - **Try three cards (2.3.0):** the first three cards turned in a locked deck are free (`src/purchases/trial.ts`); the fourth opens the purchase screen, which shows example cards, deck names with card counts, "one-time purchase, no subscription", Restore and the store price. Until 6 January 2027 a note says the price goes up afterwards (`offer.ts`, never a "normal" price). The funnel is measured with Umami events (`events.ts`), and the store review sheet is requested at a good moment only (`src/lib/review.ts`, `reviewRules.ts`: checked when a deck is played through: from the 3rd deck or 5th day of use, once per 60 days, never right after the purchase screen). Details: `docs/iap.md`.
 - **Testing:** sandbox testers on iOS and licence testers on Android (`docs/iap.md`); the logic is covered by `src/__tests__/purchases/`.
-- **Privacy:** RevenueCat receives an anonymous app user id, the purchase, device type/OS and the IP address (data processor). The privacy texts of the apps, `ios/App/App/PrivacyInfo.xcprivacy`, App Privacy and Data safety answers are in `docs/iap.md` and `docs/app-butikker.md`. The website's privacy page is unchanged.
+- **Privacy:** RevenueCat receives an anonymous app user id, the purchase, device type/OS and the IP address (data processor). The privacy texts of the apps, `ios/App/App/PrivacyInfo.xcprivacy`, App Privacy and Data safety answers (also for the error reports) are in `docs/iap.md` and `docs/app-butikker.md`. The purchase changes nothing on the website's privacy page.
 
 ## Licence
 

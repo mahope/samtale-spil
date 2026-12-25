@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { reportError } from "@/lib/fejl";
 import { logger } from "@/utils/logger";
 
 interface ErrorScreenProps {
@@ -17,6 +18,7 @@ interface ErrorScreenProps {
 export function ErrorScreen({ error, reset, what = "siden", note }: ErrorScreenProps) {
   useEffect(() => {
     logger.error("Route error:", error);
+    reportError(error);
   }, [error]);
 
   return (

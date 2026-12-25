@@ -13,6 +13,7 @@ on:
       - "capacitor.config.ts"
       - "next.config.ts"
       - "package.json"
+      - "patches/**"
       - "bun.lock"
       - "scripts/build-app.sh"
       - "scripts/app-index.mjs"
@@ -25,6 +26,7 @@ on:
       - "next.config.ts"
       - "capacitor.config.ts"
       - "package.json"
+      - "patches/**"
       - ".forgejo/workflows/android.yml"
   workflow_dispatch:
 
@@ -70,8 +72,8 @@ jobs:
 
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "21"
+          distribution: zulu
+          java-version: "21.0.13+2"
 
       # Gradle distribution and dependencies: lower-case week key, so each runner saves at most once a week per Gradle
       # change (setup-java's own cache key has an upper-case "Linux" and is saved again on every run)
@@ -169,6 +171,7 @@ jobs:
       - name: Gradle build
         working-directory: android
         env:
+          WITHOUT_STORE_KEY: ${{ github.event_name == 'pull_request' && '1' || '' }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
