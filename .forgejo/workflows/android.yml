@@ -72,8 +72,8 @@ jobs:
 
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "21"
+          distribution: zulu
+          java-version: "21.0.13+2"
 
       # Gradle distribution and dependencies: lower-case week key, so each runner saves at most once a week per Gradle
       # change (setup-java's own cache key has an upper-case "Linux" and is saved again on every run)
