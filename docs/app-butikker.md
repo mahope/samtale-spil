@@ -53,10 +53,17 @@ PW_DIR=$HOME/dev/pwtools node scripts/store/screenshots.mjs [--out out] [--dest 
 
 `PW_DIR` er en mappe med `node_modules/playwright` (repoet afhænger ikke af Playwright). Billederne ligger i `store/screenshots/<kode>/<enhed>/<n>-<skærm>.png`, men committes ikke (`store/screenshots/.gitignore`; 144 PNG'er ville fylde omkring 100 MB i historikken, og repoet bruger ikke git-lfs). Udgaven fra 21/12-2026 ligger på agent-worker i `~/dev/artefakter/snakkespil-2-3-0-skaermbilleder/`. Skal billederne tages om, så ret `headlines.json` eller `SHOTS` i scriptet og kør igen.
 
-## Automatiske builds til butikkerne
+## Builds til butikkerne
 
-- **Android:** `android.yml` bygger Snakkespil og Snakkespil 18+. Goodtalk (`com.goodtalkcards.app`) bygges ikke længere, se *Engelsk i Snakkespil* nedenfor. Builds fra master uploades til det lukkede testspor (`alpha`) med `scripts/store/play-upload.py` og service-kontoen `play-publisher@mahoje.iam.gserviceaccount.com` (repo-secret `PLAY_SERVICE_ACCOUNT_JSON_B64`, Bitwarden "Google Play: service-konto play-publisher"). Apps, der ikke findes i Play Console endnu, springes over. Så længe en app er kladde i Play, oprettes udgivelsen som kladde.
-- **iOS:** `ios.yml` kører på `mahope-mac`. Builds fra master signeres med Apple Distribution-certifikatet (team P7698GU4AV, Bitwarden "Apple Distribution-certifikat Mads Holst Jensen") og uploades til App Store Connect med `scripts/store/ios-release.sh` (secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_B64`, `IOS_DIST_P12_B64`, `IOS_DIST_P12_PASSWORD`). Build-nummer er 1000 + kørselsnummer (over den håndlavede build 300). Apps uden app-post i App Store Connect springes over.
+Upload sker kun med vilje. En fletning til `master` bygger og tester apperne uden nøgler og uden upload. Sådan sendes en version:
+
+1. Hæv versionen i `package.json`, `android/app/build.gradle` (`versionName`) og `ios/App/App.xcodeproj/project.pbxproj` (`MARKETING_VERSION`), og flet til `master`.
+2. Sæt tagget `app-v<version>` på den commit, for eksempel `git tag app-v2.3.2 && git push origin app-v2.3.2`. Det starter både Android og iOS. Skal kun den ene sendes, startes workflowet i hånden fra `master` med feltet `upload` slået til (det er slået fra som standard).
+
+`scripts/store/release-check.sh` afgør, om kørslen er en udgivelse. Den stopper, hvis tagget ikke passer med versionen, hvis de tre filer er uenige, eller hvis upload startes fra en anden gren. Committen skal også være på `master`. Reglerne er testet i `src/__tests__/releaseCheck.test.ts`.
+
+- **Android:** `android.yml` bygger Snakkespil og Snakkespil 18+. Goodtalk (`com.goodtalkcards.app`) bygges ikke længere, se *Engelsk i Snakkespil* nedenfor. Udgivelser uploades til det lukkede testspor (`alpha`) med `scripts/store/play-upload.py` og service-kontoen `play-publisher@mahoje.iam.gserviceaccount.com` (repo-secret `PLAY_SERVICE_ACCOUNT_JSON_B64`, Bitwarden "Google Play: service-konto play-publisher"). Apps, der ikke findes i Play Console endnu, springes over. Så længe en app er kladde i Play, oprettes udgivelsen som kladde.
+- **iOS:** `ios.yml` kører på `mahope-mac`. Udgivelser signeres med Apple Distribution-certifikatet (team P7698GU4AV, Bitwarden "Apple Distribution-certifikat Mads Holst Jensen") og uploades til App Store Connect med `scripts/store/ios-release.sh` (secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_B64`, `IOS_DIST_P12_B64`, `IOS_DIST_P12_PASSWORD`). Build-nummer er 1000 + kørselsnummer (over den håndlavede build 300). Apps uden app-post i App Store Connect springes over.
 - Selve app-posterne oprettes én gang i hånden. Indsendelse til review sker stadig med vilje (Apple: `asc review submit`, Play: Udgivelsesoversigt).
 
 ## Google Play: ny app dk.mahoje.snakkespil (2/12-2026)
@@ -291,7 +298,7 @@ Kun i hånden eller med Mads' go. Opdatér listen med, hvad der faktisk er gjort
 4. Skærmbilleder til en-US: genbrug Goodtalks (iPhone 6,9" og iPad 13"), eller tag dem fra den engelske halvdel af 2.1.0.
 5. »What's New« på dansk og engelsk (ovenfor).
 6. Review-note til 2.1.0 (*Notes for review* nederst) under App Review Information.
-7. Vælg build fra master efter merge (over 1261) og send til review.
+7. Vælg buildet fra udgivelsens tag (over 1261, se *Builds til butikkerne*) og send til review.
 8. Goodtalk-appen (6826397017) indsendes ikke igen.
 
 **Google Play (dk.snakkespil.app):**
@@ -757,7 +764,7 @@ Lavet i Danmark af Mahoje.
 
 **Lært af Ovardos afvisning 27/10 (2.1(a) Sign in with Apple på iPad, 5.1.1(v) kontosletning):** ingen af de tre apps har login eller konto, så kontosletning og Sign in with Apple gælder ikke. iPad testes alligevel på en rigtig iPad eller en iPad-simulator før indsendelse, og iPad-screenshots skal vise den nuværende app.
 
-**Version og build:** ingen af apperne er udgivet nogen steder, så versionen bliver 2.0.0. iOS bruger nyeste CI-build fra master (over 1245), Android nyeste versionCode (over 243). Første master-build efter merge af ændringer i `src/` uploades automatisk til TestFlight og Play-alpha.
+**Version og build:** ingen af apperne er udgivet nogen steder, så versionen bliver 2.0.0. iOS bruger nyeste CI-build fra master (over 1245), Android nyeste versionCode (over 243). (Dengang uploadede hvert master-build. Nu kræver det et tag, se *Builds til butikkerne*.)
 
 **Klik for Mads, App Store Connect (Snakkespil, app 6825365746):**
 1. Installér nyeste build fra TestFlight på en iPhone med nyeste iOS.

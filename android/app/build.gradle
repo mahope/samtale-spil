@@ -76,7 +76,7 @@ apply from: 'capacitor.build.gradle'
 
 // A release without RevenueCat's Android key inside the web content sells nothing and unlocks everything (docs/iap.md).
 // Checked here, so it holds for CI, a local build and any way of signing. WITHOUT_STORE_KEY=1 is for the unsigned
-// pull request build. The 18+ app has no purchases.
+// CI builds. The 18+ app has no purchases.
 if (appId == "dk.mahoje.snakkespil" || appId == "dk.snakkespil.app") {
     def checkStoreKey = tasks.register("checkStoreKey") {
         doLast {
