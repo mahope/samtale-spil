@@ -22,6 +22,7 @@ Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploa
 
 ### Changed
 - CI: the apps are signed and uploaded to Google Play and App Store Connect only by a tag `app-v<version>` on master, or a manual run with the `upload` field on. Pull requests and master build them without keys (`scripts/store/release-check.sh`)
+- CI: every external step in the workflows is pinned to a commit, and a test keeps it so. `actions/setup-java` v6.3.0 and `android-actions/setup-android` v4.0.4
 - Apps: the setup screens of Trappen, Send telefonen rundt and Gæt svaret have the app's navigation bar and tab bar (#108)
 - Card reports answer in the app's language for every error (#116). The Worker must be deployed separately
 - snakkespil.dk: the front page loads the card animation when the page is idle, not with the first load (#100)
