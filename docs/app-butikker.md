@@ -59,10 +59,15 @@ Upload sker kun med vilje. En fletning til `master` bygger og tester apperne ude
 
 1. Hæv versionen i `package.json`, `android/app/build.gradle` (`versionName`) og `ios/App/App.xcodeproj/project.pbxproj` (`MARKETING_VERSION`), og flet til `master`.
 2. Sæt tagget `app-v<version>` på den commit, for eksempel `git tag app-v2.3.2 && git push origin app-v2.3.2`. Det starter både Android og iOS. Skal kun den ene sendes, startes workflowet i hånden fra `master` med feltet `upload` slået til (det er slået fra som standard).
+3. Se, at både Android- og iOS-kørslen er startet. Står der `[skip ci]` i beskeden på den taggede commit, springer Forgejo tagget over uden at melde fejl. Tag i stedet en senere commit på `master` med samme version, eller start i hånden med `upload`.
+
+CI skal være grøn på committen, før den tagges. Udgivelseskørslen tjekker det ikke selv.
+
+**Genkør aldrig en gammel kørsel.** En kørsel af `android.yml` eller `ios.yml` på `master` fra før 26/12-2026 bruger den workflowfil, den blev startet med. Trykker nogen »kør igen« på den, kan den stadig signere og uploade, uden tag og uden felt. Start en ny kørsel i stedet.
 
 `scripts/store/release-check.sh` afgør, om kørslen er en udgivelse. Den stopper, hvis tagget ikke passer med versionen, hvis de tre filer er uenige, eller hvis upload startes fra en anden gren. Committen skal også være på `master`. Reglerne er testet i `src/__tests__/releaseCheck.test.ts`.
 
-- **Android:** `android.yml` bygger Snakkespil og Snakkespil 18+. Goodtalk (`com.goodtalkcards.app`) bygges ikke længere, se *Engelsk i Snakkespil* nedenfor. Udgivelser uploades til det lukkede testspor (`alpha`) med `scripts/store/play-upload.py` og service-kontoen `play-publisher@mahoje.iam.gserviceaccount.com` (repo-secret `PLAY_SERVICE_ACCOUNT_JSON_B64`, Bitwarden "Google Play: service-konto play-publisher"). Apps, der ikke findes i Play Console endnu, springes over. Så længe en app er kladde i Play, oprettes udgivelsen som kladde.
+- **Android:** `android.yml` bygger Snakkespil. Goodtalk (`com.goodtalkcards.app`, se *Engelsk i Snakkespil* nedenfor) og Snakkespil 18+ (afløst af Natsnak) bygges ikke længere. Udgivelser uploades til det lukkede testspor (`alpha`) med `scripts/store/play-upload.py` og service-kontoen `play-publisher@mahoje.iam.gserviceaccount.com` (repo-secret `PLAY_SERVICE_ACCOUNT_JSON_B64`, Bitwarden "Google Play: service-konto play-publisher"). Apps, der ikke findes i Play Console endnu, springes over. Så længe en app er kladde i Play, oprettes udgivelsen som kladde.
 - **iOS:** `ios.yml` kører på `mahope-mac`. Udgivelser signeres med Apple Distribution-certifikatet (team P7698GU4AV, Bitwarden "Apple Distribution-certifikat Mads Holst Jensen") og uploades til App Store Connect med `scripts/store/ios-release.sh` (secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_B64`, `IOS_DIST_P12_B64`, `IOS_DIST_P12_PASSWORD`). Build-nummer er 1000 + kørselsnummer (over den håndlavede build 300). Apps uden app-post i App Store Connect springes over.
 - Selve app-posterne oprettes én gang i hånden. Indsendelse til review sker stadig med vilje (Apple: `asc review submit`, Play: Udgivelsesoversigt).
 

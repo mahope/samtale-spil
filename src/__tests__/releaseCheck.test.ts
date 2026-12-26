@@ -69,13 +69,14 @@ describe('release-check.sh', () => {
 
 describe.each(['android.yml', 'ios.yml'])('%s', (name) => {
   const workflow = readFileSync(join(root, '.forgejo/workflows', name), 'utf8');
-  const steps = workflow.split(/^ {6}- /m).slice(1);
+  const [beforeSteps, ...steps] = workflow.split(/^ {6}- /m);
 
   it('gives secrets only to release runs', () => {
     const withSecrets = steps.filter((step) => step.includes('secrets.'));
     expect(withSecrets.length).toBeGreaterThan(0);
+    expect(beforeSteps).not.toContain('secrets.');
     for (const step of withSecrets) {
-      const wholeStep = /^ {8}if: steps\.release\.outputs\.release == 'true'/m.test(step);
+      const wholeStep = /^ {8}if: steps\.release\.outputs\.release == 'true'(?: && [^|\n]*)?$/m.test(step);
       for (const line of step.split('\n').filter((l) => l.includes('secrets.'))) {
         expect(wholeStep || line.includes("${{ steps.release.outputs.release == 'true' && secrets."), line.trim()).toBe(true);
       }
@@ -87,4 +88,8 @@ describe.each(['android.yml', 'ios.yml'])('%s', (name) => {
     expect(uploads).toHaveLength(1);
     expect(uploads[0]).toMatch(/^ {8}if: steps\.release\.outputs\.release == 'true'$/m);
   });
+});
+
+it.each(['ci.yml', 'safari.yml'])('%s uses no secrets', (name) => {
+  expect(readFileSync(join(root, '.forgejo/workflows', name), 'utf8')).not.toContain('secrets.');
 });
