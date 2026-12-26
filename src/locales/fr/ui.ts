@@ -35,7 +35,7 @@ export const ui: typeof da = {
     // Card ids are Danish deck ids, which are not URLs here; PlayDeck passes the real sharePath
     cardPath: () => "/play/",
   },
-  deck: { cards: (n: number) => `${n} cartes` },
+  deck: { newBadge: "Nouveau", cards: (n: number) => `${n} cartes` },
   groups: {
     par: "Pour vous deux",
     familie: "Famille",

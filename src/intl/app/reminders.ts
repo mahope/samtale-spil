@@ -6,6 +6,7 @@
  * /<code>/reminder-cards.json (src/app/reminder-cards.json), because @/intl/daily would pull the
  * Danish cards into the client code.
  */
+import { updatedDailyPool } from "./dailyPool";
 import { APP_BASE } from "@/lib/appLang";
 import { danishDateKey, vaelgForDato } from "@/lib/dagDato";
 import { erJuleaften } from "@/lib/jul";
@@ -33,7 +34,9 @@ export function englishReminderCard(
   pool: ReminderPoolCard[],
   unlocks: Unlocks = currentUnlocks()
 ): ReminderCard {
-  const open = pool.filter((c) => !c.deck || !isDeckLocked(c.deck, unlocks));
+  const open = updatedDailyPool(
+    pool, c => c.deck, (_, d, q) => ({ id: q.id, text: q.text, deck: d.id })
+  ).filter((c) => !c.deck || !isDeckLocked(c.deck, unlocks));
   const key = danishDateKey(at);
   const { q } = vaelgForDato(
     key,

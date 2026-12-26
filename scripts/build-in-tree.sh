@@ -31,6 +31,6 @@ if ! copy_modules -al 2>/dev/null; then
   copy_modules -a
 fi
 cd "$work"
-env "$@" ./node_modules/.bin/next build 2>&1 | sed -u "s/^/[$name] /"
+env "$@" bun run build 2>&1 | sed -u "s/^/[$name] /"
 test -f out/index.html
 rm -rf "$dest"; mkdir -p "$(dirname "$dest")"; mv out "$dest"

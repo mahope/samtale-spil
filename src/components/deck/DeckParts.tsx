@@ -166,6 +166,7 @@ export function DeckTile({
  * the count, the name under it. Large tap target, no hover.
  */
 export function DeckBox({
+  badge,
   categoryId,
   name,
   count,
@@ -179,6 +180,7 @@ export function DeckBox({
   count: number;
   href: string;
   familievenlig?: boolean;
+  badge?: string;
   /** A paid deck the person has not unlocked: shows a lock, and href leads to the purchase window */
   locked?: boolean;
   /** Spoken label of a locked deck ("Intimitet, låst. Åbner Alle bunker") */
@@ -198,8 +200,12 @@ export function DeckBox({
         className="relative flex aspect-[5/7] flex-col items-start justify-between rounded-[14px] p-3 shadow-[0_1px_0_rgb(0_0_0/0.08),0_6px_14px_-8px_rgb(0_0_0/0.45)] ring-1 ring-black/10 transition-transform duration-150 group-active:scale-[0.96]"
       >
         <span className="font-display text-[2.6rem] font-extrabold leading-none">{deck.mark}</span>
-        <span className="self-start rounded-full bg-black/15 px-2 py-0.5 text-[11px] font-bold tabular-nums" style={{ color: deck.ink }}>
-          {ui.deck.cards(count)}
+        {/* One group at the bottom, so a badge does not push the count up the box */}
+        <span className="flex flex-col items-start gap-1">
+          {badge && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-black">{badge}</span>}
+          <span className="rounded-full bg-black/15 px-2 py-0.5 text-[11px] font-bold tabular-nums" style={{ color: deck.ink }}>
+            {ui.deck.cards(count)}
+          </span>
         </span>
         {locked && (
           <span

@@ -32,7 +32,7 @@ export function AboutText({ app = false }: { app?: boolean }) {
       </p>
       <h2>Ingen konto, ingen reklame</h2>
       {app ? (
-        <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger aldri noen opplysninger. Det som forlater telefonen, er anonym bruksstatistikk, det anonyme kjøpet ditt, som RevenueCat håndterer, det du sender når du rapporterer et kort, og en teknisk rapport hvis noe går galt i appen (se personvern).</p>
+        <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger aldri noen opplysninger. Kjøpet ditt er anonymt og håndteres av RevenueCat (se personvern).</p>
       ) : (
         <p>Ingenting du gjør her, kobles til deg. Det finnes ingen kontoer, ingen sporingskaker, og vi selger eller deler aldri noen opplysninger.</p>
       )}
@@ -58,6 +58,11 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         Umami gir nettleseren din en anonym besøks-id som regnes ut fra IP-adressen og nettleseren din med en hemmelig verdi som byttes jevnlig, slik at den kan
         se at sidevisninger i samme periode kommer fra samme nettleser, men ikke hvem du er.
       </p>
+      <h2>Nye kort i appen</h2>
+      <p>
+        Appen henter nye og rettede kort fra snakkespil.dk når den starter, men høyst hver sjette time per språk. Som ved ethvert besøk på et nettsted ser serveren IP-adressen din og tidspunktet. Vi sender ikke med noe om deg, favorittene dine eller kjøpet ditt.
+      </p>
+
       <h2>Rapporter et kort</h2>
       <p>
         Hvis du rapporterer et kort, får vi kortet, årsaken du valgte og kommentaren din i en e-post, som sendes via e-posttjenesten Resend.

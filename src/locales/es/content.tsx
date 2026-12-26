@@ -32,7 +32,7 @@ export function AboutText({ app = false }: { app?: boolean }) {
       </p>
       <h2>Sin cuenta y sin anuncios</h2>
       {app ? (
-        <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos datos. De tu teléfono salen estadísticas de uso anónimas, tu compra anónima, que gestiona RevenueCat, lo que envías al informar de una carta y un informe técnico si algo falla en la aplicación (consulta Privacidad).</p>
+        <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos datos. Tu compra es anónima y la gestiona RevenueCat (consulta Privacidad).</p>
       ) : (
         <p>Nada de lo que haces aquí se asocia a ti. No hay cuentas ni cookies de seguimiento, y nunca vendemos ni compartimos datos.</p>
       )}
@@ -58,6 +58,11 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         Umami da a tu navegador un identificador de visita anónimo, calculado a partir de tu dirección IP y tu
         navegador con un valor secreto que cambia con regularidad, de modo que puede ver que las páginas vistas en un mismo periodo vienen del mismo navegador, pero no quién eres.
       </p>
+      <h2>Cartas nuevas en la aplicación</h2>
+      <p>
+        Al abrirse, la aplicación descarga cartas nuevas y corregidas de snakkespil.dk, como máximo una vez cada seis horas por idioma. Como en cualquier visita a una web, el servidor ve tu dirección IP y la hora. No enviamos nada sobre ti, tus favoritos o tu compra.
+      </p>
+
       <h2>Informar sobre una carta</h2>
       <p>
         Si informas sobre una carta, recibimos la carta, el motivo que elegiste y tu comentario en un correo, que se envía a través del servicio de correo Resend.

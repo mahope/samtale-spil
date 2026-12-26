@@ -1,5 +1,6 @@
 "use client";
 
+import { useFeed } from "@/feed/useFeed";
 import { useCallback, useEffect, useState } from "react";
 import type { FavoriteQuestion } from "@/hooks/useLocalStorage";
 
@@ -13,6 +14,7 @@ export type CardTextLoader = () => Promise<ReadonlyMap<string, string>>;
  * constant: APP_BASE ? () => import(...) : null, which drops the import from website builds.
  */
 export function useCardTexts(load: CardTextLoader | null) {
+  const feed = useFeed();
   const [texts, setTexts] = useState<ReadonlyMap<string, string> | null>(null);
   useEffect(() => {
     if (!load) return;
@@ -26,9 +28,9 @@ export function useCardTexts(load: CardTextLoader | null) {
   }, [load]);
   return useCallback(
     (f: FavoriteQuestion): FavoriteQuestion => {
-      const text = texts?.get(f.id);
+      const text = feed.get(f.categoryId)?.questions.find(q => q.id === f.id)?.text ?? texts?.get(f.id);
       return text && text !== f.text ? { ...f, text } : f;
     },
-    [texts]
+    [texts, feed]
   );
 }

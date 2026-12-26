@@ -19,13 +19,16 @@ if [ "$jobs" -gt 1 ]; then
 else
   for lang in $langs; do
     echo "== app, $lang"
-    APP_BUILD=1 SITE_LOCALE="$lang" bun x next build
+    APP_BUILD=1 SITE_LOCALE="$lang" bun run build
     mv out "$tmp/$lang"
   done
 fi
 for lang in $langs; do test -f "$tmp/$lang/index.html" || { echo "no export for $lang"; exit 1; }; done
 mkdir out
-for lang in $langs; do mv "$tmp/$lang" "out/$lang"; done
+for lang in $langs; do
+  test ! -e "$tmp/$lang/content/v1"
+  mv "$tmp/$lang" "out/$lang"
+done
 rmdir "$tmp"
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/app-index.mjs out/index.html
 echo "app export ready: out/index.html and out/{${langs// /,}}/"

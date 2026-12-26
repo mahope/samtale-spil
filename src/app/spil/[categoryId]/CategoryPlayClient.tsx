@@ -1,5 +1,6 @@
 "use client";
 
+import { useFeed, useFeedReady } from "@/feed/useFeed";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { ui } from "@/locale/ui";
@@ -37,20 +38,26 @@ interface Props {
 interface Trial {
   left: number;
   exhausted: boolean;
+  canTurn: (cardId: string) => boolean;
   record: (cardId: string) => void;
 }
 
 // A new ?question (e.g. tapping today's question while this deck is open) starts a fresh game
 export default function CategoryPlayClient({ categoryId }: Props) {
+  // Re-renders when the feed changes; the card on the table is state and stays
+  useFeed();
   const question = useSearchParams().get("question") ?? "";
   const isLocked = useIsDeckLocked();
   const deckTrial = useDeckTrial(categoryId);
   // True once a trial card was turned in this visit: the deck then stays open until the person leaves
   const [sawTrial, setSawTrial] = useState(false);
   const [framed, setFramed] = useState(categoryId !== "svaere-samtaler");
+  const ready = useFeedReady();
   // (APP_BUILD is inlined, so the websites drop everything about locks and trials)
-  const locked = process.env.APP_BUILD === "1" && isLocked(categoryId);
+  const locked = process.env.APP_BUILD === "1" && isLocked(categoryId) && ready;
   useLockedDeckOpened(categoryId, locked);
+  // The apps wait for the saved card feed, so a game never starts on cards that are about to change
+  if (!ready) return <div className="filt min-h-dvh" />;
   // A paid deck whose three trial cards are used up, opened again by a link or reminder
   if (locked && deckTrial.exhausted && !sawTrial) {
     return <LockedDeck deckName={getCategory(categoryId)?.name ?? ""} unlockHref="/laas-op/?kilde=laast-bunke" backHref="/" />;
@@ -60,13 +67,14 @@ export default function CategoryPlayClient({ categoryId }: Props) {
     ? {
         left: deckTrial.left,
         exhausted: deckTrial.exhausted,
+        canTurn: deckTrial.canTurn,
         record: (cardId) => {
           setSawTrial(true);
           deckTrial.record(cardId);
         },
       }
     : null;
-  return <CategoryPlay key={question} categoryId={categoryId} trial={trial} />;
+  return <CategoryPlay key={categoryId + question} categoryId={categoryId} trial={trial} />;
 }
 
 function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
@@ -129,12 +137,14 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
 
   // Lazy initializer for isFlipped - auto-flip if we have an initial question ID
   const [isFlipped, setIsFlipped] = useState(() => {
-    return Boolean(initialQuestionId && progressLoaded && filterLoaded && category);
+    return Boolean(!trial && initialQuestionId && progressLoaded && filterLoaded && category);
   });
 
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [timerKey, setTimerKey] = useState(0); // Used to reset timer on new question
+
+  const inTrial = trial !== null;
 
   // Track if initial load has been done
   const hasInitializedRef = useRef(false);
@@ -163,7 +173,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
           const specificQuestion = category.questions.find(q => q.id === initialQuestionId);
           if (specificQuestion) {
             setCurrentQuestion(specificQuestion);
-            setIsFlipped(true);
+            if (!inTrial) setIsFlipped(true);
             return;
           }
         }
@@ -173,10 +183,15 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
         setCurrentQuestion(firstQuestion);
       }
     });
-  }, [progressLoaded, filterLoaded, category, categoryId, getCategoryProgress, difficultyFilter, pool, initialQuestionId, askedQuestionIds.length, currentQuestion]);
+  }, [progressLoaded, filterLoaded, category, categoryId, getCategoryProgress, difficultyFilter, pool, initialQuestionId, askedQuestionIds.length, currentQuestion, inTrial]);
 
   const hasTrackedStartRef = useRef(false);
   const handleFlip = useCallback(() => {
+    // A fourth card face up (after "Bland forfra" or new cards from the feed) needs the purchase
+    if (process.env.APP_BUILD === "1" && trial && !isFlipped && !joker && currentQuestion && !trial.canTurn(currentQuestion.id)) {
+      router.push("/laas-op/?kilde=fjerde-kort");
+      return;
+    }
     playFlip();
     if (!hasTrackedStartRef.current) {
       hasTrackedStartRef.current = true;
@@ -185,7 +200,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
     // A card of a locked deck turned face up uses one of the three trial cards
     if (trial && !isFlipped && !joker && currentQuestion) trial.record(currentQuestion.id);
     setIsFlipped((prev) => !prev);
-  }, [playFlip, categoryId, trial, isFlipped, joker, currentQuestion]);
+  }, [playFlip, categoryId, trial, isFlipped, joker, currentQuestion, router]);
 
   // Handle timer tick for last 5 seconds
   const handleTimerTick = useCallback((secondsLeft: number) => {
@@ -220,12 +235,15 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
     // Mark current question as answered and add to history
     if (currentQuestion) {
       markAnswered(categoryId, currentQuestion.id);
-      addToHistory({
-        id: currentQuestion.id,
-        categoryId: currentQuestion.categoryId,
-        text: currentQuestion.text,
-        depth: currentQuestion.depth,
-      });
+      // A card of a locked deck skipped face down is not listed as seen: the statistics show the text
+      if (!trial || isFlipped) {
+        addToHistory({
+          id: currentQuestion.id,
+          categoryId: currentQuestion.categoryId,
+          text: currentQuestion.text,
+          depth: currentQuestion.depth,
+        });
+      }
       // Record streak activity
       recordActivity();
     }

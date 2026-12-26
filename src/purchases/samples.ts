@@ -1,4 +1,9 @@
 /** What the purchase screen shows of the locked decks: names, card counts and a few example cards, all taken from the data */
+import type { snapshot } from "@/feed/store";
+import { FREE_DECK_IDS, isDeckLocked, LOCKED_DECK_IDS, type Unlocks } from "./entitlements";
+
+const NOT_BOUGHT: Unlocks = { selling: true, owned: false, legacy: false };
+
 export interface PaywallDeck {
   id: string;
   name: string;
@@ -19,6 +24,25 @@ interface DeckLike {
 /** The locked decks in the order given, with how many cards each has */
 export function paywallDecks(decks: readonly DeckLike[], lockedIds: ReadonlySet<string>): PaywallDeck[] {
   return decks.filter((d) => lockedIds.has(d.id)).map((d) => ({ id: d.id, name: d.name, count: d.questions.length }));
+}
+
+/**
+ * The locked list and the free count with the card feed on top: updated locked decks get their new name
+ * and card count, and added decks join the side the lock rule (entitlements.ts) puts them on.
+ */
+export function paywallWithFeed(
+  locked: readonly PaywallDeck[],
+  freeCount: number,
+  feed: ReturnType<typeof snapshot>
+): { decks: PaywallDeck[]; freeCount: number } {
+  const decks = new Map(locked.map((d) => [d.id, d]));
+  const listed = new Set<string>([...FREE_DECK_IDS, ...LOCKED_DECK_IDS]);
+  let free = freeCount;
+  for (const d of feed.values()) {
+    if (isDeckLocked(d.id, NOT_BOUGHT, feed)) decks.set(d.id, { id: d.id, name: d.name, count: d.questions.length });
+    else if (!listed.has(d.id)) free++;
+  }
+  return { decks: [...decks.values()], freeCount: free };
 }
 
 /**

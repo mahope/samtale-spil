@@ -32,7 +32,7 @@ export function AboutText({ app = false }: { app?: boolean }) {
       </p>
       <h2>Geen account, geen reclame</h2>
       {app ? (
-        <p>Niets wat je hier doet, wordt aan jou gekoppeld. Er zijn geen accounts en geen trackingcookies, en we verkopen nooit gegevens. Wat je telefoon verlaat, zijn anonieme gebruikscijfers, je anonieme aankoop, die RevenueCat verwerkt, wat je stuurt als je een kaart meldt, en een technisch rapport als er iets misgaat in de app (zie privacy).</p>
+        <p>Niets wat je hier doet, wordt aan jou gekoppeld. Er zijn geen accounts en geen trackingcookies, en we verkopen nooit gegevens. Je aankoop is anoniem en wordt verwerkt door RevenueCat (zie privacy).</p>
       ) : (
         <p>Niets wat je hier doet, wordt aan jou gekoppeld. Er zijn geen accounts en geen trackingcookies, en we verkopen of delen nooit gegevens.</p>
       )}
@@ -58,6 +58,11 @@ export function PrivacyText({ app = false }: { app?: boolean }) {
         Umami geeft je browser een anonieme bezoek-ID, berekend uit je IP-adres en browser met een geheime waarde die regelmatig wordt vervangen. Zo kan Umami zien
         dat paginaweergaven in dezelfde periode van dezelfde browser komen, maar niet wie je bent.
       </p>
+      <h2>Nieuwe kaarten in de app</h2>
+      <p>
+        De app haalt bij het starten nieuwe en verbeterde kaarten op van snakkespil.dk, hooguit eens per zes uur per taal. Zoals bij elk bezoek aan een website ziet de server je IP-adres en het tijdstip. We sturen niets over jou, je favorieten of je aankoop mee.
+      </p>
+
       <h2>Een kaart melden</h2>
       <p>
         Als je een kaart meldt, krijgen we de kaart, de reden die je koos en je opmerking per e-mail, verstuurd via de e-maildienst Resend.

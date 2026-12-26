@@ -37,7 +37,7 @@ export const ui = {
     /** Where a single card can be opened, for sharing */
     cardPath: (deckId: string, cardId: string) => `/spil/${deckId}/?question=${cardId}`,
   },
-  deck: { cards: (n: number) => `${n} kort` },
+  deck: { newBadge: "Ny", cards: (n: number) => `${n} kort` },
   groups: {
     par: "Til jer to",
     familie: "Familien",

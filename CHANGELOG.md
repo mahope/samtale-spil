@@ -7,9 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
-Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploaded to the stores yet.
+Version 2.4.0 in `package.json`, `build.gradle` and `project.pbxproj`; not uploaded to the stores yet.
 
 ### Added
+- A signed card feed for the apps: new decks and edited cards can be published from snakkespil.dk without a new store version (`docs/kortfeed.md`). The app verifies an Ed25519 signature and a SHA-256 per file, works offline on the last verified pack or the bundled cards, and marks decks added in the last 14 days as new. The websites are unchanged
+- Cards from the feed follow the same rules as the decks: free decks stay free, paid decks stay behind "Alle bunker" with three trial cards, and everyone who had 2.1.x still has every deck. The feed can never open a paid deck; it only decides for decks it adds
+- The apps remember the answered cards in every language until the deck is reset
 - Websites: "Del som billede"/"Share as image" (#103). The share button on a card opens a dialog with the card drawn as a 1080x1350 PNG, shared as a file or downloaded where the browser cannot share files. Umami event `Del-billede` with `bunke` (the deck id, never the question)
 - snakkespil.dk: pages for anniversaries, long distance and life stories under /spoergsmaal/, with 136 new questions that are not in any deck (#97)
 - snakkespil.dk/til-arbejdspladsen/: a 30-minute conversation exercise for teams with twelve cards from the colleague deck (#99)
@@ -26,6 +29,8 @@ Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploa
 - Websites: sharing a card as text and link takes one more tap, because the choice is in the same dialog. The apps share text and link at once, as before
 
 ### Fixed
+- A locked deck gave more than three free cards: after "shuffle again", or when a link or reminder opened a specific card face up
+- A card of a locked deck skipped face down no longer shows up in the statistics' latest cards
 - The timer on a card waits while a dialog is open. Before, time could run out and deal the next card, which closed the report dialog in the middle of writing
 
 ### Security

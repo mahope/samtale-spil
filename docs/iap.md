@@ -50,7 +50,7 @@ Fejl ved læsning: et tvivlsomt resultat gemmes ikke (næste opstart prøver ige
 
 ## Prøv tre kort (2.3.0)
 
-Hver låst bunke kan prøves: de **første tre kort, der vendes**, er gratis (`src/purchases/trial.ts`, `TRIAL_CARDS = 3`). Ved det fjerde kort (næste tryk på »Næste kort«) åbner købsskærmen. Låste bunker på hylderne åbner altså selve bunken og viser kun låsemærket; under kortet står, hvor mange prøvekort der er tilbage.
+Hver låst bunke kan prøves: de **første tre kort, der vendes**, er gratis (`src/purchases/trial.ts`, `TRIAL_CARDS = 3`). Ved det fjerde kort (næste tryk på »Næste kort«, eller når et fjerde kort forsøges vendt, fx efter »Bland forfra«) åbner købsskærmen. Bunker fra kortfeedet følger samme regel: indbyggede bunker efter `entitlements.ts`, nye feedbunker efter feedets `access` (`docs/kortfeed.md`). Låste bunker på hylderne åbner altså selve bunken og viser kun låsemærket; under kortet står, hvor mange prøvekort der er tilbage.
 
 - Kortene huskes pr. bunke efter kort-id i `localStorage` (`snakkespil-iap-trial`, uden præfikset `samtale-spil-`, så de ikke forveksles med grandfather-signalet). Samme kort tæller kun én gang, og de tre kommer ikke tilbage ved at forlade bunken.
 - Er de tre kort brugt, når bunken åbnes igen (link, påmindelse), vises `LockedDeck` med vej til købsskærmen. Ejere, legacy-brugere, gratis bunker og websitet berøres ikke (låsen sidder bag `APP_BUILD` og `isDeckLocked`).

@@ -2,6 +2,7 @@
  * Visual identity of each deck (category). The single source for deck colours:
  * UI, OG images and app icons all read from here.
  */
+import { snapshot } from "@/feed/store";
 import { deckMarks } from "@/locale/marks";
 
 export type DeckPattern = "prikker" | "striber" | "tern" | "zigzag" | "buer" | "ruder";
@@ -75,7 +76,9 @@ export const decks: Record<string, Deck> = {
 const FALLBACK: Deck = { bg: "#1d4a38", ink: LIGHT, pattern: "tern", mark: "?" };
 
 export function getDeck(categoryId: string): Deck {
-  const deck = decks[categoryId] ?? FALLBACK;
+  const update = snapshot().get(categoryId);
+  const deck = decks[update?.color ?? categoryId] ?? FALLBACK;
+  if (update && !decks[categoryId]) return { ...deck, mark: update.name.slice(0, 1) };
   // International sites use their own letters on the card backs (src/locales/<locale>/marks.ts)
   const mark = deckMarks[categoryId];
   return mark ? { ...deck, mark } : deck;
@@ -101,3 +104,6 @@ export function contrastRatio(a: string, b: string): number {
 export function markColorOnWhite(deck: Deck): string {
   return contrastRatio(deck.bg, "#ffffff") >= 3 ? deck.bg : DARK;
 }
+
+/** New decks must reference a palette key already shipped in the app. */
+export const feedColors: Record<string,string> = {};

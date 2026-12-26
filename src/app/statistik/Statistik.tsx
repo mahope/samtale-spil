@@ -5,7 +5,8 @@ import Link from "next/link";
 import { type ReactNode, useMemo, useState } from "react";
 import { useFavorites, useProgress, useQuestionHistory } from "@/hooks/useLocalStorage";
 import { useQuestionRatings } from "@/hooks/useQuestionRatings";
-import { categories, getCategory, getQuestionById } from "@/data/categories";
+import { useFeed } from "@/feed/useFeed";
+import { activeCategories, playHref, getCategory, getQuestionById } from "@/data/categories";
 import { getDeck } from "@/data/decks";
 import { RatingStarsDisplay } from "@/components/RatingStars";
 import { FavoritePreviewCard } from "@/components/FavoritePreviewCard";
@@ -37,7 +38,9 @@ export function Statistik({ site }: { site?: { header: ReactNode; footer: ReactN
   const [showAllHistory, setShowAllHistory] = useState(false);
 
   // Calculate statistics
+  const feed = useFeed();
   const stats = useMemo(() => {
+    const categories = activeCategories(feed);
     if (!progressLoaded || !favoritesLoaded) return null;
 
     // Total questions answered
@@ -162,7 +165,7 @@ export function Statistik({ site }: { site?: { header: ReactNode; footer: ReactN
       deepQuestionsAnswered,
       totalDaysActive: activityDates.size,
     };
-  }, [favorites, progress, progressLoaded, favoritesLoaded]);
+  }, [favorites, progress, progressLoaded, favoritesLoaded, feed]);
 
   const isLoaded = progressLoaded && favoritesLoaded && historyLoaded && ratingsLoaded;
   const hasActivity = stats && (stats.totalAnswered > 0 || favorites.length > 0);
@@ -201,7 +204,7 @@ export function Statistik({ site }: { site?: { header: ReactNode; footer: ReactN
                 return (
                   <li key={cat.id}>
                     <div className="flex items-baseline justify-between gap-3 text-[0.95rem]">
-                      <Link href={`/spil/${cat.id}/`} className="font-semibold hover:underline">
+                      <Link href={playHref(cat.id)} className="font-semibold hover:underline">
                         {cat.name}
                       </Link>
                       <span className="tabular-nums text-blaek-2">

@@ -1,5 +1,7 @@
 "use client";
 
+import { useFeed, useFeedReady } from "@/feed/useFeed";
+import { useProgress } from "@/hooks/useLocalStorage";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -36,38 +38,52 @@ interface PlayDeckProps {
 
 /** One deck on an international site: shuffled once, played card by card. Browser only. */
 export function PlayDeck(props: PlayDeckProps) {
+  const update = useFeed().get(props.deckId);
+  const ready = useFeedReady();
   const isLocked = useIsDeckLocked();
   const deckTrial = useDeckTrial(props.deckId);
   // True once a trial card was turned in this visit: the deck then stays open until the person leaves
   const [sawTrial, setSawTrial] = useState(false);
   // (APP_BUILD is inlined, so the websites drop everything about locks and trials)
-  const locked = process.env.APP_BUILD === "1" && isLocked(props.deckId);
+  const locked = process.env.APP_BUILD === "1" && isLocked(props.deckId) && ready;
   useLockedDeckOpened(props.deckId, locked);
+  // The apps wait for the saved card feed, so a game never starts on cards that are about to change
+  if (!ready) return <div className="filt min-h-dvh" />;
+  const name = update?.name ?? props.name;
   // A paid deck whose three trial cards are used up, opened again by a link or reminder
-  if (locked && deckTrial.exhausted && !sawTrial) return <LockedDeck deckName={props.name} unlockHref="/unlock/?kilde=laast-bunke" backHref="/" />;
+  if (locked && deckTrial.exhausted && !sawTrial) return <LockedDeck deckName={name} unlockHref="/unlock/?kilde=laast-bunke" backHref="/" />;
   const trial: Trial | null = locked
     ? {
         left: deckTrial.left,
         exhausted: deckTrial.exhausted,
+        canTurn: deckTrial.canTurn,
         record: (cardId) => {
           setSawTrial(true);
           deckTrial.record(cardId);
         },
       }
     : null;
-  return <PlayDeckCards {...props} trial={trial} />;
+  return <PlayDeckCards {...props} key={props.deckId} name={name} questions={update?.questions ?? props.questions} trial={trial} />;
 }
 
 /** The three trial cards of a locked deck (the apps only; null on websites and for decks that are open) */
 interface Trial {
   left: number;
   exhausted: boolean;
+  canTurn: (cardId: string) => boolean;
   record: (cardId: string) => void;
 }
 
-function PlayDeckCards({ deckId, name, sharePath, backHref, questions, jokers = true, trial }: PlayDeckProps & { trial: Trial | null }) {
+function PlayDeckCards({ deckId, name, sharePath, backHref, questions: latest, jokers = true, trial }: PlayDeckProps & { trial: Trial | null }) {
+  // A feed update during a game takes effect the next time the deck is opened, so the card on the table stays
+  const [questions] = useState(latest);
   const router = useRouter();
-  const [pile, setPile] = useState(() => shuffle(questions));
+  const { getCategoryProgress, markAnswered, resetCategory } = useProgress();
+  const [pile, setPile] = useState(() => {
+    const saved = new Set(process.env.APP_BUILD === "1" ? getCategoryProgress(deckId).answeredIds : []);
+    const remaining = questions.filter(q => !saved.has(q.id));
+    return shuffle(remaining.length ? remaining : questions);
+  });
   const [at, setAt] = useState<DeckTurn>({ pos: 0, turn: 0 });
   const [isFlipped, setIsFlipped] = useState(false);
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -87,6 +103,11 @@ function PlayDeckCards({ deckId, name, sharePath, backHref, questions, jokers = 
 
   const next = () => {
     if (needsPurchase()) return;
+    if (!joker && process.env.APP_BUILD === "1") {
+      // A completed round stays recorded until the next round starts.
+      if (at.pos === 0 && pile.length === questions.length) resetCategory(deckId);
+      markAnswered(deckId, card.id);
+    }
     if (at.turn === 0) track("Spil startet", { kategori: deckId });
     setIsFlipped(false);
     const step = stepDeck(at, pile.length, jokerOn, deckId);
@@ -102,10 +123,11 @@ function PlayDeckCards({ deckId, name, sharePath, backHref, questions, jokers = 
       deckId={deckId}
       title={name}
       backHref={backHref}
-      answered={at.pos}
-      total={pile.length}
+      answered={questions.length - pile.length + at.pos}
+      total={questions.length}
       onReset={() => {
         if (needsPurchase()) return;
+        if (process.env.APP_BUILD === "1") resetCategory(deckId);
         setPile(shuffle(questions));
         setAt({ pos: 0, turn: 0 });
         setIsFlipped(false);
@@ -121,7 +143,14 @@ function PlayDeckCards({ deckId, name, sharePath, backHref, questions, jokers = 
             isFlipped={isFlipped}
             onFlip={() => {
               // A card of a locked deck turned face up uses one of the three trial cards (jokers are not deck cards)
-              if (trial && !isFlipped && !joker) trial.record(card.id);
+              if (process.env.APP_BUILD === "1" && trial && !isFlipped && !joker) {
+                // A fourth card face up (after "shuffle again" or new cards from the feed) needs the purchase
+                if (!trial.canTurn(card.id)) {
+                  router.push("/unlock/?kilde=fjerde-kort");
+                  return;
+                }
+                trial.record(card.id);
+              }
               setIsFlipped((f) => !f);
             }}
             isFavorite={isFavorite(card.id)}
