@@ -97,7 +97,8 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: zulu
-          java-version: "21.0.13+2"
+          # The build setup-java v4 called 21.0.13+2 (zulu21.54.201, jdk21.0.13.1)
+          java-version: "21.0.13+1.2"
 
       # Gradle distribution and dependencies: lower-case week key, so each runner saves at most once a week per Gradle
       # change (setup-java's own cache key has an upper-case "Linux" and is saved again on every run)
