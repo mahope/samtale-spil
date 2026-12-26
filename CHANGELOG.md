@@ -10,6 +10,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploaded to the stores yet.
 
 ### Added
+- Apps (Danish), switched off: "Arbejdspladspakken", a separate one-time purchase with four new decks for team meetings (120 cards), with its own RevenueCat entitlement `arbejdsplads` (#148). Nothing is shown or sold until `WORK_PACK_LIVE` is set; the steps are in the README
 - Websites: "Del som billede"/"Share as image" (#103). The share button on a card opens a dialog with the card drawn as a 1080x1350 PNG, shared as a file or downloaded where the browser cannot share files. Umami event `Del-billede` with `bunke` (the deck id, never the question)
 - snakkespil.dk: pages for anniversaries, long distance and life stories under /spoergsmaal/, with 136 new questions that are not in any deck (#97)
 - snakkespil.dk/til-arbejdspladsen/: a 30-minute conversation exercise for teams with twelve cards from the colleague deck (#99)
