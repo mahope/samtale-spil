@@ -16,7 +16,7 @@
         "@capacitor/share": "^8.0.3",
         "@capacitor/splash-screen": "^8.0.2",
         "@capacitor/status-bar": "^8.0.4",
-        "@revenuecat/purchases-capacitor": "15.5.0",
+        "@revenuecat/purchases-capacitor": "15.0.0",
         "@sentry/capacitor": "4.6.0",
         "@sentry/react": "10.76.2",
         "motion": "^14.4.0",
@@ -322,9 +322,9 @@
 
     "@prettier/plugin-xml": ["@prettier/plugin-xml@2.2.0", "", { "dependencies": { "@xml-tools/parser": "^1.0.11", "prettier": ">=2.4.0" } }, "sha512-UWRmygBsyj4bVXvDiqSccwT1kmsorcwQwaIy30yVh8T+Gspx4OlC0shX1y+ZuwXZvgnafmpRYKks0bAu9urJew=="],
 
-    "@revenuecat/purchases-capacitor": ["@revenuecat/purchases-capacitor@15.5.0", "", { "dependencies": { "@revenuecat/purchases-typescript-internal-esm": "22.2.0" }, "peerDependencies": { "@capacitor/core": ">=8.0.0" } }, "sha512-/NT2/NcVIvrZEm+D9faO8oa5X10TK5eSu/Y9tR6uBGt+5ac5Nj0dfPQn7nFFvaYsUfygUMNjdNGDrNqGH5YbdA=="],
+    "@revenuecat/purchases-capacitor": ["@revenuecat/purchases-capacitor@15.0.0", "", { "dependencies": { "@revenuecat/purchases-typescript-internal-esm": "21.0.0" }, "peerDependencies": { "@capacitor/core": ">=8.0.0" } }, "sha512-UHoLhkBSZvTsr0G4cXTTlLBxu8hAVhp8oavlX2xdqunG8puCTMUguaN52LrQgfYSh/y6+cZvnH187NCRc2ZhFA=="],
 
-    "@revenuecat/purchases-typescript-internal-esm": ["@revenuecat/purchases-typescript-internal-esm@22.2.0", "", {}, "sha512-wyjSq8Vj4c+VipthW3oQ3pjz33fFR2ORgA/T3/wdCRLArOzT8CrSYHulw3kjZ2j0xYFdixJv/DDD9eMLzzJVLA=="],
+    "@revenuecat/purchases-typescript-internal-esm": ["@revenuecat/purchases-typescript-internal-esm@21.0.0", "", {}, "sha512-v+oMVu4FeZkS4P8z9lMAgzgHbLMUdF784Otd1vrzl7ky3/A5ho1D3plNhEGwD77N1TJIBPoXURCca4TY0Ib/eQ=="],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.2.19", "", { "os": "android", "cpu": "arm" }, "sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A=="],
 
