@@ -27,6 +27,8 @@
 # RevenueCat's Capacitor plugin (found by reflection like the plugins above) and its hybrid layer; the billing library ships its own consumer rules
 -keep class com.revenuecat.purchases.capacitor.** { *; }
 -keep class com.revenuecat.purchases.hybridcommon.** { *; }
+# Sentry's Capacitor plugin (error reports, src/lib/fejl.ts); the Android SDK ships its own consumer rules
+-keep class io.sentry.capacitor.** { *; }
 -keep class dk.snakkespil.app.** { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
 -keepclassmembers class * {

@@ -16,7 +16,7 @@ function setup(over: Partial<PurchaseGateway> = {}, saved: Record<string, string
   let push: (active: boolean) => void = () => {};
   const gateway: PurchaseGateway = {
     kind: "store",
-    getPrice: async () => "299,00 kr.",
+    getPrice: async () => "49,00 kr.",
     purchase: async () => "purchased",
     restore: async () => false,
     ownership: async () => ({ owned: false, originalAppVersion: "1369" }),
@@ -39,10 +39,10 @@ describe("the workplace pack is locked without its entitlement and open with it"
     const { store } = setup({}, { "samtale-spil-favorites": "[]", "snakkespil-iap-legacy": "1", "snakkespil-iap-owned": "1" });
     expect(store.getState().active).toBe(false);
     await store.start();
-    expect(store.getState()).toMatchObject({ active: false, selling: true, offered: true, price: "299,00 kr." });
+    expect(store.getState()).toMatchObject({ active: false, selling: true, offered: true, price: "49,00 kr." });
   });
 
-  it("is open when the store says the subscription is active, and remembers it", async () => {
+  it("is open when the store says the pack is owned, and remembers it", async () => {
     const { store, data } = setup({ ownership: async () => ({ owned: true, originalAppVersion: null }) });
     await store.start();
     expect(store.getState().active).toBe(true);
@@ -55,7 +55,7 @@ describe("the workplace pack is locked without its entitlement and open with it"
     expect(store.getState()).toMatchObject({ active: false, selling: false, ready: true });
   });
 
-  it("locks again when the subscription has run out", async () => {
+  it("locks again after a refund", async () => {
     const { store, data } = setup({}, { [IAP_WORK_KEY]: "1" });
     expect(store.getState().active).toBe(true);
     await store.start();
@@ -63,13 +63,13 @@ describe("the workplace pack is locked without its entitlement and open with it"
     expect(data.get(IAP_WORK_KEY)).toBe("0");
   });
 
-  it("keeps a subscriber's decks open when the store cannot be reached", async () => {
+  it("keeps an owner's decks open when the store cannot be reached", async () => {
     const { store } = setup({ ownership: async () => null, getPrice: async () => Promise.reject(new Error("offline")) }, { [IAP_WORK_KEY]: "1" });
     await store.start();
     expect(store.getState()).toMatchObject({ active: true, offered: true, price: null });
   });
 
-  it("follows a renewal or an expiry while the app is open", async () => {
+  it("follows a purchase on another phone or a refund while the app is open", async () => {
     const { store, push } = setup();
     await store.start();
     push(true);
@@ -78,7 +78,7 @@ describe("the workplace pack is locked without its entitlement and open with it"
     expect(store.getState().active).toBe(false);
   });
 
-  it("hides the offer when the subscription is not set up in the store", async () => {
+  it("hides the offer when the product is not set up in the store", async () => {
     const { store } = setup({ getPrice: async () => null });
     await store.start();
     expect(store.getState().offered).toBe(false);
@@ -104,7 +104,7 @@ describe("buying and restoring the workplace pack", () => {
     }
   });
 
-  it("restores an active subscription, says so when there is none, and survives a store error", async () => {
+  it("restores a purchase, says so when there is none, and survives a store error", async () => {
     const found = setup({ restore: async () => true });
     await found.store.start();
     await found.store.restore();
@@ -148,10 +148,10 @@ describe("the two purchases do not open each other", () => {
     expect((await (await gatewayFor(work, ALLE)).ownership())?.owned).toBe(false);
   });
 
-  it("asks for the yearly package of its own offering", async () => {
+  it("asks for the lifetime package of its own offering", async () => {
     const { sdk, getPackage } = sdkFor(info());
     await (await gatewayFor(sdk, WORK)).getPrice();
-    expect(getPackage).toHaveBeenCalledWith("arbejdsplads", "$rc_annual");
+    expect(getPackage).toHaveBeenCalledWith("arbejdsplads", "$rc_lifetime");
   });
 });
 

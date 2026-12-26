@@ -4,11 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { AppRow, AppSection } from "@/components/app/AppList";
 import { DeckBack } from "@/components/deck/DeckParts";
-import { PLAY_PACKAGE } from "@/config/stores";
-import { nativePlatform, openExternal, tap } from "@/lib/platform";
+import { tap } from "@/lib/platform";
 import { notePurchaseUi } from "@/lib/review";
 import { WORK_EVENTS } from "@/purchases/events";
-import { WORK_PRODUCT_ID } from "@/purchases/products";
 import type { PurchaseNotice } from "@/purchases/store";
 import { getWorkPackStore, useWorkPack } from "@/purchases/workPackAccess";
 import { track } from "@/utils/track";
@@ -28,25 +26,16 @@ const NOTICE: Record<PurchaseNotice, string> = {
   cancelled: "Købet blev afbrudt. Du er ikke blevet trukket.",
   pending: "Købet afventer godkendelse. Bunkerne åbner, når det er gennemført.",
   failed: "Købet lykkedes ikke. Prøv igen om lidt.",
-  unavailable: "Abonnementet er ikke tilgængeligt lige nu. Prøv igen senere.",
-  restored: "Dit abonnement er fundet. Bunkerne er åbne.",
-  "nothing-to-restore": "Vi fandt intet aktivt abonnement på denne konto.",
+  unavailable: "Pakken er ikke tilgængelig lige nu. Prøv igen senere.",
+  restored: "Dit køb er fundet. Bunkerne er åbne.",
+  "nothing-to-restore": "Vi fandt intet køb af pakken på denne konto.",
   "restore-failed": "Det lykkedes ikke at gendanne. Tjek forbindelsen, og prøv igen.",
 };
-
-/** Apple's standard licence agreement, which the app uses; Apple requires the link next to a subscription */
-const APPLE_TERMS = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
-
-const manageUrl = () =>
-  nativePlatform() === "android"
-    ? `https://play.google.com/store/account/subscriptions?sku=${WORK_PRODUCT_ID}&package=${PLAY_PACKAGE}`
-    : "https://apps.apple.com/account/subscriptions";
 
 const primary =
   "app-press inline-flex min-h-12 w-full items-center justify-center rounded-full bg-bord px-6 font-bold text-white disabled:opacity-60 dark:bg-kridt dark:text-kridt-blaek android:rounded-lg";
 const secondary =
   "app-press inline-flex min-h-12 w-full items-center justify-center rounded-full px-6 font-semibold ring-1 ring-streg disabled:opacity-60 android:rounded-lg android:ring-blaek-2/50";
-const textLink = "inline-flex min-h-11 items-center underline underline-offset-4";
 
 export function WorkPackScreen({ decks }: { decks: WorkPackDeck[] }) {
   const state = useWorkPack();
@@ -92,11 +81,6 @@ export function WorkPackScreen({ decks }: { decks: WorkPackDeck[] }) {
         <div className="px-4">
           <HowTo />
           {status}
-          {state.selling && (
-            <button type="button" data-ripple className={`mt-6 ${secondary}`} onClick={() => openExternal(manageUrl())}>
-              Administrér abonnementet
-            </button>
-          )}
         </div>
       </div>
     );
@@ -127,11 +111,8 @@ export function WorkPackScreen({ decks }: { decks: WorkPackDeck[] }) {
           <>
             {state.price && (
               <p>
-                <span className="block text-2xl font-bold">{state.price} om året</span>
-                <span className="mt-1 block text-[15px] leading-snug text-blaek-2">
-                  Abonnementet varer et år og fornyes automatisk, indtil du opsiger det. Opsig senest 24 timer før fornyelsen i{" "}
-                  {nativePlatform() === "android" ? "Google Play" : "App Store"} under dine abonnementer.
-                </span>
+                <span className="block text-2xl font-bold">{state.price}</span>
+                <span className="mt-1 block text-[15px] leading-snug text-blaek-2">Engangskøb. Intet abonnement og ingen fornyelse.</span>
               </p>
             )}
             <button
@@ -144,7 +125,7 @@ export function WorkPackScreen({ decks }: { decks: WorkPackDeck[] }) {
                 void store?.buy();
               }}
             >
-              {state.busy === "buying" ? "Et øjeblik" : "Start abonnement"}
+              {state.busy === "buying" ? "Et øjeblik" : "Køb pakken"}
             </button>
             {!state.price && <p className="text-[15px] text-blaek-2">Prisen kan ikke hentes lige nu. Prøv igen om lidt.</p>}
             <button
@@ -161,24 +142,19 @@ export function WorkPackScreen({ decks }: { decks: WorkPackDeck[] }) {
             </button>
           </>
         ) : (
-          state.ready && <p className="text-[15px] leading-snug text-blaek-2">Abonnementet kan ikke købes i denne udgave af appen.</p>
+          (state.ready || !store) && <p className="text-[15px] leading-snug text-blaek-2">Pakken kan ikke købes i denne udgave af appen.</p>
         )}
       </div>
       {status}
 
       <p className="mt-5 text-[15px] leading-snug text-blaek-2">
-        Arbejdspladspakken er et særskilt abonnement og er ikke en del af engangskøbet Alle bunker. Resten af appen er uændret, hvis du ikke køber.
+        Arbejdspladspakken er et særskilt engangskøb og er ikke en del af Alle bunker. Resten af appen er uændret, hvis du ikke køber.
       </p>
       <HowTo />
-      <p className="mt-4 flex flex-wrap gap-x-5 text-[15px]">
-        <Link href="/privatliv/" className={textLink}>
+      <p className="mt-4 text-[15px]">
+        <Link href="/privatliv/" className="inline-flex min-h-11 items-center underline underline-offset-4">
           Privatliv
         </Link>
-        {nativePlatform() !== "android" && (
-          <button type="button" className={textLink} onClick={() => openExternal(APPLE_TERMS)}>
-            Vilkår for brug
-          </button>
-        )}
       </p>
     </div>
   );

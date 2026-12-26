@@ -9,6 +9,11 @@ vi.mock("@/purchases/workPackAccess", () => ({
   useWorkPack: () => state,
   getWorkPackStore: () => ({ buy, restore: vi.fn(), loadPrice: vi.fn(), clearNotice: vi.fn() }),
 }));
+const live = vi.hoisted(() => ({ on: true }));
+vi.mock("@/purchases/products", async (original) => {
+  const real = await original<typeof import("@/purchases/products")>();
+  return { ...real, get WORK_PACK_LIVE() { return live.on; } };
+});
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }), usePathname: () => "/arbejdsplads/" }));
 
 import { WorkPackPriceNote, WorkPackRow } from "@/app/arbejdsplads/WorkPackRow";
@@ -24,17 +29,18 @@ afterEach(() => {
   cleanup();
   buy.mockClear();
   state = INITIAL_WORK_STATE;
+  live.on = true;
 });
 
 describe("a deck of the workplace pack", () => {
-  it("shows the lock and not a single card without the subscription, also when opened by its address", () => {
+  it("shows the lock and not a single card without the purchase, also when opened by its address", () => {
     const { container } = render(<WorkDeck deckId={deck.id} name={deck.name} questions={deck.questions} />);
     expect(screen.getByRole("heading").textContent).toContain("hører til Arbejdspladspakken");
     expect(hrefs()).toContain("/arbejdsplads");
     for (const q of deck.questions) expect(container.textContent).not.toContain(q.text);
   });
 
-  it("deals the cards with the subscription", () => {
+  it("deals the cards with the purchase", () => {
     state = { ...INITIAL_WORK_STATE, active: true };
     const { container } = render(<WorkDeck deckId={deck.id} name={deck.name} questions={deck.questions} />);
     expect(deck.questions.some((q) => container.textContent!.includes(q.text))).toBe(true);
@@ -51,34 +57,33 @@ describe("a deck of the workplace pack", () => {
 });
 
 describe("the screen of the workplace pack", () => {
-  it("offers the subscription at the store's price, with the renewal terms, and links to no deck", () => {
-    state = { ...INITIAL_WORK_STATE, ready: true, selling: true, price: "299,00 kr." };
+  it("offers a one-time purchase at the store's price and links to no deck", () => {
+    state = { ...INITIAL_WORK_STATE, ready: true, selling: true, price: "49,00 kr." };
     const { container } = render(<WorkPackScreen decks={screenDecks} />);
-    expect(container.textContent).toContain("299,00 kr. om året");
-    expect(container.textContent).toContain("fornyes automatisk");
+    expect(container.textContent).toContain("49,00 kr.");
+    expect(container.textContent).toContain("Engangskøb. Intet abonnement");
     expect(screen.getByRole("button", { name: "Gendan køb" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Vilkår for brug" })).toBeTruthy();
     expect(hrefs()).toEqual(["/privatliv"]);
-    fireEvent.click(screen.getByRole("button", { name: "Start abonnement" }));
+    fireEvent.click(screen.getByRole("button", { name: "Køb pakken" }));
     expect(buy).toHaveBeenCalledOnce();
   });
 
   it("cannot be bought before the store has given a price", () => {
     state = { ...INITIAL_WORK_STATE, ready: true, selling: true };
     render(<WorkPackScreen decks={screenDecks} />);
-    expect(screen.getByRole("button", { name: "Start abonnement" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Køb pakken" })).toHaveProperty("disabled", true);
   });
 
-  it("links to every deck for a subscriber and offers nothing", () => {
+  it("links to every deck for an owner and offers nothing", () => {
     state = { ...INITIAL_WORK_STATE, ready: true, selling: true, active: true };
     render(<WorkPackScreen decks={screenDecks} />);
     expect(hrefs()).toEqual(workDecks.map((d) => `/spil/arbejdsplads/${d.id}`));
-    expect(screen.queryByRole("button", { name: "Start abonnement" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Køb pakken" })).toBeNull();
   });
 });
 
 describe("the row on the Spil and Mere tabs", () => {
-  it("is hidden when the store does not have the subscription, but never for a subscriber", () => {
+  it("is hidden when the store does not have the pack, but never for an owner", () => {
     state = { ...INITIAL_WORK_STATE, ready: true, selling: true, offered: false };
     const { rerender } = render(<WorkPackRow />);
     expect(hrefs()).toEqual([]);
@@ -87,11 +92,23 @@ describe("the row on the Spil and Mere tabs", () => {
     expect(hrefs()).toEqual(["/arbejdsplads"]);
   });
 
-  it("takes the sentence about the subscription with it on the Mere tab", () => {
+  it("takes the sentence about the pack with it on the Mere tab", () => {
     const { container, rerender } = render(<WorkPackPriceNote />);
-    expect(container.textContent).toContain("Arbejdspladspakken er et abonnement");
+    expect(container.textContent).toContain("Arbejdspladspakken er et særskilt engangskøb");
     state = { ...INITIAL_WORK_STATE, ready: true, selling: true, offered: false };
     rerender(<WorkPackPriceNote />);
     expect(container.textContent).toBe("");
+  });
+
+  it("shows nothing at all while the pack is switched off, even for someone who owns it", () => {
+    live.on = false;
+    state = { ...INITIAL_WORK_STATE, ready: true, selling: true, active: true, price: "49,00 kr." };
+    const { container } = render(
+      <>
+        <WorkPackRow />
+        <WorkPackPriceNote />
+      </>
+    );
+    expect(container.innerHTML).toBe("");
   });
 });

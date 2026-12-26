@@ -17,6 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The repo is public: no secrets in tracked files. Uses only the runner's python3 (nothing downloaded);
+      # prints path:line:rule, never the value. Harmless matches are allowlisted per file in .gitleaks.toml.
+      - name: Secret scan
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+          python3 scripts/secret-scan.py
+
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -50,6 +58,7 @@ jobs:
             echo "old github.io URLs in export"; exit 1
           fi
           # play screens stay out of the index, content pages stay in
+          for t in parforhold familie venner boern kollegaer foerste-date; do test -f "out/spoergsmaal/$t/index.html" || { echo "redirect target $t missing"; exit 1; }; done
           grep -q 'name="robots" content="noindex' out/spil/parforhold/index.html || { echo "play screen is indexable"; exit 1; }
           if grep -q 'name="robots" content="noindex' out/spoergsmaal/parforhold/index.html; then echo "landing page is noindex"; exit 1; fi
           # the landing page carries the questions in its HTML
@@ -63,6 +72,32 @@ jobs:
             n=$(grep -o '<li class="flex gap-4' "$f" | wc -l)
             [ "$n" -ge 20 ] || { echo "$f lists only $n cards"; exit 1; }
           done
+          # JSON-LD on sample pages parses, keeps the breadcrumb and adds CollectionPage + ItemList
+          node scripts/check-jsonld.mjs out/spoergsmaal/parforhold/index.html out/spoergsmaal/kaeresten/index.html out/lege/julelege/index.html
+          # season pages (#42): sitemap, self-canonical, indexable, no "spørgsmål til jul" in title, game text in HTML
+          for p in julelege julefrokost-lege nytaarslege selskabslege-ved-bordet; do
+            f="out/lege/$p/index.html"
+            grep -q "<loc>https://snakkespil.dk/lege/$p/</loc>" out/sitemap.xml || { echo "/lege/$p/ is not in the sitemap"; exit 1; }
+            grep -q "rel=\"canonical\" href=\"https://snakkespil.dk/lege/$p/\"" "$f" || { echo "/lege/$p/ has no self-canonical"; exit 1; }
+            if grep -q 'name="robots" content="noindex' "$f"; then echo "/lege/$p/ is noindex"; exit 1; fi
+            if grep -oE '<title>[^<]*' "$f" | grep -qi 'spørgsmål til jul'; then echo "/lege/$p/ title contains 'spørgsmål til jul'"; exit 1; fi
+            case "$p" in
+              julelege) t="Julelege for hele familien: lege og kort til juleaften"; h="Julelege for hele familien" ;;
+              julefrokost-lege) t="Julefrokost-lege: lege der får alle til at snakke"; h="Julefrokost-lege" ;;
+              nytaarslege) t="Nytårslege: lege og spørgsmål til nytårsaften"; h="Nytårslege" ;;
+              selskabslege-ved-bordet) t="Sjove selskabslege ved bordet uden forberedelse"; h="Sjove selskabslege ved bordet" ;;
+            esac
+            grep -oE "<title>[^<]*" "$f" | grep -qF "$t" || { echo "/lege/$p/ title is not '$t'"; exit 1; }
+            grep -oE '<h1[^>]*>[^<]*' "$f" | grep -qF "$h" || { echo "/lege/$p/ h1 does not start with '$h'"; exit 1; }
+            c=$(grep -o '<li class="flex gap-4' "$f" | wc -l)
+            [ "$c" -le 40 ] || { echo "/lege/$p/ lists $c cards (max 40)"; exit 1; }
+            grep -q 'href="/lege/'"$p"'/kort/"' "$f" || { echo "/lege/$p/ has no play button"; exit 1; }
+          done
+          # linked from named deck pages, and linking back
+          grep -q 'href="/lege/julelege/"' out/spoergsmaal/hoejtider/index.html || { echo "hoejtider does not link julelege"; exit 1; }
+          grep -q 'href="/lege/julefrokost-lege/"' out/spoergsmaal/kollegaer/index.html || { echo "kollegaer does not link julefrokost-lege"; exit 1; }
+          grep -q 'href="/spoergsmaal/hoejtider/"' out/lege/julelege/index.html || { echo "julelege does not link hoejtider"; exit 1; }
+          grep -q 'href="/spoergsmaal/kollegaer/"' out/lege/julefrokost-lege/index.html || { echo "julefrokost-lege does not link kollegaer"; exit 1; }
           # daily question and generator carry their cards in the HTML
           for p in dagens-spoergsmaal generator; do
             n=$(grep -o 'data-kort="true"' "out/$p/index.html" | wc -l)
@@ -152,14 +187,6 @@ jobs:
           grep -rqE '"adult-[0-9]+"' out/ || { echo "guard finds no adult cards in the web build"; exit 1; }
           # the dares (hot-N) belong to the Snakkespil 18+ app only (issue #57)
           if grep -rqE '"hot-[0-9]+"' out/; then echo "18+-app dares in the web build"; exit 1; fi
-      - name: The workplace page sells the pack without giving it away
-        run: |
-          set -euo pipefail
-          f=out/arbejdsplads/index.html
-          grep -q 'rel="canonical" href="https://snakkespil.dk/arbejdsplads/"' "$f" || { echo "/arbejdsplads/ has no canonical"; exit 1; }
-          grep -q 'ct=arbejdsplads' "$f" || { echo "/arbejdsplads/ has no store link"; exit 1; }
-          # paid cards are in the app only; the page writes out a few of them without ids
-          if grep -rqE 'atryg-[0-9]|astart-[0-9]|aeval-[0-9]|atrivsel-[0-9]' out/; then echo "cards of the workplace pack in the web build"; exit 1; fi
       - name: App promotion has live store links, no "coming soon", app links and a QR code
         run: |
           set -euo pipefail
@@ -181,6 +208,21 @@ jobs:
           $S rm -f /etc/nginx/sites-enabled/default
           $S cp deploy/nginx.conf /etc/nginx/conf.d/default.conf
           $S nginx -t
+      - name: Verify nginx redirects
+        run: |
+          set -euo pipefail
+          S=""; command -v sudo >/dev/null && S="sudo"
+          $S nginx
+          trap '$S nginx -s stop' EXIT
+          for i in 1 2 3 4 5; do curl -s -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
+          # every alias must answer 301 and point at a page that exists in the export
+          for pair in til-par:parforhold par:parforhold til-familien:familie venner-spoergsmaal:venner; do
+            from=${pair%%:*}; to=${pair##*:}
+            for suffix in "" "/"; do
+              out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://127.0.0.1:3000/spoergsmaal/$from$suffix")
+              [ "$out" = "301 http://127.0.0.1:3000/spoergsmaal/$to/" ] || { echo "/spoergsmaal/$from$suffix: $out"; exit 1; }
+            done
+          done
 
   app:
     runs-on: ubuntu-latest
@@ -229,9 +271,6 @@ jobs:
           for p in mere indstillinger privatliv favoritter dagens-spoergsmaal spil/parforhold multiplayer; do
             test -f "out/da/$p/index.html" || { echo "missing /da/$p/ in the app"; exit 1; }
           done
-          # the workplace pack: the screen, and its decks (the same pattern the website must not contain)
-          test -f out/da/arbejdsplads/index.html && test -f out/da/spil/arbejdsplads/arbejde-tryghed/index.html || { echo "the workplace pack is missing in the app"; exit 1; }
-          grep -rqE 'atryg-[0-9]' out/da/ || { echo "guard finds no workplace cards in the app build"; exit 1; }
           test ! -e out/da/spoergsmaal && test ! -e out/da/guide || { echo "website pages leaked into the app build"; exit 1; }
           grep -q '>English<' out/da/mere/index.html || { echo "no language switch on Mere"; exit 1; }
           bun run check:links out/da --base /da

@@ -20,21 +20,15 @@ export interface StoreProduct {
 export const ALLE: StoreProduct = { entitlementId: ALLE_ENTITLEMENT_ID, offeringId: ALLE_OFFERING_ID, packageId: ALLE_PACKAGE_ID };
 
 /**
- * "Arbejdspladspakken" (#148): an auto-renewing yearly subscription with its own entitlement. It is separate
- * from "Alle bunker": neither purchase opens the other. The same product id is used in App Store Connect,
- * Google Play (with one base plan) and RevenueCat (README, "Workplace pack").
+ * "Arbejdspladspakken" (#148): a one-time purchase with its own entitlement. It is separate from "Alle bunker":
+ * neither purchase opens the other. The same product id is used in App Store Connect, Google Play and
+ * RevenueCat (README, "Workplace pack").
  */
-export const WORK_PRODUCT_ID = "snakkespil_arbejdsplads_aar";
-export const WORK_PLAY_BASE_PLAN_ID = "aarlig";
-export const WORK: StoreProduct = { entitlementId: "arbejdsplads", offeringId: "arbejdsplads", packageId: "$rc_annual" };
+export const WORK_PRODUCT_ID = "snakkespil_arbejdsplads";
+export const WORK: StoreProduct = { entitlementId: "arbejdsplads", offeringId: "arbejdsplads", packageId: "$rc_lifetime" };
 /**
- * The price Mads decided (#106), in kroner a year: for the website's text and for setting up the stores.
- * The app never shows this number, only the store's own price.
- */
-export const WORK_PRICE_KR = 299;
-/**
- * Set to true once an app version with the pack is live in both stores. Until then /arbejdsplads/ on the
- * website is noindex and nothing links to it, so nobody is sent to an app that cannot sell the pack.
+ * Off: the app does not show or sell the pack and never asks the store about it. Turn it on only after the
+ * steps in README, "Switching it on".
  */
 export const WORK_PACK_LIVE: boolean = false;
 

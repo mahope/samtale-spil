@@ -1,6 +1,6 @@
 # Snakkespil
 
-Free Danish conversation cards for couples, families, friends and colleagues. Draw a card, read the question out loud, talk. The website is free; the apps have a free core, an optional one-time purchase (see "In-app purchase") and an optional subscription for workplaces (see "Workplace pack").
+Free Danish conversation cards for couples, families, friends and colleagues. Draw a card, read the question out loud, talk. The website is free; the apps have a free core and one optional one-time purchase (see "In-app purchase").
 
 Live at **https://snakkespil.dk**.
 
@@ -9,12 +9,14 @@ Live at **https://snakkespil.dk**.
 - About 2,700 cards in 35 decks grouped by audience (couples, family, friends, school, scouts, deep talks) plus an 18+ deck on the website and in the separate Snakkespil 18+ app; counts are derived from `src/data/`
 - Card types: question, task, point-at, never-have-I-ever and joker (`src/data/cardTypes.ts`), and a "family friendly" filter
 - Play screen per deck, "shuffle all", pass-the-phone, Trappen, Aftensmad, Året der gik, Gæt svaret (secret answers and points), "Spørg videre" follow-ups and your own question sets
-- Server-rendered pages for search: decks and curated pages under `/spoergsmaal/`, party games under `/lege/`, guides under `/guide/`, `/dagens-spoergsmaal/` and `/generator/`
+- Server-rendered pages for search: decks and curated pages under `/spoergsmaal/`, party games under `/lege/`, guides under `/guide/`, `/til-arbejdspladsen/`, `/dagens-spoergsmaal/` and `/generator/`
 - Free print-yourself PDFs for every deck under `/print/`, built at export time (`src/lib/printPdf.ts`)
+- "Del som billede" on the websites: the share button on a card opens a dialog with the card drawn as a 1080x1350 PNG in the deck's colour and pattern (`src/lib/cardImage.ts`, `ShareCardDialog`), shared as a file where the browser can and downloaded otherwise; text and link are still there. The apps share text and link only, because their share plugin cannot take the image. Phone tests and their status: `docs/del-som-billede.md`
 - "Rapportér" on every card and a public stats page (`/statistik/samlet/`), served by the Cloudflare Worker in `worker/`
-- The iOS and Android apps are free to play with 14 decks and every game mode; one one-time purchase, "Alle bunker", opens the other 22 decks (see "In-app purchase"). A separate yearly subscription, "Arbejdspladspakken", has four decks for team meetings (see "Workplace pack")
+- The iOS and Android apps are free to play with 14 decks and every game mode; one one-time purchase, "Alle bunker", opens the other 22 decks (see "In-app purchase").
 - No accounts and no cookies: favourites, progress and custom questions live in `localStorage`
 - Cookieless analytics with self-hosted Umami (stats.mahoje.dk): `src/utils/track.ts` sends the custom events, `data-before-send` strips query strings from every pageview (`src/config/headScripts.ts`)
+- Error reports from the apps only (`src/lib/fejl.ts`, `@sentry/capacitor` with `@sentry/react`) to our own server, fejlspor.mahoje.dk; see "Error reports"
 - Installable PWA and native iOS/Android apps (Capacitor) built from the same export; the Snakkespil app holds Danish and English (Goodtalk) in one build and leaves out the 18+ deck; `APP_VARIANT=voksen` builds the separate Snakkespil 18+ app (adult and couple decks only, behind an age check)
 
 ## Stack
@@ -56,9 +58,27 @@ bun run build      # static export to out/
 
 Bun is pinned to 1.5.0 (`packageManager`, `setup-bun` in `.forgejo/workflows/*.yml`, and `oven/bun:1.5.0-alpine` with its digest in the `Dockerfile`). Bun only installs dependencies and runs scripts here; Next, eslint, tsc and vitest still run on Node. No process in this repo runs under Bun at runtime (the site is static files served by nginx, the API is a Cloudflare Worker), so there is no AOT build (`bun build --compile --aot`). Exit plan: set the three pins back to 1.4.4 and run `bun install --lockfile-only`. Details: `docs/bun-1.5-aot-maaling.md`.
 
-CI (`.forgejo/workflows/ci.yml`) runs as three parallel jobs (`checks`, `app`, `variants`) plus a gate job named `check`, which is the required status check and fails unless all three succeeded (`scripts/ci-parallel.sh` runs independent checks side by side; `scripts/build-in-tree.sh` and `APP_BUILD_JOBS` run the differently configured builds in private copies of the tree) and runs typecheck, lint, tests, build, checks the export (noindex on play screens, questions in landing-page HTML, canonical URLs) and validates the nginx config.
+CI (`.forgejo/workflows/ci.yml`) runs as three parallel jobs (`checks`, `app`, `variants`) plus a gate job named `check`, which is the required status check and fails unless all three succeeded (`scripts/ci-parallel.sh` runs independent checks side by side; `scripts/build-in-tree.sh` and `APP_BUILD_JOBS` run the differently configured builds in private copies of the tree) and runs typecheck, lint, tests, build, checks the export (noindex on play screens, questions in landing-page HTML, canonical URLs) and validates the nginx config. `.forgejo/workflows/safari.yml` shares a card as an image in the real Safari on an iPhone simulator (Mac runner), when a pull request touches the sharing code.
+
+### Secrets
+
+The repo is public, so nothing secret is committed: signing keys, store credentials and worker secrets live in Bitwarden, Forgejo repo secrets and Cloudflare worker secrets, and the code reads them from the environment. `.gitignore` covers `.env*` and `*.pem`. The `checks` job runs `scripts/secret-scan.py` (and its tests) first and fails on any finding in tracked files; it prints only `path:line:rule`, never the matched value.
+
+```bash
+python3 scripts/secret-scan.py            # tracked files (what CI runs)
+python3 scripts/secret-scan.py --history  # every blob in all branches and tags
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+It covers AWS, Anthropic and OpenAI key formats, private keys, JWTs, database URLs with a password, `password`/`secret`/`token` assignments and high-entropy `*key` values. Harmless matches (public keys, examples, test data) are allowlisted in `.gitleaks.toml` (gitleaks format, so `gitleaks detect` reads the same list), one exact path and rule per entry with the reason.
 
 The Danish website footer links to Natsnak (18+). It uses the existing `APP_BUILD` flag to omit the link from native builds; the English website uses its own footer. CI requires the link and age label in the Danish web export and checks that no `natsnak` text exists anywhere in the bilingual app export or English web export.
+
+## Error reports
+
+The native apps send errors and crashes to our own server, which speaks Sentry's protocol. The address is in `src/lib/fejl.ts`; `NEXT_PUBLIC_FEJL_DSN` overrides it at build time, and an empty value turns reports off. Websites, the 18+ app, tests and development builds send nothing. Errors only: no traces, replay, screenshots or sessions, and no source maps are uploaded.
+
+`src/lib/fejlRens.ts` rebuilds each report from a short list of fields (error type, stack, app version, OS, phone model) and hides quoted text, addresses, codes and contact details in messages. Native crashes never pass through JavaScript, so `patches/@sentry%2Fcapacitor@4.6.0.patch` cleans them in Swift and Java, down to the same fields. It keeps only file names from paths, because the install path holds a random code per phone, and removes registers and variables; if the cleaning fails on Android, only the error type is sent. The patch also makes the native SDKs obey `enableAutoSessionTracking` and `sendClientReports`, which 4.6.0 forgets, and turns off swizzling and network tracking on iOS, so the SDK adds no headers to native requests. `src/__tests__/fejlNative.test.ts` compares the installed source with the cleaning code, line by line. Bun applies the patch at install. When upgrading, keep `@sentry/react` on the exact version `@sentry/capacitor` asks for, and move the patch to the new version.
 
 ## Deploy
 
@@ -69,6 +89,8 @@ After deploy, check the live site directly: `/`, `/spil/`, `/spil/parforhold/`, 
 ## API worker
 
 `worker/` is a Cloudflare Worker on `snakkespil.dk/api/*`: `POST /api/flag` mails reports to the owner via Resend (Turnstile, honeypot, rate limit, known card ids only) and `GET /api/stats` serves cached Umami totals (the Worker reads the Umami REST API with the secret `UMAMI_API_KEY`, optional var `UMAMI_API_URL`; `worker/src/umami.ts`). `scripts/export-cards.ts` generates the card list it validates against. Deploy with wrangler from agent-worker; secrets live in Bitwarden and as worker secrets.
+
+App-only languages report through `goodtalkcards.com/api/flag` with `sprog` in both the query string and JSON body. The query lets even rate-limit, parsing and upstream errors use the app language; the body remains compatible with older app builds. The worker includes the reported language's card text and deck in the mail. New languages must register their card data in `scripts/export-cards.ts` and their brand and error translations in `APP_LANGS` and `TEXT` in `worker/src/index.ts` (see `docs/app-butikker.md`). Tests generate the worker's card list from the real decks before running.
 
 ## Research
 
@@ -92,7 +114,7 @@ After deploy, check the live site directly: `/`, `/spil/`, `/spil/parforhold/`, 
 
 ## In-app purchase (apps only, 2.2.0; trial and funnel in 2.3.0)
 
-The apps are free with a real core and sell **one** non-consumable purchase, "Alle bunker" (not a subscription; the price is set in the stores, never in code). The websites are free and unchanged: every lock is behind `APP_BUILD`/`isNative()` and is dead code in the web build.
+The apps are free with a real core and sell **one** non-consumable purchase, "Alle bunker" (no subscription; the price is set in the stores, never in code). The websites are free and unchanged: every lock is behind `APP_BUILD`/`isNative()` and is dead code in the web build.
 
 - **Free:** 16 decks (about 1,270 cards: parforhold, foerste-date, kend-din-partner, familie, boern, barndom, venner, sjove, dilemmaer, dybe, filosofiske, droemme, fremtid, nytaar, juleaften-boern, juleaften-uden-boern), every game mode, favourites, streak, reminders, sharing, Rapportér, all eight languages, "Når det bliver svært", and "Dagens spørgsmål"/"Ugens kort" (drawn from free decks only without the purchase).
 - **Paid:** the other 22 decks (about 1,570 cards; 21 outside Danish, `efterskolen` is Danish only). "36 spørgsmål" (`36-spoergsmaal`) is one of them in the apps and free on the websites. All cards are in the bundle, so the lock is UI only, on purpose.
@@ -104,40 +126,35 @@ The apps are free with a real core and sell **one** non-consumable purchase, "Al
 - **Christmas Eve (2.3.0):** two decks in `src/data/questions/jul.ts` (38 cards each), translated into all eight app languages (`src/locales/<code>/decks/jul.ts`), free everywhere (also on the free list in `src/purchases/entitlements.ts`). "Juleaften med børn" (`juleaften-boern`, ids `julboern-1`..`julboern-38`) is for families with children from about five: questions the children answer, questions they put to the grown-ups and small tasks for the waiting. "Juleaften uden børn" (`juleaften-uden-boern`, ids `julvoksne-1`..`julvoksne-38`) is for couples, friends and grown-up families: traditions, memories, the year that went, gratitude and what Christmas means; not 18+. Both are featured at the top of the Spil/Play tab and on the front pages 21 to 25 December (`JulSpotlight`; the New Year deck takes over on 26 December), "Dagens spørgsmål" draws only from them on 24 December (also 25 December on the international sites), and the reminder on 24 December has a Christmas greeting. All dates are in `src/lib/jul.ts`. `snakkespil.dk/juleaften/` and `goodtalkcards.com/christmas/` (`JulLanding`, hreflang in `src/locales/alternates.ts`, 1200x630 share image from `renderJulOgImage`) present both decks.
 - **Try three cards (2.3.0):** the first three cards turned in a locked deck are free (`src/purchases/trial.ts`); the fourth opens the purchase screen, which shows example cards, deck names with card counts, "one-time purchase, no subscription", Restore and the store price. Until 6 January 2027 a note says the price goes up afterwards (`offer.ts`, never a "normal" price). The funnel is measured with Umami events (`events.ts`), and the store review sheet is requested at a good moment only (`src/lib/review.ts`, `reviewRules.ts`: checked when a deck is played through: from the 3rd deck or 5th day of use, once per 60 days, never right after the purchase screen). Details: `docs/iap.md`.
 - **Testing:** sandbox testers on iOS and licence testers on Android (`docs/iap.md`); the logic is covered by `src/__tests__/purchases/`.
-- **Privacy:** RevenueCat receives an anonymous app user id, the purchase, device type/OS and the IP address (data processor). The privacy texts of the apps, `ios/App/App/PrivacyInfo.xcprivacy`, App Privacy and Data safety answers are in `docs/iap.md` and `docs/app-butikker.md`. The website's privacy page is unchanged.
+- **Privacy:** RevenueCat receives an anonymous app user id, the purchase, device type/OS and the IP address (data processor). The privacy texts of the apps, `ios/App/App/PrivacyInfo.xcprivacy`, App Privacy and Data safety answers (also for the error reports) are in `docs/iap.md` and `docs/app-butikker.md`. The purchase changes nothing on the website's privacy page.
 
-## Workplace pack (apps only, Danish)
+## Workplace pack (apps only, Danish, switched off)
 
-"Arbejdspladspakken" (#148, decided in #106) is an auto-renewing yearly subscription with four decks for team meetings, 30 cards each: "Tryghed i teamet", "Nyt team", "Se tilbage" and "Trivsel i hverdagen". It has its own entitlement: "Alle bunker" does not open it, it does not open "Alle bunker", and people who are grandfathered into every deck do not get it. It exists in the Danish half of the app only.
+"Arbejdspladspakken" (#148) is a separate one-time purchase with four decks for team meetings, 30 cards each: "Tryghed i teamet", "Nyt team", "Se tilbage" and "Trivsel i hverdagen". It is not a subscription: the store texts promise that the app has none. It is built but **switched off** with `WORK_PACK_LIVE = false` in `src/purchases/products.ts`. While it is off, no row or sentence about it is shown, nothing links to its routes, and the app never asks the store about it.
 
-- **Cards:** `src/data/questions/arbejdsplads.ts` (ids `atryg-N`, `astart-N`, `aeval-N`, `atrivsel-N`, never changed or reused). They are not in `categories`, so they stay out of "Bland alle", the question of the day, search, print, statistics and the free website. Only the app's routes and the server-rendered `/arbejdsplads/` page may import the file (tested, and CI greps the web export).
-- **Purchase:** `src/purchases/workPack.ts` (state machine) and `workPackAccess.ts` (hook), on the same RevenueCat adapter as "Alle bunker". Locked unless the entitlement is active, also in builds without a store key; the last answer is cached, so a subscriber can play offline. No trial cards: the screen shows one card per deck. Events: `WORK_EVENTS` in `events.ts`.
-- **Screens:** `/arbejdsplads/` (the pack, from a row on the Spil and Mere tabs) and `/spil/arbejdsplads/<deck>/`. The row hides itself if the store answers that the subscription does not exist.
-- **Website:** `snakkespil.dk/arbejdsplads/` describes the pack, shows one card per deck and links to the stores. While `WORK_PACK_LIVE` in `products.ts` is `false` the page is noindex and nothing links to it.
-- **Price and ids:** only in `src/purchases/products.ts`. The app shows the store's own price; `WORK_PRICE_KR` is for the website's text and the setup below.
+- **Entitlement:** its own. "Alle bunker" does not open it, it does not open "Alle bunker", and people who are grandfathered into every deck do not get it.
+- **Cards:** `src/data/questions/arbejdsplads.ts` (ids `atryg-N`, `astart-N`, `aeval-N`, `atrivsel-N`, never changed or reused). They are not in `categories`, so they stay out of "Bland alle", the question of the day, search, print, statistics and the free website. Only the app's routes may import the file (tested).
+- **Purchase:** `src/purchases/workPack.ts` (state machine) and `workPackAccess.ts` (hook), on the same RevenueCat adapter as "Alle bunker". Locked unless the entitlement is active, also in builds without a store key; the last answer is cached, so an owner can play offline. No trial cards: the screen shows one card per deck. Events: `WORK_EVENTS` in `events.ts`.
+- **Screens:** `/arbejdsplads/` (the pack, from a row on the Spil and Mere tabs) and `/spil/arbejdsplads/<deck>/`. The row also hides itself if the store answers that the product does not exist.
+- **Ids:** only in `src/purchases/products.ts`. The price is set in the stores; the app shows the store's own price.
 
-### Setting it up in the stores
+### Switching it on
 
-Nothing below has been created yet. The names must match exactly.
+Nothing below has been created yet, and the price has not been chosen. The names must match exactly.
 
 | What | Value |
 |---|---|
-| Product id (App Store Connect and Google Play) | `snakkespil_arbejdsplads_aar` |
-| Google Play base plan id | `aarlig` |
-| Price | 299 DKK a year, in Denmark |
+| Product id (App Store Connect and Google Play) | `snakkespil_arbejdsplads` |
+| Type | non-consumable (Apple), one-time product (Google) |
 | RevenueCat entitlement | `arbejdsplads` |
 | RevenueCat offering | `arbejdsplads` (keep `default` as the current offering) |
-| RevenueCat package | `$rc_annual` (Annual) |
+| RevenueCat package | `$rc_lifetime` (Lifetime) |
 
-1. **App Store Connect** (app `dk.snakkespil.app`): Monetization > Subscriptions. Create the subscription group "Arbejdsplads" with a Danish display name, and in it the auto-renewable subscription with the product id above, duration 1 year. Set the price for Denmark to 299 DKK (if Apple has no such price point, choose the nearest and change `WORK_PRICE_KR` to match) and choose availability. Add the Danish name "Arbejdspladspakken" and description "Bunker til teammøder. Fornyes hvert år.", and a review screenshot of the pack's screen. Leave Family Sharing off. The first subscription must be submitted together with an app version. The app's metadata needs a link to the terms of use (Apple's standard EULA) and the privacy policy.
-2. **Google Play Console** (app `dk.mahoje.snakkespil`): Monetize with Play > Products > Subscriptions. Create the subscription with the product id above and the name "Arbejdspladspakken", add the base plan with the id above (auto-renewing, billing period 1 year), set the price for Denmark to 299 DKK including VAT, and activate the base plan.
-3. **RevenueCat**: import the product for both apps (Google's is shown as product id and base plan id with a colon between them). Create the entitlement and attach both products. Create the offering, add the Annual package and attach both products to it. The SDK keys are the ones the app already uses.
-4. **Correct the store texts before the version goes to review.** They were written when the app had no subscription, and a listing that says "no subscription" next to one is misleading metadata. Make the changes in `store/`, run `bun run check:store`, and copy them to both stores:
-   - the listings in all eight languages, `store/ios/<lang>/description.txt` and `store/android/<lang>/full_description.txt`: the bullet about the free core ends in "intet abonnement" ("no subscription", "kein Abo", "sans abonnement" and so on). Remove those words, and mention the pack in the Danish texts as an optional yearly subscription, without a price
-   - the copies of the listings and the review notes in `docs/app-butikker.md`, and the review notes in `docs/iap.md`: replace "No subscription" with a sentence about the pack and how the reviewer finds it (Mere > Arbejdspladspakken)
-   - leave `store/iap/*.json` and the purchase screen of "Alle bunker" alone: they describe that purchase only, and it is still not a subscription
-5. **Test** with a sandbox account (iOS) and a licence tester (Android): the pack is locked, buying opens it, "Gendan køb" on another phone finds it, and it locks again when the subscription runs out (a sandbox year is much shorter than a real one).
-6. **Go live**: when the version with the pack is live in both stores, set `WORK_PACK_LIVE` to `true` and deploy the website. That puts the page in the sitemap and the footer, makes it indexable, and adds the subscription to the `/app/` FAQ and the privacy page.
+1. Choose the price, and create the product in both stores with the id above.
+2. In RevenueCat, import the product for both apps, create the entitlement and the offering, and attach the products.
+3. Update the texts that say the app has one purchase: the app's privacy text (`PrivatlivIndhold.tsx`), the FAQ on `/app/`, `docs/iap.md`, the review notes in `docs/app-butikker.md` and, if the pack is mentioned there, `store/`. "Intet abonnement" stays true.
+4. Add the decks to `scripts/export-cards.ts`, so card reports carry the text, and deploy the Worker.
+5. Set `WORK_PACK_LIVE` to `true` in the version that goes to review together with the product, and test with a sandbox account (iOS) and a licence tester (Android): locked before the purchase, open after it, and found by "Gendan køb" on another phone.
 
 ## Licence
 

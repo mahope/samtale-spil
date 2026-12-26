@@ -7,13 +7,14 @@ import { notePurchaseUi } from "@/lib/review";
 import { track } from "@/utils/track";
 import { WORK_EVENTS } from "./events";
 import { createGateway } from "./index";
-import { WORK } from "./products";
+import { WORK, WORK_PACK_LIVE } from "./products";
 import { createWorkPackStore, INITIAL_WORK_STATE, type WorkPackState, type WorkPackStore } from "./workPack";
 
 let store: WorkPackStore | null = null;
 
+/** Null on the website, on the server and while the pack is switched off: then the store is never asked about it */
 export function getWorkPackStore(): WorkPackStore | null {
-  if (process.env.APP_BUILD !== "1" || typeof window === "undefined") return null;
+  if (!WORK_PACK_LIVE || process.env.APP_BUILD !== "1" || typeof window === "undefined") return null;
   store ??= createWorkPackStore({
     local: {
       get: (key) => window.localStorage.getItem(key),

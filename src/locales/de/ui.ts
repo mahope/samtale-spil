@@ -146,6 +146,11 @@ export const ui: typeof da = {
     category: "Fortschritt teilen",
     copied: "Kopiert",
     dialogTitle: "Frage teilen",
+    image: "Als Bild teilen",
+    downloadImage: "Als Bild herunterladen",
+    text: "Als Text und Link teilen",
+    makingImage: "Bild wird erstellt",
+    imageFailed: "Das Bild konnte nicht erstellt werden. Teile die Karte stattdessen als Text.",
   },
   shell: {
     tabs: "Hauptnavigation",

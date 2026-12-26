@@ -146,6 +146,11 @@ export const ui: typeof da = {
     category: "Deel je voortgang",
     copied: "Gekopieerd",
     dialogTitle: "Deel de vraag",
+    image: "Deel als afbeelding",
+    downloadImage: "Download als afbeelding",
+    text: "Deel als tekst en link",
+    makingImage: "Afbeelding wordt gemaakt",
+    imageFailed: "De afbeelding kon niet worden gemaakt. Deel de kaart als tekst.",
   },
   shell: {
     tabs: "Tabbladen",

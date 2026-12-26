@@ -4,7 +4,7 @@ import { WorkPackScreen } from "./WorkPackScreen";
 
 export const metadata = { title: "Arbejdspladspakken" };
 
-/** The workplace pack in the Snakkespil app: the decks for a subscriber, the subscription for everyone else */
+/** The workplace pack in the Snakkespil app: the decks for an owner, the purchase for everyone else */
 export default function ArbejdspladsSkaerm() {
   return (
     <AppScreen title="Arbejdspladspakken" back={{ href: "/", label: "Spil" }}>

@@ -4,7 +4,7 @@ import { IAP_WORK_KEY } from "./products";
 import type { PurchaseNotice, SyncKeyValue } from "./store";
 
 /**
- * The state of "Arbejdspladspakken", the yearly subscription. Smaller than the store of "Alle bunker" and
+ * The state of "Arbejdspladspakken", the one-time purchase for workplaces. Smaller than the store of "Alle bunker" and
  * stricter: no trial cards and no grandfathering (the pack is new, so nobody has had it for free), and it is
  * locked until the store says the entitlement is active, also in builds that cannot sell.
  */
@@ -13,7 +13,7 @@ export interface WorkPackState {
   active: boolean;
   /** This build can reach a store */
   selling: boolean;
-  /** False once the store has answered that the subscription is not set up: the app then hides the pack */
+  /** False once the store has answered that the product is not set up: the app then hides the pack */
   offered: boolean;
   ready: boolean;
   /** The store's own price, never a number from the code */
@@ -61,7 +61,7 @@ export function createWorkPackStore(deps: WorkPackDeps) {
     try {
       deps.local.set(IAP_WORK_KEY, active ? "1" : "0");
     } catch {
-      // the cache only spares a subscriber the lock while the app starts or is offline
+      // the cache only spares an owner the lock while the app starts or is offline
     }
     if (active !== state.active) set({ active });
   }
@@ -86,7 +86,7 @@ export function createWorkPackStore(deps: WorkPackDeps) {
       };
     },
 
-    /** Asks the store whether the subscription is active, and what it costs. Safe to call twice. */
+    /** Asks the store whether the pack is owned, and what it costs. Safe to call twice. */
     async start() {
       if (started) return;
       started = true;
@@ -98,7 +98,7 @@ export function createWorkPackStore(deps: WorkPackDeps) {
       }
       const info = await gateway.ownership().catch(() => null);
       setActive(reconcileOwned(state.active, info ? info.owned : null));
-      // Renewed, expired, or bought on another phone while the app is open
+      // Refunded, or bought on another phone while the app is open
       gateway.onEntitlementChange?.((active) => {
         if (active || state.busy === "none") setActive(active);
       });

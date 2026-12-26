@@ -7,8 +7,8 @@ const info = (...ids: string[]): CustomerInfoLike => ({
   originalApplicationVersion: null,
 });
 let owned: CustomerInfoLike;
-const getPackage = vi.fn(async (offeringId: string, packageId: string): Promise<PackageLike> => ({ identifier: `${offeringId}/${packageId}`, product: { priceString: "299,00 kr." } }));
-const purchasePackage = vi.fn(async (pkg: PackageLike) => ({ customerInfo: info(pkg.identifier === "arbejdsplads/$rc_annual" ? "arbejdsplads" : "alle") }));
+const getPackage = vi.fn(async (offeringId: string, packageId: string): Promise<PackageLike> => ({ identifier: `${offeringId}/${packageId}`, product: { priceString: "49,00 kr." } }));
+const purchasePackage = vi.fn(async (pkg: PackageLike) => ({ customerInfo: info(pkg.identifier === "arbejdsplads/$rc_lifetime" ? "arbejdsplads" : "alle") }));
 const sdk: RevenueCatSdk = {
   configure: async () => {},
   getPackage,
@@ -19,6 +19,12 @@ const sdk: RevenueCatSdk = {
   errorCodes: { cancelled: "c", pending: "p" },
 };
 
+/** WORK_PACK_LIVE as the tests see it */
+const live = vi.hoisted(() => ({ on: true }));
+vi.mock("@/purchases/products", async (original) => {
+  const real = await original<typeof import("@/purchases/products")>();
+  return { ...real, get WORK_PACK_LIVE() { return live.on; } };
+});
 vi.mock("@/purchases/sdk", () => ({ revenueCatSdk: sdk }));
 vi.mock("@capacitor/core", async (original) => {
   const real = await original<typeof import("@capacitor/core")>();
@@ -36,6 +42,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.stubEnv("APP_BUILD", "1");
   vi.stubEnv("NEXT_PUBLIC_REVENUECAT_IOS_KEY", "appl_x");
+  live.on = true;
   localStorage.clear();
   getPackage.mockClear();
   purchasePackage.mockClear();
@@ -55,11 +62,26 @@ describe("the app's workplace pack store is tied to the pack's own product", () 
     expect((await startedStore()).getState().active).toBe(true);
   });
 
-  it("prices and buys the yearly subscription, not Alle bunker", async () => {
+  it("prices and buys the pack, not Alle bunker", async () => {
     const store = await startedStore();
     await store.buy();
-    expect(getPackage.mock.calls.every(([offering, pkg]) => offering === "arbejdsplads" && pkg === "$rc_annual")).toBe(true);
+    expect(getPackage.mock.calls.every(([offering, pkg]) => offering === "arbejdsplads" && pkg === "$rc_lifetime")).toBe(true);
     expect(purchasePackage).toHaveBeenCalledTimes(1);
     expect(store.getState()).toMatchObject({ active: true, notice: "purchased" });
+  });
+});
+
+describe("while the pack is switched off", () => {
+  it("is off in the code", async () => {
+    const real = await vi.importActual<typeof import("@/purchases/products")>("@/purchases/products");
+    expect(real.WORK_PACK_LIVE).toBe(false);
+  });
+
+  it("has no store, so the app never asks RevenueCat about it, also in a build with a key", async () => {
+    live.on = false;
+    owned = info("arbejdsplads");
+    localStorage.setItem("snakkespil-iap-arbejdsplads", "1");
+    expect((await import("@/purchases/workPackAccess")).getWorkPackStore()).toBeNull();
+    expect(getPackage).not.toHaveBeenCalled();
   });
 });

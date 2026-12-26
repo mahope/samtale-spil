@@ -40,7 +40,7 @@ function LockedWorkDeck({ name }: { name: string }) {
         <IconLaas className="h-6 w-6" />
       </span>
       <h1 className="mt-5 text-2xl font-bold tracking-[-0.015em]">{name} hører til Arbejdspladspakken</h1>
-      <p className="mt-3 text-[17px] leading-snug text-blaek-2">Bunken åbner med abonnementet til arbejdspladser.</p>
+      <p className="mt-3 text-[17px] leading-snug text-blaek-2">Bunken åbner, når du har købt pakken.</p>
       <Link
         href="/arbejdsplads/"
         className="app-press mt-7 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-bord px-6 font-bold text-white dark:bg-kridt dark:text-kridt-blaek"

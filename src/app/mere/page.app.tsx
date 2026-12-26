@@ -53,7 +53,7 @@ export default function MereTab() {
       <p className="mt-8 text-center text-[13px] text-blaek-2">
         <AppVersion name="Snakkespil" fallback={version} />
         <br />
-        Gratis at spille. Alle bunker er et engangskøb<WorkPackPriceNote />. Uden reklamer og uden konto.
+        Gratis at spille. Ét engangskøb åbner alle bunker.<WorkPackPriceNote /> Uden reklamer og uden konto.
       </p>
     </AppScreen>
   );

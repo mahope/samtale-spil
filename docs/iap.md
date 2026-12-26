@@ -1,10 +1,8 @@
 # Alle bunker: engangskøbet i appen (2.2.0)
 
-Beslutning (Mads, 5/12-2026): appen har en gratis, brugbar kerne og **ét** billigt engangskøb (non-consumable, ca. 19 kr., prisen sættes i butikkerne og står aldrig i koden eller i butikstekster). Alle bunker er ikke et abonnement. **Websitet snakkespil.dk er gratis og uændret**; al gating ligger i app-træerne (`*.app.tsx`, `*.intlapp.tsx`) og i `src/purchases/`, som er død kode i weblaget (`APP_BUILD` er tom dér).
+Beslutning (Mads, 5/12-2026): appen har en gratis, brugbar kerne og **ét** billigt engangskøb (non-consumable, ca. 19 kr., prisen sættes i butikkerne og står aldrig i koden eller i butikstekster). Ingen abonnement. **Websitet snakkespil.dk er gratis og uændret**; al gating ligger i app-træerne (`*.app.tsx`, `*.intlapp.tsx`) og i `src/purchases/`, som er død kode i weblaget (`APP_BUILD` er tom dér).
 
 Leveren er RevenueCat (`@revenuecat/purchases-capacitor` 15.0.0, se »Pakken« nederst). Mønstret er Sussli's (`whitenoise-app`), tilpasset Capacitor.
-
-**Arbejdspladspakken (#148)** er et særskilt årligt abonnement med eget entitlement og kun på dansk. Alt om den, også trinene i RevenueCat, App Store Connect og Play Console, står i README under »Workplace pack«. Resten af dette dokument handler om Alle bunker. Før versionen med pakken sendes til review, skal butiksteksterne på alle 8 sprog (`store/ios/*/description.txt`, `store/android/*/full_description.txt` og kopierne i `docs/app-butikker.md`) og reviewnoterne her og i `docs/app-butikker.md` rettes, for de siger, at der ikke er noget abonnement (README, »Setting it up in the stores«, trin 4). Teksterne til selve købet (`store/iap/`) er stadig rigtige.
 
 ## Produkt og ids
 
@@ -20,7 +18,7 @@ Leveren er RevenueCat (`@revenuecat/purchases-capacitor` 15.0.0, se »Pakken« n
 
 Produkt-id, entitlement og offering står kun i `src/purchases/products.ts`. Hvad der er gratis og betalt står kun i `src/purchases/entitlements.ts`.
 
-Uden nøgle (udvikling, tests, PR-builds, websitet) sælges intet: alt er åbent, og købstilbuddet er skjult. Release-workflowene afviser et signeret build uden nøglen (`.forgejo/workflows/android.yml` og `ios.yml`, trinnet »Require the RevenueCat key«) og tjekker bagefter, at nøglen faktisk står i `out/`.
+Uden nøgle (udvikling, tests, PR-builds, websitet) sælges intet: alt er åbent, og købstilbuddet er skjult. Release-workflowene afviser et signeret build uden nøglen (`.forgejo/workflows/android.yml` og `ios.yml`, trinnet »Require the RevenueCat key«), og Gradle (`checkStoreKey` i `android/app/build.gradle`) og Xcode (`ios/App/check-store-key.sh`) stopper et udgivelsesbyg uden nøglen i webindholdet, også lokalt og tjekker bagefter, at nøglen faktisk står i `out/`.
 
 ## Gratis og betalt
 
@@ -47,7 +45,7 @@ Fejl ved læsning: et tvivlsomt resultat gemmes ikke (næste opstart prøver ige
 - iOS-brugeren, der har slettet appen og installerer 2.2.0 frisk, er dækket af StoreKit-signalet (build ≤ 1369). RevenueCat kender først den oprindelige version efter et køb eller »Gendan køb«, så brugeren skal trykke »Gendan køb« én gang (med forbindelse); alle bunker åbnes så med det samme.
 - `LAST_FREE_IOS_BUILD` skal være **højeste udgivne iOS-build** (se »Før udgivelse«). Er tallet for lavt, mister de nyeste 2.1.x-brugere deres gratis bunker på geninstallation; for højt giver nye brugere gratis adgang.
 - En helt ny bruger, der lukker appen i de første millisekunder efter at 2.2.0 har skrevet sin første `samtale-spil-*`-nøgle, men før flaget er gemt, regnes som legacy ved næste start. Det falder til brugerens fordel.
-- iOS-projektet er fælles, så `PrivacyInfo.xcprivacy` (Purchase History, Device ID) følger også med Snakkespil 18+, som ikke sælger noget. Appens App Privacy-svar skal derfor stå som for 18+ i butikken; en separat manifestfil pr. variant kan laves senere.
+- iOS-projektet er fælles, så `PrivacyInfo.xcprivacy` (Purchase History, Device ID, Crash Data, Other Diagnostic Data) følger også med Snakkespil 18+, som ikke sælger noget og ikke sender fejlrapporter. Appens App Privacy-svar skal derfor stå som for 18+ i butikken; en separat manifestfil pr. variant kan laves senere.
 - Skifter vi `ios.scheme` eller Androids hostname i `capacitor.config.ts`, nulstilles localStorage. Det må aldrig ske.
 
 ## Prøv tre kort (2.3.0)
@@ -150,12 +148,14 @@ RevenueCat kaldes ved opstart og modtager et anonymt app-bruger-id, købet, enhe
 **App Store, App Privacy** (alle koblet: **Nej**, bruges til sporing: **Nej**):
 - Purchases > **Purchase History**: formål **App Functionality**.
 - Identifiers > **Device ID**: formål **App Functionality** (RevenueCats anonyme app-bruger-id).
+- Diagnostics > **Crash Data** og **Other Diagnostic Data**: formål **App Functionality** (fejlrapporterne, se `docs/app-butikker.md`).
 - Uændret fra før: Usage Data > Product Interaction (Analytics), User Content > Other User Content (App Functionality, rapportkommentaren).
 - Tracking: Nej, så ingen ATT-prompt. App-filen `ios/App/App/PrivacyInfo.xcprivacy` siger det samme.
 
 **Google Play, Datasikkerhed:**
 - Økonomiske oplysninger > **Købshistorik**: indsamles ja, deles **nej** (RevenueCat er databehandler), formål **App-funktionalitet**, ikke valgfrit.
 - Enheds- eller andre id'er > **Enheds- eller andre id'er**: indsamles ja, deles nej, formål **App-funktionalitet** (RevenueCats app-bruger-id).
+- Appoplysninger og ydeevne > **Crash logs** og **Diagnostics**: indsamles ja, deles nej, formål **App-funktionalitet** (fejlrapporterne).
 - Uændret: App-aktivitet (Interaktioner med appen, Analyse), App-aktivitet (Andet brugergenereret indhold, valgfrit).
 - Data krypteres under overførsel: ja. Sletning: ingen konto; lokale data slettes ved at afinstallere appen, og RevenueCat-id'et kan ikke kobles til en person.
 

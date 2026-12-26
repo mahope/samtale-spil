@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props) {
   return { title: workDeckById.get((await params).bunke)?.name ?? "Spil" };
 }
 
-/** A deck of the workplace pack on the felt. Locked without the subscription (WorkDeck). */
+/** A deck of the workplace pack on the felt. Locked without the purchase (WorkDeck). */
 export default async function ArbejdspladsBunke({ params }: Props) {
   const deck = workDeckById.get((await params).bunke);
   if (!deck) notFound();

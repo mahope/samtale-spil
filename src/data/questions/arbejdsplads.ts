@@ -1,11 +1,11 @@
 import type { Category, Question } from "@/types";
 
 /**
- * "Arbejdspladspakken" (#148, decided in #106): decks for team meetings, sold in the Danish app as a yearly
- * subscription (src/purchases/workPack.ts). They are deliberately NOT part of `categories`: everything there is
- * free on snakkespil.dk and goes into "Bland alle", the question of the day, search, print and statistics.
- * Only the app's own routes and the server-rendered /arbejdsplads/ page may import this file
- * (src/__tests__/purchases/workPackWeb.test.ts), or the paid cards end up in the website's bundles.
+ * "Arbejdspladspakken" (#148): decks for team meetings, a separate one-time purchase in the Danish app
+ * (src/purchases/workPack.ts), switched off with WORK_PACK_LIVE. They are deliberately NOT part of
+ * `categories`: everything there is free on snakkespil.dk and goes into "Bland alle", the question of the day, search, print and statistics.
+ * Only the app's own routes may import this file (src/__tests__/purchases/workPackWeb.test.ts),
+ * or the paid cards end up in the website's bundles.
  *
  * The cards are our own. They ask about the work and the way the team works together, never about illness,
  * diagnoses, private life or named colleagues, because people answer in front of their manager.

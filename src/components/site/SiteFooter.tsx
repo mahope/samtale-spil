@@ -4,7 +4,6 @@ import { categoryTexts } from "@/data/categoryTexts";
 import { LogoMark } from "@/components/brand/Logo";
 import { StoreButtons } from "@/components/site/StoreButtons";
 import { AppBanner } from "@/components/site/AppBanner";
-import { WORK_PACK_LIVE } from "@/purchases/products";
 import { SHOW_APP_PROMO } from "@/config/site";
 import { homeLanguages } from "@/locales/sites";
 
@@ -24,6 +23,7 @@ const spil: FooterLink[] = [
 const spoergsmaal: FooterLink[] = [
   { href: "/spoergsmaal/", label: "Alle spørgsmål" },
   { href: "/samtaler-ved-aftensmaden/", label: "Samtaler ved aftensmaden" },
+  { href: "/til-arbejdspladsen/", label: "Til arbejdspladsen" },
   ...categories
     .filter((c) => categoryTexts[c.id])
     .slice(0, 6)
@@ -34,7 +34,6 @@ const omHjaelp: FooterLink[] = [
   { href: "/saadan-spiller-i/", label: "Sådan spiller I" },
   { href: "/guide/", label: "Guides til bedre samtaler" },
   ...(SHOW_APP_PROMO ? [{ href: "/app/", label: "Appen" }] : []),
-  ...(SHOW_APP_PROMO && WORK_PACK_LIVE ? [{ href: "/arbejdsplads/", label: "Til arbejdspladser" }] : []),
   { href: "/om/", label: "Om Snakkespil" },
   { href: "/statistik/samlet/", label: "Hvad spiller folk?" },
   { href: "/statistik/", label: "Din statistik" },

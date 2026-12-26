@@ -13,7 +13,7 @@ export const APP_STORE_LINKS = {
 export const SHOW_APP_PROMO = process.env.APP_BUILD !== "1";
 
 /** Where on the website a store link sits: the `placement` property of the click event and the campaign in the store URL. */
-export const STORE_PLACEMENTS = ["banner", "footer", "app-side", "efter-10-kort", "quiz", "36", "arbejdsplads"] as const;
+export const STORE_PLACEMENTS = ["banner", "footer", "app-side", "efter-10-kort", "quiz", "36"] as const;
 export type StorePlacement = (typeof STORE_PLACEMENTS)[number];
 export type Store = "ios" | "android";
 

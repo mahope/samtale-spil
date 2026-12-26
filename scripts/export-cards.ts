@@ -3,7 +3,6 @@
 import { writeFileSync } from "node:fs";
 import { categories } from "../src/data/categories";
 import { adultQuestions } from "../src/data/questions/voksne";
-import { workDecks } from "../src/data/questions/arbejdsplads";
 import { udfordringer } from "../src/data/questions/udfordringer";
 import { legeSider } from "../src/data/lege";
 import { AAR_KORT } from "../src/data/aaretDerGik";
@@ -41,7 +40,6 @@ type Text = { t: string; c: string };
 
 const cards: Record<string, { t: string; c: string; d: string; a?: 1; e?: string; ce?: string; l?: Record<string, Text> }> = {};
 for (const c of categories) for (const q of c.questions) cards[q.id] = { t: q.text, c: c.name, d: c.id };
-for (const c of workDecks) for (const q of c.questions) cards[q.id] = { t: q.text, c: c.name, d: c.id };
 for (const q of adultQuestions) cards[q.id] = { t: q.text, c: "Kun for voksne", d: "voksne", a: 1 };
 for (const q of udfordringer) cards[q.id] = { t: q.text, c: "Udfordringer (18+-appen)", d: "udfordringer", a: 1 };
 for (const q of AAR_KORT) cards[q.id] = { t: q.text, c: "Året der gik", d: "aaret" };

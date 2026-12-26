@@ -1,5 +1,3 @@
-import { WORK_PACK_LIVE } from "@/purchases/products";
-
 export const PRIVATLIV_LEAD =
   "Kort fortalt: Snakkespil ved ikke, hvem du er. Der er ingen konto, ingen cookies og ingen reklamer.";
 
@@ -48,11 +46,11 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
         <>
           <h2>Købet i appen</h2>
           <p>
-            I appen kan du købe Alle bunker som et engangskøb og Arbejdspladspakken som et årligt abonnement. Betalingen går gennem App Store eller Google Play, og vi ser
+            I appen kan du købe Alle bunker som et engangskøb. Betalingen går gennem App Store eller Google Play, og vi ser
             aldrig dine kortoplysninger. For at huske dit køb bruger appen RevenueCat, som er vores databehandler. Når appen
             starter, sender den et anonymt app-id, dit køb samt enhedstype og styresystem til RevenueCat, og RevenueCat ser din
             IP-adresse. Der er ingen konto, og id&rsquo;et kan ikke føres tilbage til dig. Oplysningerne bruges kun til at vide,
-            om du har købt, om abonnementet er aktivt, og til at gendanne købet på en ny telefon.
+            om du har købt, og til at gendanne købet på en ny telefon.
           </p>
         </>
       )}
@@ -61,7 +59,7 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
           <h2>Køb i appen</h2>
           <p>
             Hjemmesiden har ingen køb og sender intet til RevenueCat. Appen er gratis at bruge og har ét valgfrit
-            engangskøb, Alle bunker{WORK_PACK_LIVE && ", og et valgfrit årligt abonnement til arbejdspladser"}. Betalingen går gennem App Store eller Google Play, og vi ser aldrig dine
+            engangskøb, Alle bunker. Betalingen går gennem App Store eller Google Play, og vi ser aldrig dine
             kortoplysninger. For at huske dit køb bruger appen RevenueCat, som er vores databehandler. Når appen starter,
             sender den et tilfældigt, anonymt app-id, dit køb samt enhedstype og styresystem til RevenueCat, og
             RevenueCat ser din IP-adresse. Der er ingen konto og intet navn eller mail, og id&rsquo;et kan ikke føres
@@ -71,12 +69,15 @@ export function PrivatlivIndhold({ app = false }: { app?: boolean }) {
         </>
       )}
 
+      <h2>Fejlrapporter fra appen</h2>
+      <p>Går noget galt i appen til iPhone eller Android, sender den en teknisk fejlrapport til vores egen server hos Hetzner i Finland via Cloudflare. Rapporten indeholder fejltypen og hvor i appen fejlen skete, appens version, telefonmodel og styresystem. Vi bruger den kun til at rette fejl, og den slettes efter 90 dage. Som alle servere modtager serveren og Cloudflare teknisk den IP-adresse, rapporten kommer fra, men den gemmes ikke i rapporten.</p>
+
       <h2>Hvem står bag</h2>
       <p>
         Snakkespil er lavet af Mahope ved Mads Holst Jensen. Har du spørgsmål om privatliv, så skriv til{" "}
         <a href="mailto:mads@mahoje.dk">mads@mahoje.dk</a>.
       </p>
-      <p className="text-sm text-blaek-2">Opdateret 5. december 2026.</p>
+      <p className="text-sm text-blaek-2">Opdateret 25. december 2026.</p>
     </>
   );
 }
