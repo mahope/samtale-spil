@@ -59,11 +59,11 @@ Upload sker kun med vilje. En fletning til `master` bygger og tester apperne ude
 
 1. Hæv versionen i `package.json`, `android/app/build.gradle` (`versionName`) og `ios/App/App.xcodeproj/project.pbxproj` (`MARKETING_VERSION`), og flet til `master`.
 2. Sæt tagget `app-v<version>` på den commit, for eksempel `git tag app-v2.3.2 && git push origin app-v2.3.2`. Det starter både Android og iOS. Skal kun den ene sendes, startes workflowet i hånden fra `master` med feltet `upload` slået til (det er slået fra som standard).
-3. Se, at både Android- og iOS-kørslen er startet. Står der `[skip ci]` i beskeden på den taggede commit, springer Forgejo tagget over uden at melde fejl. Tag i stedet en senere commit på `master` med samme version, eller start i hånden med `upload`.
+3. Se, at både Android- og iOS-kørslen er startet. Står der `[skip ci]` i beskeden på den taggede commit, springer Forgejo tagget over uden at melde fejl. Start så begge workflows i hånden fra `master` med `upload` slået til.
 
 CI skal være grøn på committen, før den tagges. Udgivelseskørslen tjekker det ikke selv.
 
-**Genkør aldrig en gammel kørsel.** En kørsel af `android.yml` eller `ios.yml` på `master` fra før 26/12-2026 bruger den workflowfil, den blev startet med. Trykker nogen »kør igen« på den, kan den stadig signere og uploade, uden tag og uden felt. Start en ny kørsel i stedet.
+**Genkør aldrig en gammel kørsel.** En kørsel af `android.yml` eller `ios.yml` på `master` fra før PR #158 blev flettet bruger den workflowfil, den blev startet med. Trykker nogen »kør igen« på den, kan den stadig signere og uploade, uden tag og uden felt. Start en ny kørsel i stedet.
 
 `scripts/store/release-check.sh` afgør, om kørslen er en udgivelse. Den stopper, hvis tagget ikke passer med versionen, hvis de tre filer er uenige, eller hvis upload startes fra en anden gren. Committen skal også være på `master`. Reglerne er testet i `src/__tests__/releaseCheck.test.ts`.
 
