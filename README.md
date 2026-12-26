@@ -13,7 +13,7 @@ Live at **https://snakkespil.dk**.
 - Free print-yourself PDFs for every deck under `/print/`, built at export time (`src/lib/printPdf.ts`)
 - "Del som billede" on the websites: the share button on a card opens a dialog with the card drawn as a 1080x1350 PNG in the deck's colour and pattern (`src/lib/cardImage.ts`, `ShareCardDialog`), shared as a file where the browser can and downloaded otherwise; text and link are still there. The apps share text and link only, because their share plugin cannot take the image. Phone tests and their status: `docs/del-som-billede.md`
 - "Rapportér" on every card and a public stats page (`/statistik/samlet/`), served by the Cloudflare Worker in `worker/`
-- The iOS and Android apps are free to play with 14 decks and every game mode; one one-time purchase, "Alle bunker", opens the other 22 decks (see "In-app purchase")
+- The iOS and Android apps are free to play with 14 decks and every game mode; one one-time purchase, "Alle bunker", opens the other 22 decks (see "In-app purchase").
 - No accounts and no cookies: favourites, progress and custom questions live in `localStorage`
 - Cookieless analytics with self-hosted Umami (stats.mahoje.dk): `src/utils/track.ts` sends the custom events, `data-before-send` strips query strings from every pageview (`src/config/headScripts.ts`)
 - Error reports from the apps only (`src/lib/fejl.ts`, `@sentry/capacitor` with `@sentry/react`) to our own server, fejlspor.mahoje.dk; see "Error reports"
@@ -127,6 +127,34 @@ The apps are free with a real core and sell **one** non-consumable purchase, "Al
 - **Try three cards (2.3.0):** the first three cards turned in a locked deck are free (`src/purchases/trial.ts`); the fourth opens the purchase screen, which shows example cards, deck names with card counts, "one-time purchase, no subscription", Restore and the store price. Until 6 January 2027 a note says the price goes up afterwards (`offer.ts`, never a "normal" price). The funnel is measured with Umami events (`events.ts`), and the store review sheet is requested at a good moment only (`src/lib/review.ts`, `reviewRules.ts`: checked when a deck is played through: from the 3rd deck or 5th day of use, once per 60 days, never right after the purchase screen). Details: `docs/iap.md`.
 - **Testing:** sandbox testers on iOS and licence testers on Android (`docs/iap.md`); the logic is covered by `src/__tests__/purchases/`.
 - **Privacy:** RevenueCat receives an anonymous app user id, the purchase, device type/OS and the IP address (data processor). The privacy texts of the apps, `ios/App/App/PrivacyInfo.xcprivacy`, App Privacy and Data safety answers (also for the error reports) are in `docs/iap.md` and `docs/app-butikker.md`. The purchase changes nothing on the website's privacy page.
+
+## Workplace pack (apps only, Danish, switched off)
+
+"Arbejdspladspakken" (#148) is a separate one-time purchase with four decks for team meetings, 30 cards each: "Tryghed i teamet", "Nyt team", "Se tilbage" and "Trivsel i hverdagen". It is not a subscription: the store texts promise that the app has none. It is built but **switched off** with `WORK_PACK_LIVE = false` in `src/purchases/products.ts`. While it is off, no row or sentence about it is shown, its addresses answer like any unknown screen (links to `/spil/` on the website open the app), and the app never asks the store about it.
+
+- **Entitlement:** its own. "Alle bunker" does not open it, it does not open "Alle bunker", and people who are grandfathered into every deck do not get it.
+- **Cards:** `src/data/questions/arbejdsplads.ts` (ids `atryg-N`, `astart-N`, `aeval-N`, `atrivsel-N`, never changed or reused). They are not in `categories`, so they stay out of "Bland alle", the question of the day, search, print, statistics and the free website. Only the app's routes may import the file (tested).
+- **Purchase:** `src/purchases/workPack.ts` (state machine) and `workPackAccess.ts` (hook), on the same RevenueCat adapter as "Alle bunker". Locked unless the entitlement is active, also in builds without a store key; the last answer is cached, so an owner can play offline. No trial cards: the screen shows one card per deck. Events: `WORK_EVENTS` in `events.ts`.
+- **Screens:** `/arbejdsplads/` (the pack, from a row on the Spil and Mere tabs) and `/spil/arbejdsplads/<deck>/`. The row also hides itself if the store answers that the product does not exist.
+- **Ids:** only in `src/purchases/products.ts`. The price is set in the stores; the app shows the store's own price.
+
+### Switching it on
+
+Nothing below has been created yet, and the price has not been chosen. The names must match exactly.
+
+| What | Value |
+|---|---|
+| Product id (App Store Connect and Google Play) | `snakkespil_arbejdsplads` |
+| Type | non-consumable (Apple), one-time product (Google) |
+| RevenueCat entitlement | `arbejdsplads` |
+| RevenueCat offering | `arbejdsplads` (keep `default` as the current offering) |
+| RevenueCat package | `$rc_lifetime` (Lifetime) |
+
+1. Choose the price, and create the product in both stores with the id above.
+2. In RevenueCat, import the product for both apps, create the entitlement and the offering, and attach the products.
+3. Update the texts that say the app has one purchase: the app's privacy text (`PrivatlivIndhold.tsx`), the FAQ on `/app/`, `docs/iap.md`, the review notes in `docs/app-butikker.md` and, if the pack is mentioned there, `store/`. "Intet abonnement" stays true.
+4. Add the decks to `scripts/export-cards.ts`, so card reports carry the text, and deploy the Worker. A shared card links to `https://snakkespil.dk/arbejdsplads/` (`sharePath` in `WorkDeck.tsx`), which does not exist on the website: add the page or share another address.
+5. Set `WORK_PACK_LIVE` to `true` in the version that goes to review together with the product, and test with a sandbox account (iOS) and a licence tester (Android): locked before the purchase, open after it, and found by "Gendan køb" on another phone.
 
 ## Licence
 

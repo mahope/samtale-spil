@@ -1,3 +1,5 @@
+import type { PurchaseOutcome } from "./gateway";
+
 /**
  * The purchase funnel's analytics events (Umami through src/utils/track.ts). The names and props are the
  * locked event contract (snake_case, ASCII): change them only together with the dashboards. Props are
@@ -21,6 +23,25 @@ export const PURCHASE_EVENTS = {
   /** The in-app review sheet was requested */
   reviewAsked: "anmeldelse_spurgt",
 } as const;
+
+/** The workplace pack has its own events, so the numbers of "Alle bunker" stay clean. Same rules for the props. */
+export const WORK_EVENTS = {
+  screenShown: "arbejdsplads_vist",
+  buyClick: "arbejdsplads_koeb_klik",
+  bought: "arbejdsplads_koeb_gennemfoert",
+  /** aarsag = afbrudt | afventer | fejlet | utilgængelig */
+  notBought: "arbejdsplads_koeb_afbrudt",
+  /** resultat = gendannet | intet fundet | fejlet */
+  restored: "arbejdsplads_koeb_gendan",
+} as const;
+
+/** The word an outcome gets in the analytics */
+export const OUTCOME_WORD: Record<Exclude<PurchaseOutcome, "purchased">, string> = {
+  cancelled: "afbrudt",
+  pending: "afventer",
+  failed: "fejlet",
+  unavailable: "utilgængelig",
+};
 
 /** Where the purchase screen was opened from */
 export type PurchaseSource = "fjerde-kort" | "laast-bunke" | "mere";

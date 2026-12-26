@@ -54,4 +54,14 @@ Navnene står i `src/purchases/events.ts`. De må aldrig indeholde pris eller om
 | `koeb_gendan` | Gendan køb er afsluttet |
 | `anmeldelse_spurgt` | Anmeldelsesarket er bedt om |
 
+Arbejdspladspakken er slukket (`WORK_PACK_LIVE` i `src/purchases/products.ts`), så disse events sendes ikke endnu:
+
+| Event | Hvornår |
+|-------|---------|
+| `arbejdsplads_vist` | Skærmen med pakken vises til en, der kan købe den |
+| `arbejdsplads_koeb_klik` | Købsknappen trykkes |
+| `arbejdsplads_koeb_gennemfoert` | Butikken bekræfter købet |
+| `arbejdsplads_koeb_afbrudt` | Købet blev ikke til noget |
+| `arbejdsplads_koeb_gendan` | Gendan køb er afsluttet |
+
 `src/config/headScripts.ts` sender desuden `Outbound Link: Click`, `File Download` og `Form: Submission` på snakkespil.dk og i de danske apps.

@@ -1,15 +1,23 @@
 import { Purchases, PURCHASES_ERROR_CODE } from "@revenuecat/purchases-capacitor";
 import type { RevenueCatSdk } from "./revenuecat";
-import { ALLE_OFFERING_ID, ALLE_PACKAGE_ID } from "./products";
+
+// The two products ask for the store separately, but the SDK is configured once per start
+let configured: Promise<void> | null = null;
 
 /** Binds the adapter to the real SDK. Loaded lazily by createGateway, only in a native build with a store key. */
 export const revenueCatSdk: RevenueCatSdk = {
   // No app user id: RevenueCat makes an anonymous one, the app has no accounts
-  configure: (apiKey) => Purchases.configure({ apiKey }),
-  getPackage: async () => {
+  configure: (apiKey) => {
+    configured ??= Purchases.configure({ apiKey }).catch((error) => {
+      configured = null;
+      throw error;
+    });
+    return configured;
+  },
+  getPackage: async (offeringId, packageId) => {
     const offerings = await Purchases.getOfferings();
-    const offering = offerings.all[ALLE_OFFERING_ID] ?? null;
-    return offering?.availablePackages.find((p) => p.identifier === ALLE_PACKAGE_ID) ?? null;
+    const offering = offerings.all[offeringId] ?? null;
+    return offering?.availablePackages.find((p) => p.identifier === packageId) ?? null;
   },
   // The adapter only passes back packages it got from getPackage
   purchasePackage: (pkg) => Purchases.purchasePackage({ aPackage: pkg as Parameters<typeof Purchases.purchasePackage>[0]["aPackage"] }),
