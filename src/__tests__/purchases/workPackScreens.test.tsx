@@ -16,6 +16,8 @@ vi.mock("@/purchases/products", async (original) => {
 });
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }), usePathname: () => "/arbejdsplads/" }));
 
+import ArbejdspladsSkaerm from "@/app/arbejdsplads/page.app";
+import ArbejdspladsBunke from "@/app/spil/arbejdsplads/[bunke]/page.app";
 import { WorkPackPriceNote, WorkPackRow } from "@/app/arbejdsplads/WorkPackRow";
 import { WorkPackScreen } from "@/app/arbejdsplads/WorkPackScreen";
 import { dealWorkDeck, WorkDeck } from "@/app/spil/arbejdsplads/[bunke]/WorkDeck";
@@ -79,6 +81,29 @@ describe("the screen of the workplace pack", () => {
     render(<WorkPackScreen decks={screenDecks} />);
     expect(hrefs()).toEqual(workDecks.map((d) => `/spil/arbejdsplads/${d.id}`));
     expect(screen.queryByRole("button", { name: "Køb pakken" })).toBeNull();
+  });
+});
+
+describe("the pack's own addresses while it is switched off", () => {
+  it("answer like any unknown screen, also for someone who owns the pack", async () => {
+    live.on = false;
+    state = { ...INITIAL_WORK_STATE, ready: true, selling: true, active: true, price: "49,00 kr." };
+    const pages = [<ArbejdspladsSkaerm key="pack" />, ...(await Promise.all(workDecks.map((d) => ArbejdspladsBunke({ params: Promise.resolve({ bunke: d.id }) }))))];
+    expect(pages).toHaveLength(1 + workDecks.length);
+    for (const page of pages) {
+      const { container, unmount } = render(page);
+      expect(container.textContent).toContain("Skærmen findes ikke i appen");
+      expect(container.textContent).not.toMatch(/arbejdsplads|kr\./i);
+      for (const d of workDecks) expect(container.textContent).not.toContain(d.name);
+      unmount();
+    }
+  });
+
+  it("show the pack when it is switched on", () => {
+    state = { ...INITIAL_WORK_STATE, ready: true, selling: true, price: "49,00 kr." };
+    const { container } = render(<ArbejdspladsSkaerm />);
+    expect(container.textContent).toContain("Arbejdspladspakken");
+    expect(screen.getByRole("button", { name: "Køb pakken" })).toBeTruthy();
   });
 });
 

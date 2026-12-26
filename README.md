@@ -130,7 +130,7 @@ The apps are free with a real core and sell **one** non-consumable purchase, "Al
 
 ## Workplace pack (apps only, Danish, switched off)
 
-"Arbejdspladspakken" (#148) is a separate one-time purchase with four decks for team meetings, 30 cards each: "Tryghed i teamet", "Nyt team", "Se tilbage" and "Trivsel i hverdagen". It is not a subscription: the store texts promise that the app has none. It is built but **switched off** with `WORK_PACK_LIVE = false` in `src/purchases/products.ts`. While it is off, no row or sentence about it is shown, nothing links to its routes, and the app never asks the store about it.
+"Arbejdspladspakken" (#148) is a separate one-time purchase with four decks for team meetings, 30 cards each: "Tryghed i teamet", "Nyt team", "Se tilbage" and "Trivsel i hverdagen". It is not a subscription: the store texts promise that the app has none. It is built but **switched off** with `WORK_PACK_LIVE = false` in `src/purchases/products.ts`. While it is off, no row or sentence about it is shown, its addresses answer like any unknown screen (links to `/spil/` on the website open the app), and the app never asks the store about it.
 
 - **Entitlement:** its own. "Alle bunker" does not open it, it does not open "Alle bunker", and people who are grandfathered into every deck do not get it.
 - **Cards:** `src/data/questions/arbejdsplads.ts` (ids `atryg-N`, `astart-N`, `aeval-N`, `atrivsel-N`, never changed or reused). They are not in `categories`, so they stay out of "Bland alle", the question of the day, search, print, statistics and the free website. Only the app's routes may import the file (tested).
@@ -153,7 +153,7 @@ Nothing below has been created yet, and the price has not been chosen. The names
 1. Choose the price, and create the product in both stores with the id above.
 2. In RevenueCat, import the product for both apps, create the entitlement and the offering, and attach the products.
 3. Update the texts that say the app has one purchase: the app's privacy text (`PrivatlivIndhold.tsx`), the FAQ on `/app/`, `docs/iap.md`, the review notes in `docs/app-butikker.md` and, if the pack is mentioned there, `store/`. "Intet abonnement" stays true.
-4. Add the decks to `scripts/export-cards.ts`, so card reports carry the text, and deploy the Worker.
+4. Add the decks to `scripts/export-cards.ts`, so card reports carry the text, and deploy the Worker. A shared card links to `https://snakkespil.dk/arbejdsplads/` (`sharePath` in `WorkDeck.tsx`), which does not exist on the website: add the page or share another address.
 5. Set `WORK_PACK_LIVE` to `true` in the version that goes to review together with the product, and test with a sandbox account (iOS) and a licence tester (Android): locked before the purchase, open after it, and found by "Gendan køb" on another phone.
 
 ## Licence
