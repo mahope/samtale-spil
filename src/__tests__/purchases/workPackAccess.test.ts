@@ -28,7 +28,7 @@ vi.mock("@/purchases/products", async (original) => {
 vi.mock("@/purchases/sdk", () => ({ revenueCatSdk: sdk }));
 vi.mock("@capacitor/core", async (original) => {
   const real = await original<typeof import("@capacitor/core")>();
-  return { ...real, Capacitor: { ...real.Capacitor, getPlatform: () => "ios" } };
+  return { ...real, Capacitor: { ...real.Capacitor, getPlatform: () => "ios", isNativePlatform: () => true } };
 });
 
 async function startedStore() {
@@ -83,5 +83,26 @@ describe("while the pack is switched off", () => {
     localStorage.setItem("snakkespil-iap-arbejdsplads", "1");
     expect((await import("@/purchases/workPackAccess")).getWorkPackStore()).toBeNull();
     expect(getPackage).not.toHaveBeenCalled();
+  });
+
+  it("leaves Alle bunker as it was: its own product, price and purchase", async () => {
+    live.on = false;
+    const store = (await import("@/purchases/runtime")).getPurchaseStore()!;
+    await store.start();
+    expect(store.getState()).toMatchObject({ selling: true, owned: false });
+    expect(store.isDeckLocked("intimitet")).toBe(true);
+    await store.loadPrice();
+    await store.buy();
+    expect(getPackage.mock.calls).toEqual([["default", "$rc_lifetime"], ["default", "$rc_lifetime"]]);
+    expect(store.getState()).toMatchObject({ owned: true, notice: "purchased", price: "49,00 kr." });
+  });
+
+  it("keeps Alle bunker open for someone who already owns it", async () => {
+    live.on = false;
+    owned = info("alle");
+    const store = (await import("@/purchases/runtime")).getPurchaseStore()!;
+    await store.start();
+    expect(store.getState()).toMatchObject({ selling: true, owned: true });
+    expect(store.isDeckLocked("intimitet")).toBe(false);
   });
 });
