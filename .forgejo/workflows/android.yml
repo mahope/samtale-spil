@@ -1,11 +1,13 @@
 name: Android
 
 # Builds the Android app from the same static export as the website.
-# On master and manual runs it signs with the upload key from the repo secrets,
-# producing an .aab for Google Play and an .apk for testing on a phone.
+# Pull requests, pushes to master and manual runs build an unsigned .apk without any keys.
+# Only a tag app-v<version>, or a manual run with the upload field on, signs the app and uploads the .aab to the
+# closed test track in Google Play (scripts/store/release-check.sh, docs/app-butikker.md).
 on:
   push:
     branches: [master]
+    tags: ["app-v*"]
     paths:
       - "android/**"
       - "src/**"
@@ -19,6 +21,7 @@ on:
       - "scripts/app-index.mjs"
       - ".forgejo/workflows/android.yml"
       - "scripts/store/play-upload.py"
+      - "scripts/store/release-check.sh"
   pull_request:
     paths:
       - "android/**"
@@ -29,6 +32,11 @@ on:
       - "patches/**"
       - ".forgejo/workflows/android.yml"
   workflow_dispatch:
+    inputs:
+      upload:
+        description: "Sign the app and upload it to the closed test track in Google Play"
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -57,9 +65,25 @@ jobs:
       APP_ID: ${{ matrix.app_id }}
       APP_NAME: ${{ matrix.app_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Signing and upload need an app-v tag or a manual run with the upload field on. Every step below that uses a signing
+      # key or talks to the store depends on this one.
+      - name: Is this a release?
+        id: release
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          UPLOAD: ${{ inputs.upload }}
+        run: bash scripts/store/release-check.sh
+      - name: The release is on master
+        if: steps.release.outputs.release == 'true'
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then git fetch --quiet --unshallow --no-tags origin; fi
+          git fetch --quiet --no-tags origin master
+          git merge-base --is-ancestor HEAD FETCH_HEAD || { echo "Committen er ikke på master"; exit 1; }
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
       # Bun (fixed version) installs the dependencies from bun.lock; node still runs next, eslint, tsc and vitest
@@ -122,9 +146,9 @@ jobs:
 
       - run: bun install --frozen-lockfile
       # The app sells "Alle bunker" through RevenueCat (src/purchases, docs/iap.md). A signed build without the public
-      # Android key would ship with the store switched off, so master and manual runs refuse it. Pull requests build without it.
+      # Android key would ship with the store switched off, so a release refuses it. All other runs build without it.
       - name: Require the RevenueCat key
-        if: github.event_name != 'pull_request' && matrix.variant != 'voksen'
+        if: steps.release.outputs.release == 'true' && matrix.variant != 'voksen'
         env:
           NEXT_PUBLIC_REVENUECAT_ANDROID_KEY: ${{ secrets.REVENUECAT_ANDROID_KEY }}
         run: |
@@ -133,7 +157,7 @@ jobs:
           case "$NEXT_PUBLIC_REVENUECAT_ANDROID_KEY" in goog_*) ;; *) echo "REVENUECAT_ANDROID_KEY skal være Android-nøglen (goog_...)"; exit 1 ;; esac
       - name: Build the web content
         env:
-          NEXT_PUBLIC_REVENUECAT_ANDROID_KEY: ${{ secrets.REVENUECAT_ANDROID_KEY }}
+          NEXT_PUBLIC_REVENUECAT_ANDROID_KEY: ${{ steps.release.outputs.release == 'true' && secrets.REVENUECAT_ANDROID_KEY || '' }}
         run: |
           set -euo pipefail
           if [ "$APP_VARIANT" = voksen ]; then
@@ -152,14 +176,14 @@ jobs:
             # The adult cards must not be anywhere in the regular app bundle, in any language (issue #54)
             if grep -rqE '"adult-[0-9]+"|"hot-[0-9]+"|et helt upassende sted' out/; then echo "Voksenkort fundet i app-buildet"; exit 1; fi
             # The key must really be inside the build (Next inlines NEXT_PUBLIC_* at build time)
-            if [ "${{ github.event_name }}" != pull_request ]; then
+            if [ "${{ steps.release.outputs.release }}" = true ]; then
               grep -rqF "$NEXT_PUBLIC_REVENUECAT_ANDROID_KEY" out/ || { echo "RevenueCat-nøglen er ikke bygget ind i appen"; exit 1; }
             fi
           fi
       - run: bun x cap sync android
 
       - name: Upload key
-        if: github.event_name != 'pull_request'
+        if: steps.release.outputs.release == 'true'
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -171,16 +195,16 @@ jobs:
       - name: Gradle build
         working-directory: android
         env:
-          WITHOUT_STORE_KEY: ${{ github.event_name == 'pull_request' && '1' || '' }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          WITHOUT_STORE_KEY: ${{ steps.release.outputs.release != 'true' && '1' || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ steps.release.outputs.release == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+          ANDROID_KEY_ALIAS: ${{ steps.release.outputs.release == 'true' && secrets.ANDROID_KEY_ALIAS || '' }}
+          ANDROID_KEY_PASSWORD: ${{ steps.release.outputs.release == 'true' && secrets.ANDROID_KEY_PASSWORD || '' }}
         run: |
           set -euo pipefail
           if [ -n "${ANDROID_KEYSTORE_PATH:-}" ]; then
             bash ./gradlew --no-daemon bundleRelease assembleRelease
           else
-            # no upload key on pull requests: an unsigned release build still runs R8 and resource shrinking
+            # no upload key outside a release: an unsigned release build still runs R8 and resource shrinking
             bash ./gradlew --no-daemon assembleRelease
           fi
           find app/build/outputs -name "*.aab" -o -name "*.apk" | xargs ls -la
@@ -218,11 +242,10 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
 
-      # Master builds go to the closed test track in Google Play (scripts/store/play-upload.py).
+      # Releases go to the closed test track in Google Play (scripts/store/play-upload.py).
       # Apps that do not exist in Play Console yet are skipped.
-      # The old pause switch (repository variable PLAY_UPLOAD_PAUSE) is gone: the workflow uploads again (2.3.0).
       - name: Upload to Google Play (closed testing)
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        if: steps.release.outputs.release == 'true'
         env:
           PLAY_SERVICE_ACCOUNT_JSON_B64: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON_B64 }}
         run: |

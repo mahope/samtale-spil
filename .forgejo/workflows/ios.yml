@@ -1,10 +1,12 @@
 name: iOS
 
-# iOS on the Mac runner (mahope-mac). Manual runs compile an unsigned simulator build; master builds are signed and uploaded to App Store Connect (scripts/store/ios-release.sh),
-# which only skips apps that have no App Store Connect record yet.
+# iOS on the Mac runner (mahope-mac). Pushes to master and manual runs compile an unsigned simulator build without any
+# keys. Only a tag app-v<version>, or a manual run with the upload field on, signs the app and uploads it to App Store
+# Connect (scripts/store/release-check.sh, scripts/store/ios-release.sh, docs/app-butikker.md).
 on:
   push:
     branches: [master]
+    tags: ["app-v*"]
     paths:
       - "ios/**"
       - "src/**"
@@ -18,7 +20,13 @@ on:
       - "scripts/app-index.mjs"
       - ".forgejo/workflows/ios.yml"
       - "scripts/store/ios-release.sh"
+      - "scripts/store/release-check.sh"
   workflow_dispatch:
+    inputs:
+      upload:
+        description: "Sign the app and upload it to App Store Connect"
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -40,8 +48,24 @@ jobs:
       SITE_LOCALE: ${{ matrix.site }}
       APP_VARIANT: ${{ matrix.variant }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Signing and upload need an app-v tag or a manual run with the upload field on. Every step below that uses a signing
+      # key or talks to the store depends on this one.
+      - name: Is this a release?
+        id: release
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          UPLOAD: ${{ inputs.upload }}
+        run: bash scripts/store/release-check.sh
+      - name: The release is on master
+        if: steps.release.outputs.release == 'true'
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then git fetch --quiet --unshallow --no-tags origin; fi
+          git fetch --quiet --no-tags origin master
+          git merge-base --is-ancestor HEAD FETCH_HEAD || { echo "Committen er ikke på master"; exit 1; }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
       # Bun (fixed version) installs the dependencies from bun.lock; node still runs next, eslint, tsc and vitest
@@ -52,10 +76,10 @@ jobs:
           # it hangs until the job times out. The binary downloads in under a second.
           no-cache: true
       - run: bun install --frozen-lockfile
-      # The app sells "Alle bunker" through RevenueCat (src/purchases, docs/iap.md). The signed master build goes to App
-      # Store Connect, so it refuses to be built without the public iOS key. Manual simulator runs build without it.
+      # The app sells "Alle bunker" through RevenueCat (src/purchases, docs/iap.md). A release goes to App
+      # Store Connect, so it refuses to be built without the public iOS key. Simulator builds do without it.
       - name: Require the RevenueCat key
-        if: github.event_name == 'push' && matrix.variant != 'voksen'
+        if: steps.release.outputs.release == 'true' && matrix.variant != 'voksen'
         env:
           NEXT_PUBLIC_REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
         run: |
@@ -64,7 +88,7 @@ jobs:
           case "$NEXT_PUBLIC_REVENUECAT_IOS_KEY" in appl_*) ;; *) echo "REVENUECAT_IOS_KEY skal være iOS-nøglen (appl_...)"; exit 1 ;; esac
       - name: Build the web content
         env:
-          NEXT_PUBLIC_REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
+          NEXT_PUBLIC_REVENUECAT_IOS_KEY: ${{ steps.release.outputs.release == 'true' && secrets.REVENUECAT_IOS_KEY || '' }}
         run: |
           set -euo pipefail
           if [ "$APP_VARIANT" = voksen ]; then
@@ -83,13 +107,13 @@ jobs:
             # The adult cards must not be anywhere in the regular app bundle, in any language (issue #54)
             if grep -rqE '"adult-[0-9]+"|"hot-[0-9]+"|et helt upassende sted' out/; then echo "Voksenkort fundet i app-buildet"; exit 1; fi
             # The key must really be inside the build (Next inlines NEXT_PUBLIC_* at build time)
-            if [ "${{ github.event_name }}" = push ]; then
+            if [ "${{ steps.release.outputs.release }}" = true ]; then
               grep -rqF "$NEXT_PUBLIC_REVENUECAT_IOS_KEY" out/ || { echo "RevenueCat-nøglen er ikke bygget ind i appen"; exit 1; }
             fi
           fi
       - run: bun x cap sync ios
       - name: Xcode build (simulator, unsigned)
-        if: github.event_name != 'push'
+        if: steps.release.outputs.release != 'true'
         working-directory: ios/App
         run: |
           set -euo pipefail
@@ -101,7 +125,7 @@ jobs:
       # Snakkespil has its home screen name in every app language: Goodtalk on an English iPhone,
       # Pratspel on a Swedish one ... (ios/App/Sprog/<code>.lproj, build phase "Localize the name")
       - name: Localized name in the app
-        if: github.event_name != 'push' && matrix.app_id == 'dk.snakkespil.app'
+        if: steps.release.outputs.release != 'true' && matrix.app_id == 'dk.snakkespil.app'
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
@@ -115,7 +139,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleDevelopmentRegion" "$app/Info.plist" | grep -qx da
 
       - name: Signed build to App Store Connect
-        if: github.event_name == 'push'
+        if: steps.release.outputs.release == 'true'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
