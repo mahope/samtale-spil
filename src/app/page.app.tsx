@@ -6,6 +6,7 @@ import { NytaarSpotlight } from "@/components/NytaarSpotlight";
 import { JulSpotlightDa } from "@/components/JulSpotlightDa";
 import { danishDateKey } from "@/lib/dagDato";
 import { AppChooserTools } from "./spil/AppChooserTools";
+import { WorkPackRow } from "./arbejdsplads/WorkPackRow";
 import { modes } from "./spil/modes";
 
 /** The Spil tab: every deck on shelves by audience, and the other ways to play. */
@@ -45,6 +46,7 @@ export default function SpilTab() {
             />
           ))}
         </AppSection>
+        <WorkPackRow />
       </div>
     </AppScreen>
   );

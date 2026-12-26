@@ -6,6 +6,7 @@
  */
 import { Capacitor } from "@capacitor/core";
 import { ALL_OPEN, type Unlocks } from "./entitlements";
+import { ALLE } from "./products";
 import { takeDataSnapshot } from "./grandfather";
 import { notePurchaseUi } from "@/lib/review";
 import { track } from "@/utils/track";
@@ -55,7 +56,7 @@ export function getPurchaseStore(): PurchaseStore | null {
       local: localKv,
       prefs: native ? prefsKv : null,
       data: DATA_SNAPSHOT,
-      createGateway: () => createGateway(platform),
+      createGateway: () => createGateway(platform, ALLE),
       onEvent: (event, props) => {
         track(event, props);
         // No review request right after the purchase screen or a purchase (src/lib/review.ts)

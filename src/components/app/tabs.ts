@@ -2,7 +2,7 @@ import type { TabSpec } from "./TabBar";
 
 /** The Snakkespil app's tabs (layout.app.tsx) */
 export const SNAKKESPIL_TABS: TabSpec[] = [
-  { href: "/", label: "Spil", icon: "kort", owns: ["/spil/", "/multiplayer/", "/laas-op/"] },
+  { href: "/", label: "Spil", icon: "kort", owns: ["/spil/", "/multiplayer/", "/laas-op/", "/arbejdsplads/"] },
   { href: "/dagens-spoergsmaal/", label: "I dag", icon: "kalender" },
   { href: "/favoritter/", label: "Favoritter", icon: "hjerte" },
   {

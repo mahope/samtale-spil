@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { AppRow, AppSection } from "@/components/app/AppList";
 import { IconLaas } from "@/components/app/icons";
 import { iap } from "@/locale/iap";
@@ -9,9 +10,10 @@ import { getPurchaseStore, usePurchaseState } from "@/purchases/access";
 /**
  * "Lås alle bunker op" and "Gendan køb" on the More tab. Nothing at all on builds that do not sell
  * (websites, no store key); "Lås op" is hidden for someone who owns the purchase or is grandfathered.
+ * `nothingToRestore` replaces that message where the app sells more than this purchase (Danish only).
  * Restore is always there while the app sells, so a fresh phone can fetch the purchase back.
  */
-export function AppPurchaseRows({ unlockHref }: { unlockHref: string }) {
+export function AppPurchaseRows({ unlockHref, nothingToRestore = iap.notices.nothingToRestore }: { unlockHref: string; nothingToRestore?: ReactNode }) {
   const state = usePurchaseState();
   if (!state.selling) return null;
   const store = getPurchaseStore();
@@ -19,7 +21,7 @@ export function AppPurchaseRows({ unlockHref }: { unlockHref: string }) {
     state.notice === "restored"
       ? iap.notices.restored
       : state.notice === "nothing-to-restore"
-        ? iap.notices.nothingToRestore
+        ? nothingToRestore
         : state.notice === "restore-failed"
           ? iap.notices.restoreFailed
           : null;

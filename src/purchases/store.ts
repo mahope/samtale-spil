@@ -1,6 +1,6 @@
 import { ALL_OPEN, isDeckLocked, type Unlocks } from "./entitlements";
-import { PURCHASE_EVENTS, type PurchaseEventSink } from "./events";
-import { reconcileOwned, type PurchaseGateway, type PurchaseOutcome } from "./gateway";
+import { OUTCOME_WORD, PURCHASE_EVENTS, type PurchaseEventSink } from "./events";
+import { reconcileOwned, type PurchaseGateway } from "./gateway";
 import { combineStored, decideLegacy, isLegacyIosBuild, type DataSignal, type StoredFlag } from "./grandfather";
 import { IAP_LEGACY_KEY, IAP_OWNED_KEY } from "./products";
 
@@ -41,14 +41,6 @@ export interface StoreDeps {
   /** Analytics for the purchase funnel (src/purchases/events.ts); optional, tests leave it out */
   onEvent?: PurchaseEventSink;
 }
-
-/** The word an outcome gets in the analytics */
-const OUTCOME_WORD: Record<Exclude<PurchaseOutcome, "purchased">, string> = {
-  cancelled: "afbrudt",
-  pending: "afventer",
-  failed: "fejlet",
-  unavailable: "utilgængelig",
-};
 
 const flagOf = (raw: string | null): StoredFlag => (raw === "1" ? true : raw === "0" ? false : null);
 

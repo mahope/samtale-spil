@@ -61,6 +61,11 @@ export const decks: Record<string, Deck> = {
   "juleaften-uden-boern": { bg: "#1c5c3e", ink: LIGHT, pattern: "striber", mark: "Ju" },
   /** "36 spørgsmål" (src/data/questions/saeson.ts) */
   "36-spoergsmaal": { bg: "#a8236f", ink: LIGHT, pattern: "prikker", mark: "36" },
+  /** "Arbejdspladspakken" (src/data/questions/arbejdsplads.ts) */
+  "arbejde-tryghed": { bg: "#1f5f8b", ink: LIGHT, pattern: "buer", mark: "Tr" },
+  "arbejde-nyt-team": { bg: "#8fbf6a", ink: DARK, pattern: "prikker", mark: "Nt" },
+  "arbejde-evaluering": { bg: "#e39a3b", ink: DARK, pattern: "zigzag", mark: "Tb" },
+  "arbejde-trivsel": { bg: "#a5402d", ink: LIGHT, pattern: "striber", mark: "Tv" },
   voksne: { bg: "#1d1820", ink: LIGHT, pattern: "ruder", mark: "18" },
   /** Dares, only in the 18+ app (src/data/questions/udfordringer.ts) */
   udfordringer: { bg: "#8c1f3a", ink: LIGHT, pattern: "buer", mark: "Ud" },
