@@ -177,7 +177,7 @@ jobs:
           grep -q 'data-app-promo="jul"' out/juleaften/index.html || { echo "/juleaften/ has no app block"; exit 1; }
           test -f out/juleaften/opengraph-image || { echo "/juleaften/ has no share image"; exit 1; }
           grep -q 'property="og:image" content="https://snakkespil.dk/juleaften/opengraph-image' out/juleaften/index.html || { echo "/juleaften/ does not point at its share image"; exit 1; }
-          grep -q 'data-jul-spotlight' out/index.html || { echo "front page has no Juleaften spotlight"; exit 1; }
+          grep -qF 'deckId\":\"juleaften-boern\"' out/index.html || { echo "front page has no Juleaften spotlight"; exit 1; }
 
       - name: Website leaves out the 18+ deck and the dares
         run: |
@@ -381,7 +381,7 @@ jobs:
           grep -q 'hrefLang="da" href="https://snakkespil.dk/juleaften/"' out/christmas/index.html || { echo "/christmas/ has no hreflang=da"; exit 1; }
           if grep -q 'content="noindex' out/christmas/index.html; then echo "/christmas/ is noindex"; exit 1; fi
           test -f out/christmas/og.png || { echo "/christmas/ has no share image"; exit 1; }
-          grep -q 'data-jul-spotlight' out/index.html || { echo "English front page has no Juleaften spotlight"; exit 1; }
+          grep -qF 'deckId\":\"juleaften-boern\"' out/index.html || { echo "English front page has no Juleaften spotlight"; exit 1; }
           for p in games games/christmas-games guide/love-languages daily-question question-generator print stats settings play/guess play/year-in-review; do
             test -f "out/$p/index.html" || { echo "missing /$p/"; exit 1; }
           done
