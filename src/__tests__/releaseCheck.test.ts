@@ -97,3 +97,10 @@ describe.each(['android.yml', 'ios.yml'])('%s', (name) => {
 it.each(['ci.yml', 'safari.yml'])('%s uses no secrets', (name) => {
   expect(usesSecrets(readFileSync(join(root, '.forgejo/workflows', name), 'utf8'))).toBe(false);
 });
+
+// A tag can be moved to other code; a commit cannot. The Android and iOS jobs hold the signing keys.
+it.each(['android.yml', 'ci.yml', 'ios.yml', 'safari.yml'])('%s pins every external step to a commit', (name) => {
+  const uses = readFileSync(join(root, '.forgejo/workflows', name), 'utf8').match(/^ *(?:- )?uses: .+$/gm) ?? [];
+  expect(uses.length).toBeGreaterThan(0);
+  for (const line of uses) expect(line).toMatch(/uses: \S+@[0-9a-f]{40} # v\d/);
+});
