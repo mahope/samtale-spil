@@ -57,8 +57,8 @@ jobs:
           if grep -rl "github.io" out --include=*.html --include=*.xml --include=*.txt; then
             echo "old github.io URLs in export"; exit 1
           fi
-          # the native bridge stays out of the website (siteStubAlias in next.config.ts); the app job checks that the marker is real
-          if grep -rl "CapacitorCustomPlatform" out/_next --include=*.js; then echo "Capacitor in the website's JavaScript"; exit 1; fi
+          # the native bridge and the app shell stay out of the website (siteStubAlias in next.config.ts); the app job checks that the markers are real
+          if grep -rlE "CapacitorCustomPlatform|app-navbar" out/_next --include=*.js; then echo "app code in the website's JavaScript"; exit 1; fi
           # play screens stay out of the index, content pages stay in
           for t in parforhold familie venner boern kollegaer foerste-date; do test -f "out/spoergsmaal/$t/index.html" || { echo "redirect target $t missing"; exit 1; }; done
           grep -q 'name="robots" content="noindex' out/spil/parforhold/index.html || { echo "play screen is indexable"; exit 1; }
@@ -269,7 +269,7 @@ jobs:
           set -euo pipefail
           # the *.app.tsx tree under basePath /da: tabs, no site pages
           grep -q 'data-shell="app"' out/da/index.html || { echo "the Danish half is not the app shell"; exit 1; }
-          grep -rq "CapacitorCustomPlatform" out/da/_next --include=*.js || { echo "no Capacitor in the app: a website stand-in leaked in, or the marker for the website check is outdated"; exit 1; }
+          for m in CapacitorCustomPlatform app-navbar; do grep -rq "$m" out/da/_next --include=*.js || { echo "no $m in the app: a website stand-in leaked in, or the marker for the website check is outdated"; exit 1; }; done
           grep -q '<html lang="da"' out/da/index.html || { echo "the Danish half is not lang=da"; exit 1; }
           for p in mere indstillinger privatliv favoritter dagens-spoergsmaal spil/parforhold multiplayer; do
             test -f "out/da/$p/index.html" || { echo "missing /da/$p/ in the app"; exit 1; }
@@ -353,6 +353,7 @@ jobs:
           rm -rf out
           mv .ci-out/en out
           if grep -riq 'natsnak' out/; then echo "Natsnak leaked into the English website"; exit 1; fi
+          if grep -rlE "CapacitorCustomPlatform|app-navbar" out/_next --include=*.js; then echo "app code in the English website's JavaScript"; exit 1; fi
           grep -q '<html lang="en"' out/index.html || { echo "English build is not lang=en"; exit 1; }
           if grep -q 'content="noindex' out/index.html; then echo "the English home page must be indexable"; exit 1; fi
           grep -qi 'hreflang="da"' out/questions/questions-for-couples/index.html || { echo "missing hreflang to the Danish deck"; exit 1; }
