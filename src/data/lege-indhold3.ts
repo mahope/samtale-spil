@@ -172,7 +172,7 @@ export const legeSider3: LegeSide[] = [
     metaDescription: "Lege i bilen uden skærm: samtalespil og spørgsmål, der kan læses højt på lange køreture, og 30 gratis kort, så føreren kan holde øjnene på vejen.",
     h1: "Lege i bilen: samtalespil og 30 kort til lange køreture",
     intro:
-      "Lange køreture føles kortere, når alle er med i en leg. Her er otte lege, der kun kræver ører og stemme: ingen skærm, ingen papirer og ingen, der skal kigge væk fra vejen. Føreren er med, så længe det føles trygt, og sidemanden læser kortene højt. Resten af bilen svarer.",
+      "Lange køreture føles kortere, når alle er med i en leg. Her er otte lege, der kun kræver ører og stemme: ingen papirer, og føreren skal aldrig kigge på en skærm. Føreren er med, så længe det føles trygt, og sidemanden læser kortene højt. Resten af bilen svarer.",
     lege: [
       {
         navn: "Kortene højt",
@@ -184,7 +184,7 @@ export const legeSider3: LegeSide[] = [
           "Alle i bilen svarer på skift, også føreren, hvis det passer.",
           "Når den sidste har svaret, trykker passageren på næste kort.",
         ],
-        variant: "Føreren behøver aldrig at kigge på skærmen. Slå lyden fra, så kun stemmen bruges.",
+        variant: "Føreren behøver aldrig at kigge på skærmen.",
       },
       {
         navn: "Jeg hører noget",

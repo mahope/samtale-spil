@@ -1862,7 +1862,7 @@ export const games: Record<string, LocaleGamePage> = {
     seoTitle: "Car Games for Road Trips: Talking Games and 30 Cards",
     metaDescription: "Car games without screens: conversation games and questions to read aloud on long drives, plus 30 free cards so the driver can keep their eyes on the road.",
     h1: "Car games: talking games and 30 cards for long drives",
-    intro: "Long drives get shorter when everyone joins a game. Here are eight games that only need ears and a voice: no screens, no papers and no need for the driver to look away from the road. The driver joins in as long as it feels safe, and the front-seat passenger reads the cards aloud. Everyone else answers.",
+    intro: "Long drives get shorter when everyone joins a game. Here are eight games that only need ears and a voice: no papers, and the driver never has to look at a screen. The driver joins in as long as it feels safe, and the front-seat passenger reads the cards aloud. Everyone else answers.",
     lege: [
       {
         navn: "Cards read aloud",
@@ -1874,7 +1874,7 @@ export const games: Record<string, LocaleGamePage> = {
           "Everyone in the car answers in turn, the driver too if it feels safe.",
           "When the last person has answered, the passenger taps the next card.",
         ],
-        variant: "The driver never needs to look at the screen. Turn the sound off so only voices are used.",
+        variant: "The driver never needs to look at the screen.",
       },
       {
         navn: "I hear something",
