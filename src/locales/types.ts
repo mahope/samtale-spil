@@ -63,6 +63,10 @@ export interface PromoTexts {
   /** The box after ten cards */
   nudgeTitle: string;
   nudgePerks: string[];
+  /** The offer after three cards to save the website on the home screen (InstallTilbud) */
+  installTitle: string;
+  installButton: string;
+  installLater: string;
   /** Store buttons */
   ios: string;
   android: string;

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { SHOW_APP_PROMO } from "@/config/stores";
 import { site } from "@/locale/site";
 import { NUDGE_EVENT } from "@/lib/appPromo";
+import "@/lib/installPrompt"; // catches beforeinstallprompt from the first page on
 import { track } from "@/utils/track";
 import { StoreButtons } from "./StoreButtons";
 

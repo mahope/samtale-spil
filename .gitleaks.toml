@@ -11,8 +11,3 @@ useDefault = true
 description = "Cloudflare Turnstile site key: public by design (it is rendered into the report form's HTML); the matching secret lives only in the worker's environment"
 paths = ['''^src/config/api\.ts$''']
 targetRules = ["generic-api-key"]
-
-[[allowlists]]
-description = "Made-up API key for the fake Umami server in the test; no real key"
-paths = ['''^src/__tests__/workerStats\.test\.ts$''']
-targetRules = ["generic-secret-assignment"]

@@ -27,6 +27,8 @@ interface PlayScreenProps {
   isTransitioning?: boolean;
   nextLabel?: string;
   hint?: ReactNode;
+  /** Shown under the buttons, e.g. the offer to save the website on the home screen */
+  footer?: ReactNode;
 }
 
 /**
@@ -48,6 +50,7 @@ export function PlayScreen({
   isTransitioning = false,
   nextLabel = ui.play.next,
   hint = ui.play.hint,
+  footer,
 }: PlayScreenProps) {
   const deck = getDeck(deckId);
   const progress = total > 0 ? Math.min((answered / total) * 100, 100) : 0;
@@ -118,6 +121,7 @@ export function PlayScreen({
           </button>
           {hint && <p className="mt-3 text-center text-sm text-white/70">{hint}</p>}
         </div>
+        {footer}
       </main>
     </div>
   );

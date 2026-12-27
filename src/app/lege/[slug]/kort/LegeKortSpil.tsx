@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { legeSider, legeDeck, legeKortSomKort } from "@/data/lege";
 import { useFavorites } from "@/hooks/useLocalStorage";
 import { QuestionCard } from "@/components/QuestionCard";
+import { InstallTilbud } from "@/components/InstallTilbud";
 import { PlayScreen, dealMotion } from "@/components/PlayScreen";
 import { track } from "@/utils/track";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -57,6 +58,7 @@ export function LegeKortSpil({ slug }: { slug: string }) {
         setIsFlipped(false);
       }}
       onNext={next}
+      footer={<InstallTilbud />}
     >
       <AnimatePresence mode="wait">
         <motion.div key={card.id + index} {...dealMotion} className="w-full">

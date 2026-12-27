@@ -1,5 +1,5 @@
-// Writes worker/src/cards.json: every card id with its text and deck, so the
-// worker only accepts reports for cards that exist. Run: bun x tsx scripts/export-cards.ts
+// Writes worker/src/cards.json: every card id with its text and deck, so the worker can put
+// both in the report. It also accepts cards it does not know yet. Run: bun x tsx scripts/export-cards.ts
 import { writeFileSync } from "node:fs";
 import { categories } from "../src/data/categories";
 import { adultQuestions } from "../src/data/questions/voksne";

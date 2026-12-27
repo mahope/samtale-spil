@@ -62,7 +62,7 @@ describe("worker stats from Umami", () => {
 
   it("asks the right website, with the key from the environment and an epoch-ms range", async () => {
     const { fetcher, calls } = fakeUmami(answers);
-    await fetchUmamiStats({ UMAMI_API_KEY: "secret-key" }, UMAMI_WEBSITE_ID.en, NOW, fetcher);
+    await fetchUmamiStats({ UMAMI_API_KEY: "abc-key" }, UMAMI_WEBSITE_ID.en, NOW, fetcher);
     const range = lastThirtyDays(NOW);
     expect(calls).toHaveLength(5);
     for (const c of calls) {
@@ -70,7 +70,7 @@ describe("worker stats from Umami", () => {
       expect(c.url.pathname).toContain(`/api/websites/${UMAMI_WEBSITE_ID.en}/`);
       expect(c.url.searchParams.get("startAt")).toBe(String(range.startAt));
       expect(c.url.searchParams.get("endAt")).toBe(String(range.endAt));
-      expect(c.headers.Authorization).toBe("Bearer secret-key");
+      expect(c.headers.Authorization).toBe("Bearer abc-key");
     }
     const props = calls.filter((c) => c.url.pathname.endsWith("/event-data/values")).map((c) => [c.url.searchParams.get("eventName"), c.url.searchParams.get("propertyName")]);
     expect(props).toContainEqual(["Spil startet", "kategori"]);
