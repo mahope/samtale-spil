@@ -40,6 +40,12 @@ describe("the decks a game page sends to the browser", () => {
     }
   });
 
+  // check-decks reads the scripts named in a page; these games are fetched later, so their source is checked here
+  it("come from the page only: the games do not import the cards of every deck", () => {
+    const files = ["src/components/SequenceGame.tsx", "src/app/spil/trappen/Trappen.tsx", "src/app/spil/trappen/grupper.ts", "src/app/spil/trappen/TrappenLoader.tsx", "src/app/spil/aftensmad/AftensmadLoader.tsx", "src/app/spil/aaret-der-gik/AaretLoader.tsx"];
+    for (const file of files) expect(readFileSync(file, "utf8"), file).not.toMatch(/^import (?!type ).*"@\/data\/(categories|deckCards|questions\/.*)"/m);
+  });
+
   it("fails on a deck that does not exist", () => {
     expect(() => deckCards(["findes-ikke"])).toThrow("Unknown deck");
   });

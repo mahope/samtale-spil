@@ -39,7 +39,7 @@ Butikstekster ligger som filer i `store/` (iOS, Android, købet) for alle 8 app-
 
 ## Engangskøb i appen (2.2.0, prøvekort og måling fra 2.3.0)
 
-Apparne er gratis med 14 bunker og alle spil, og ét engangskøb, »Alle bunker« (`snakkespil_alle`, RevenueCat), åbner de 22 andre. Websitet er gratis og uændret: al gating ligger i `src/purchases/` og bag `APP_BUILD`/`isNative()`. Listen over gratis og betalte bunker står kun i `src/purchases/entitlements.ts`; blandede puljer går gennem `playableCategories()`. Uden RevenueCat-nøgle sælges intet, og alt er åbent; release-workflowene afviser et signeret build uden nøgle. Alle med 2.1.x beholder alle bunker (grandfather, `src/purchases/grandfather.ts`). Alt til butikkerne står i `docs/iap.md`; ingen pris i butikstekster eller kode.
+Apparne er gratis med 14 bunker og alle spil, og ét engangskøb, »Alle bunker« (`snakkespil_alle`, RevenueCat), åbner de 22 andre. Websitet er gratis og uændret: al gating ligger i `src/purchases/` og bag `APP_BUILD`/`isNative()`. Listen over gratis og betalte bunker står kun i `src/purchases/entitlements.ts`; »Bland alle« og »Send telefonen rundt« går gennem `playableCategories()`, og søgning, »Vælg for os« (`ChooserTools`) og kortrækkerne (`SequenceGame`) spørger selv `isDeckLocked()`. Uden RevenueCat-nøgle sælges intet, og alt er åbent; release-workflowene afviser et signeret build uden nøgle. Alle med 2.1.x beholder alle bunker (grandfather, `src/purchases/grandfather.ts`). Alt til butikkerne står i `docs/iap.md`; ingen pris i butikstekster eller kode.
 
 ## Arbejdspladspakken (#148), slukket
 

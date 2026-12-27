@@ -57,6 +57,19 @@ describe("check-decks", () => {
     expect(r.stderr).toContain("found cards on 0 game pages");
   });
 
+  it("fails when a single deck's page has lost its cards", () => {
+    const r = check(exportWith({ ...good, "spil/dybe/index.html": "<p>tom</p>", "spil/trappen/index.html": "<p>not a deck</p>" }));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("found no cards in /spil/dybe/");
+    expect(r.stderr).not.toContain("trappen");
+  });
+
+  it("fails when a script on a deck's page holds the 18+ cards", () => {
+    const r = check(exportWith({ ...good, "_next/static/chunks/a.js": 'let x=[{id:"adult-1",text:"x"}]' }));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("/spil/parforhold/ sends 18+ cards in /_next/static/chunks/a.js");
+  });
+
   it("finds the scripts under the app's base path", () => {
     const r = check(exportWith({ ...good, "spil/parforhold/index.html": page("parforhold", A, "/da"), "spil/familie/index.html": page("familie", B, "/da") }), "--base", "/da");
     expect(r.stderr).toBe("");

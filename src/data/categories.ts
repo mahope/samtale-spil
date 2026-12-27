@@ -1575,7 +1575,8 @@ export function getCategory(id: string): Category | undefined {
 /**
  * The decks a pool may draw from right now. In the apps, someone without "Alle bunker" gets the free
  * decks only (src/purchases/entitlements.ts); on the websites, and for owners and grandfathered users,
- * every deck. Every mixed pool (shuffle all, search, "Vælg for os", sequences, pass the phone) goes through here.
+ * every deck. Shuffle all and pass the phone draw from here. Search, "Vælg for os" (ChooserTools) and the runs of
+ * cards (SequenceGame) ask isDeckLocked themselves.
  */
 export function playableCategories(): Category[] {
   const unlocks = currentUnlocks();

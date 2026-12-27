@@ -16,12 +16,16 @@ import { currentUnlocks } from "@/purchases/runtime";
 export function LazySearch(props: SearchOverlayProps) {
   const { isOpen, onClose } = props;
   const [Search, setSearch] = useState<ComponentType<SearchOverlayProps> | null>(null);
+  const [failed, setFailed] = useState(false);
   const load = useCallback(() => import("@/components/SearchOverlay").then((m) => setSearch(() => m.SearchOverlay)), []);
   useEffect(() => {
     if (Search) return;
-    // Opened before the page was idle, or the first try failed. Without a net the button can be pressed again
+    // Opened before the page was idle, or the first try failed
     if (isOpen) {
-      load().catch(onClose);
+      load().catch(() => {
+        setFailed(true);
+        onClose();
+      });
       return;
     }
     const quietly = () => void load().catch(() => {});
@@ -32,7 +36,12 @@ export function LazySearch(props: SearchOverlayProps) {
     const t = setTimeout(quietly, 1500);
     return () => clearTimeout(t);
   }, [isOpen, load, onClose, Search]);
-  return Search && <Search {...props} />;
+  if (Search) return <Search {...props} />;
+  return (
+    <p role="status" className={isOpen || failed ? "mt-2 w-full text-[0.95rem] text-blaek-2" : "sr-only"}>
+      {isOpen ? "Henter søgning" : failed && "Søgningen kunne ikke hentes. Genindlæs siden, når I er på nettet igen."}
+    </p>
+  );
 }
 
 /** State behind search, "pick for us" and the family filter; the app's Spil tab uses it too. */

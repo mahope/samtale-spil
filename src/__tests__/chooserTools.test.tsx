@@ -33,6 +33,23 @@ describe("search on /spil/", () => {
   });
 });
 
+describe("search that cannot be fetched", () => {
+  it("says so instead of doing nothing, and the page still works", async () => {
+    vi.resetModules();
+    vi.doMock("@/components/SearchOverlay", () => {
+      throw new Error("offline");
+    });
+    const { ChooserTools: Tools } = await import("@/app/spil/ChooserTools");
+    render(<Tools />);
+    fireEvent.click(screen.getByRole("button", { name: "Søg i spørgsmål" }));
+    expect(screen.getByRole("status").textContent).toBe("Henter søgning");
+    expect(await screen.findByText(/Søgningen kunne ikke hentes/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Vælg for os" }));
+    expect(h.push).toHaveBeenCalledTimes(1);
+    vi.doUnmock("@/components/SearchOverlay");
+  });
+});
+
 describe("Vælg for os", () => {
   const decksPicked = () => {
     render(<ChooserTools />);
