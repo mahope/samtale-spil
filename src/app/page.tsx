@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { OG_BASE_OWN_IMAGE, SITE_URL, SITE_NAME, QUESTION_COUNT, CATEGORY_COUNT } from "@/config/site";
-import Image from "next/image";
 import Link from "next/link";
 import { categories } from "@/data/categories";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -173,8 +172,13 @@ export default function Home() {
             Sådan spiller I
           </h2>
           <div className="mt-8 grid items-center gap-8 md:grid-cols-2 lg:gap-14">
-            <Image
-              src={handsPickingCards}
+            {/* eslint-disable-next-line @next/next/no-img-element -- the export does not optimise images, so next/image would only add JavaScript */}
+            <img
+              src={handsPickingCards.src}
+              width={handsPickingCards.width}
+              height={handsPickingCards.height}
+              loading="lazy"
+              decoding="async"
               alt="Tegning af to, der hver tager et kort fra to rækker på bordet"
               className="h-auto w-full rounded-2xl"
             />

@@ -9,6 +9,7 @@ import { useCustomQuestions } from "@/hooks/useCustomQuestions";
 import type { CustomQuestion } from "@/hooks/useCustomQuestions";
 import { useFavorites, useProgress, useDifficultyFilter } from "@/hooks/useLocalStorage";
 import { useSound } from "@/hooks/useSound";
+import { AppScreen } from "@/components/app/AppScreen";
 import { Confetti, useConfetti, CelebrationOverlay } from "@/components/Confetti";
 import { QuestionCard } from "@/components/QuestionCard";
 import { PlayScreen, PlayScreenLoading, dealMotion } from "@/components/PlayScreen";
@@ -43,20 +44,38 @@ function shuffleWithSeed(questions: CustomQuestion[], seed: number, initialQuest
 
 const CUSTOM_CATEGORY_ID = "custom";
 
+const EMPTY_TITLE = "Der er ingen kort i bunken endnu";
+
 /** Nothing to play yet: point to where questions are written */
 function GameEmptyState() {
+  const text = "Skriv dine egne spørgsmål, så bliver de til kort, I kan spille med.";
+  const write = (
+    <Link
+      href="/mine-spoergsmaal/"
+      className="mt-8 inline-flex min-h-12 items-center rounded-full bg-kridt px-6 font-bold text-kridt-blaek"
+    >
+      Skriv et spørgsmål
+    </Link>
+  );
+
+  // In the app: navigation bar, and back to the Spil tab (issue #165)
+  if (process.env.APP_BUILD === "1") {
+    return (
+      <AppScreen title="Dine egne spørgsmål" back={{ href: ui.play.backHref, label: "Spil" }} tone="filt">
+        <div className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center px-6 text-center text-white">
+          <h2 className="font-display text-3xl font-bold">{EMPTY_TITLE}</h2>
+          <p className="mt-3 max-w-sm text-white/80">{text}</p>
+          {write}
+        </div>
+      </AppScreen>
+    );
+  }
+
   return (
     <div className="filt flex min-h-dvh flex-col items-center justify-center px-6 text-center">
-      <h1 className="font-display text-3xl font-bold">Der er ingen kort i bunken endnu</h1>
-      <p className="mt-3 max-w-sm text-white/80">
-        Skriv dine egne spørgsmål, så bliver de til kort, I kan spille med.
-      </p>
-      <Link
-        href="/mine-spoergsmaal/"
-        className="mt-8 inline-flex min-h-12 items-center rounded-full bg-kridt px-6 font-bold text-kridt-blaek"
-      >
-        Skriv et spørgsmål
-      </Link>
+      <h1 className="font-display text-3xl font-bold">{EMPTY_TITLE}</h1>
+      <p className="mt-3 max-w-sm text-white/80">{text}</p>
+      {write}
       <Link href={ui.play.backHref} className="mt-4 inline-flex min-h-11 items-center font-semibold text-white/85 underline underline-offset-4">
         Tilbage til spillene
       </Link>

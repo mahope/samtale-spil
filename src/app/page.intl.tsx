@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { OG_BASE } from "@/config/site";
 import { site } from "@/locale/site";
@@ -48,10 +47,14 @@ export default function Home() {
                 </Link>
               </div>
             </div>
-            <Image
-              src={cardsAndMugs}
+            {/* eslint-disable-next-line @next/next/no-img-element -- the export does not optimise images, so next/image would only add JavaScript */}
+            <img
+              src={cardsAndMugs.src}
+              width={cardsAndMugs.width}
+              height={cardsAndMugs.height}
               alt="Drawing of a fan of patterned cards between two mugs of tea on a green table"
-              priority
+              fetchPriority="high"
+              decoding="async"
               className="h-auto w-full rounded-2xl"
             />
           </div>
@@ -102,8 +105,13 @@ export default function Home() {
               <li>Skip any card you like. Nobody has to explain why.</li>
             </ol>
           </div>
-          <Image
-            src={handsPickingCards}
+          {/* eslint-disable-next-line @next/next/no-img-element -- the export does not optimise images, so next/image would only add JavaScript */}
+          <img
+            src={handsPickingCards.src}
+            width={handsPickingCards.width}
+            height={handsPickingCards.height}
+            loading="lazy"
+            decoding="async"
             alt="Drawing of two people each taking a card from two rows on a table"
             className="h-auto w-full rounded-2xl"
           />
