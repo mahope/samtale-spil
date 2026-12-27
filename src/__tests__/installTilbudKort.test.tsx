@@ -47,6 +47,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -85,7 +86,6 @@ describe("InstallTilbud", () => {
     seen(true);
     seen(true);
     expect(sent()).toEqual([["app_installation_vist", { enhed: "android" }]]);
-    vi.unstubAllGlobals();
   });
 
   it("opens the browser's dialog, and goes away without a pause when the answer is yes", async () => {
