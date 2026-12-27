@@ -3,6 +3,7 @@ import { categories } from "@/data/categories";
 import { categoryTexts } from "@/data/categoryTexts";
 import { LogoMark } from "@/components/brand/Logo";
 import { StoreButtons } from "@/components/site/StoreButtons";
+import { AppBanner } from "@/components/site/AppBanner";
 import { SHOW_APP_PROMO } from "@/config/site";
 import { homeLanguages } from "@/locales/sites";
 
@@ -22,6 +23,7 @@ const spil: FooterLink[] = [
 const spoergsmaal: FooterLink[] = [
   { href: "/spoergsmaal/", label: "Alle spørgsmål" },
   { href: "/samtaler-ved-aftensmaden/", label: "Samtaler ved aftensmaden" },
+  { href: "/til-arbejdspladsen/", label: "Til arbejdspladsen" },
   ...categories
     .filter((c) => categoryTexts[c.id])
     .slice(0, 6)
@@ -66,6 +68,7 @@ function Column({ title, links }: { title: string; links: FooterLink[] }) {
  */
 export function SiteFooter({ englishHref }: { englishHref?: string }) {
   return (
+    <>
     <footer className="mt-24 border-t border-streg pb-safe">
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_3fr]">
         <div className="max-w-sm">
@@ -78,7 +81,7 @@ export function SiteFooter({ englishHref }: { englishHref?: string }) {
               <h2 className="text-base font-bold">Snakkespil som app</h2>
               <p className="mt-1 text-[0.95rem] text-blaek-2">Til iPhone og Android, også uden internet.</p>
               <div className="mt-3 text-[0.95rem]">
-                <StoreButtons />
+                <StoreButtons placement="footer" />
               </div>
               <Link href="/app/" className="mt-3 inline-flex min-h-8 items-center text-[0.95rem] font-semibold underline">
                 Læs om appen
@@ -94,9 +97,14 @@ export function SiteFooter({ englishHref }: { englishHref?: string }) {
         </div>
       </div>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {process.env.APP_BUILD !== "1" && (
+          <p className="pb-6 text-sm text-blaek-2">
+            For voksne par: <a href="https://natsnak.dk/" rel="noopener" className="inline-flex min-h-8 items-center underline hover:text-blaek">Natsnak</a>, samtalekort og ønsker for to (18+).
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-streg py-6 text-sm text-blaek-2">
           <p>
-            Lavet af <a href="https://mahoje.dk" className="underline hover:text-blaek">Mahope</a> i Danmark.
+            Lavet af <a href="https://mahoje.dk" className="underline hover:text-blaek">Mahoje</a> i Danmark.
           </p>
           <p>
             <span lang="en">In English: </span>
@@ -107,5 +115,7 @@ export function SiteFooter({ englishHref }: { englishHref?: string }) {
         </div>
       </div>
     </footer>
+    <AppBanner />
+    </>
   );
 }

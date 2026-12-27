@@ -1,10 +1,12 @@
 name: iOS
 
-# iOS on the Mac runner (mahope-mac). Manual runs compile an unsigned simulator build; master builds are signed and uploaded to App Store Connect (scripts/store/ios-release.sh),
-# which only skips apps that have no App Store Connect record yet.
+# iOS on the Mac runner (mahope-mac). Pushes to master and manual runs compile an unsigned simulator build without any
+# keys. Only a tag app-v<version>, or a manual run with the upload field on, signs the app and uploads it to App Store
+# Connect (scripts/store/release-check.sh, scripts/store/ios-release.sh, docs/app-butikker.md).
 on:
   push:
     branches: [master]
+    tags: ["app-v*"]
     paths:
       - "ios/**"
       - "src/**"
@@ -12,17 +14,28 @@ on:
       - "capacitor.config.ts"
       - "next.config.ts"
       - "package.json"
-      - "package-lock.json"
+      - "patches/**"
+      - "bun.lock"
+      - "scripts/build-app.sh"
+      - "scripts/app-index.mjs"
       - ".forgejo/workflows/ios.yml"
       - "scripts/store/ios-release.sh"
+      - "scripts/store/release-check.sh"
   workflow_dispatch:
+    inputs:
+      upload:
+        description: "Sign the app and upload it to App Store Connect"
+        type: boolean
+        default: false
 
 jobs:
   build:
     strategy:
       fail-fast: false
-      # Snakkespil (Danish), Goodtalk (English, issue #74) and Snakkespil 18+ (issue #57)
-      # from the same native project
+      # Snakkespil, one app with every app language (Goodtalk is its English half). Goodtalk is no
+      # app of its own any more: Apple rejected it under 4.3, so com.goodtalkcards.app is not built.
+      # Snakkespil 18+ (dk.snakkespil.voksen, issue #57) is replaced by Natsnak and is no longer
+      # built or uploaded; the APP_VARIANT=voksen code paths stay for local builds.
       matrix:
         include:
           - site: da
@@ -30,53 +43,103 @@ jobs:
             app_id: dk.snakkespil.app
             app_name: Snakkespil
             artifact: snakkespil
-          - site: en
-            variant: ""
-            app_id: com.goodtalkcards.app
-            app_name: Goodtalk
-            artifact: goodtalk
-          - site: da
-            variant: voksen
-            app_id: dk.snakkespil.voksen
-            app_name: Snakkespil 18+
-            artifact: snakkespil-voksen
     runs-on: macos
     env:
       SITE_LOCALE: ${{ matrix.site }}
       APP_VARIANT: ${{ matrix.variant }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Signing and upload need an app-v tag or a manual run with the upload field on. Every step below that uses a signing
+      # key or talks to the store depends on this one.
+      - name: Is this a release?
+        id: release
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          UPLOAD: ${{ inputs.upload }}
+        run: bash scripts/store/release-check.sh
+      - name: The release is on master
+        if: steps.release.outputs.release == 'true'
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then git fetch --quiet --unshallow --no-tags origin; fi
+          git fetch --quiet --no-tags origin master
+          git merge-base --is-ancestor HEAD FETCH_HEAD || { echo "Committen er ikke på master"; exit 1; }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
-      - run: npm ci
+      # Bun (fixed version) installs the dependencies from bun.lock; node still runs next, eslint, tsc and vitest
+      - uses: https://github.com/oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.5.0"
+          # setup-bun's own cache has a post step without a timeout; on a runner whose cache server cannot be reached
+          # it hangs until the job times out. The binary downloads in under a second.
+          no-cache: true
+      - run: bun install --frozen-lockfile
+      # The app sells "Alle bunker" through RevenueCat (src/purchases, docs/iap.md). A release goes to App
+      # Store Connect, so it refuses to be built without the public iOS key. Simulator builds do without it.
+      - name: Require the RevenueCat key
+        if: steps.release.outputs.release == 'true' && matrix.variant != 'voksen'
+        env:
+          NEXT_PUBLIC_REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$NEXT_PUBLIC_REVENUECAT_IOS_KEY" ] || { echo "REVENUECAT_IOS_KEY mangler i repo-secrets (docs/iap.md)"; exit 1; }
+          case "$NEXT_PUBLIC_REVENUECAT_IOS_KEY" in appl_*) ;; *) echo "REVENUECAT_IOS_KEY skal være iOS-nøglen (appl_...)"; exit 1 ;; esac
       - name: Build the web content
+        env:
+          NEXT_PUBLIC_REVENUECAT_IOS_KEY: ${{ steps.release.outputs.release == 'true' && secrets.REVENUECAT_IOS_KEY || '' }}
         run: |
           set -euo pipefail
           if [ "$APP_VARIANT" = voksen ]; then
-            npm run build
+            bun run build
             # The 18+ app has the adult cards and dares, and nothing for families, kids or school (issue #57)
             grep -rqE '"adult-1"' out/ || { echo "voksenkort mangler i 18+-appen"; exit 1; }
             grep -rqE '"hot-1"' out/ || { echo "udfordringer mangler i 18+-appen"; exit 1; }
             if grep -rqE '"(boern|fam|barn|ven|kol|hoej|indskolingen|mellemtrinnet|udskolingen|studieliv|gymnasiet|efterskolen|spejder|gilwell)-[0-9]+"' out/; then echo "børne-, familie- eller skolekort fundet i 18+-appen"; exit 1; fi
           else
-            APP_BUILD=1 npm run build
-            # The adult cards must not be anywhere in the regular app bundle (issue #54)
+            # One folder per language in src/locales/appLocales.ts, out/index.html picks one (src/lib/appLang.ts)
+            bash scripts/build-app.sh
+            test -f out/index.html
+            for lang in $(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --input-type=module -e 'import { APP_LOCALE_CODES } from "./src/locales/appLocales.ts"; console.log(APP_LOCALE_CODES.join(" "))'); do
+              test -f "out/$lang/index.html" || { echo "out/$lang mangler i app-buildet"; exit 1; }
+            done
+            # The adult cards must not be anywhere in the regular app bundle, in any language (issue #54)
             if grep -rqE '"adult-[0-9]+"|"hot-[0-9]+"|et helt upassende sted' out/; then echo "Voksenkort fundet i app-buildet"; exit 1; fi
+            # The key must really be inside the build (Next inlines NEXT_PUBLIC_* at build time)
+            if [ "${{ steps.release.outputs.release }}" = true ]; then
+              grep -rqF "$NEXT_PUBLIC_REVENUECAT_IOS_KEY" out/ || { echo "RevenueCat-nøglen er ikke bygget ind i appen"; exit 1; }
+            fi
           fi
-      - run: npx cap sync ios
+      - run: bun x cap sync ios
       - name: Xcode build (simulator, unsigned)
-        if: github.event_name != 'push'
+        if: steps.release.outputs.release != 'true'
         working-directory: ios/App
         run: |
           set -euo pipefail
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
             PRODUCT_BUNDLE_IDENTIFIER="${{ matrix.app_id }}" APP_DISPLAY_NAME="${{ matrix.app_name }}" APP_DEV_REGION="${{ matrix.site }}" \
             CODE_SIGNING_ALLOWED=NO build | tail -20
 
+      # Snakkespil has its home screen name in every app language: Goodtalk on an English iPhone,
+      # Pratspel on a Swedish one ... (ios/App/Sprog/<code>.lproj, build phase "Localize the name")
+      - name: Localized name in the app
+        if: steps.release.outputs.release != 'true' && matrix.app_id == 'dk.snakkespil.app'
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          locs=$(/usr/libexec/PlistBuddy -c "Print :CFBundleLocalizations" "$app/Info.plist")
+          for dir in ios/App/Sprog/*.lproj; do
+            lang=$(basename "$dir" .lproj)
+            name=$(sed -n 's/^"CFBundleDisplayName" = "\(.*\)";$/\1/p' "$dir/InfoPlist.strings")
+            grep -q "\"CFBundleDisplayName\" = \"$name\"" "$app/$lang.lproj/InfoPlist.strings" || { echo "$lang.lproj mangler $name"; exit 1; }
+            grep -qx " *$lang" <<< "$locs" || { echo "CFBundleLocalizations mangler $lang"; exit 1; }
+          done
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDevelopmentRegion" "$app/Info.plist" | grep -qx da
+
       - name: Signed build to App Store Connect
-        if: github.event_name == 'push'
+        if: steps.release.outputs.release == 'true'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

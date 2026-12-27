@@ -96,3 +96,67 @@ export function renderOgImage({
     { ...OG_SIZE, fonts: [font(700), font(800)] }
   );
 }
+
+export interface JulOgDeck {
+  categoryId: string;
+  categoryName: string;
+  question: string;
+}
+
+/**
+ * Share image for the Juleaften landing pages (snakkespil.dk/juleaften/, goodtalkcards.com/christmas/):
+ * the title on the left and one card from each of the two Christmas decks fanned out on the right.
+ * Rendered at build time (static export), so it ships as a plain PNG.
+ */
+export function renderJulOgImage({ title, tagline, decks }: { title: string; tagline: string; decks: [JulOgDeck, JulOgDeck] }) {
+  const card = (d: JulOgDeck, left: number, top: number, rotate: number) => {
+    const deck = getDeck(d.categoryId);
+    return (
+      <div
+        key={d.categoryId}
+        style={{
+          position: "absolute",
+          left,
+          top,
+          width: 262,
+          height: 420,
+          borderRadius: 24,
+          background: "#ffffff",
+          color: "#15201b",
+          transform: `rotate(${rotate}deg)`,
+          display: "flex",
+          flexDirection: "column",
+          boxShadow: "0 20px 40px rgba(0,0,0,0.35), 0 0 0 4px rgba(255,255,255,0.9)",
+          overflow: "hidden",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: deck.bg, color: deck.ink, padding: "16px 20px", fontSize: 24, fontWeight: 800 }}>
+          <span>{deck.mark}</span>
+          <span style={{ fontSize: 22, fontWeight: 700 }}>{d.categoryName}</span>
+        </div>
+        <div style={{ display: "flex", flex: 1, alignItems: "center", padding: "0 22px", fontSize: d.question.length > 60 ? 28 : 33, fontWeight: 700, lineHeight: 1.18 }}>
+          {d.question}
+        </div>
+      </div>
+    );
+  };
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#1c5c3e", color: "#ffffff", padding: "64px 72px", fontFamily: "Bricolage" }}>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 470 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 34, fontWeight: 700 }}>
+            <div style={{ width: 44, height: 44, borderRadius: 10, background: "#f4c04e", display: "flex" }} />
+            {site.name}
+          </div>
+          <div style={{ fontSize: title.length > 34 ? 56 : 66, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 }}>{title}</div>
+          <div style={{ fontSize: 30, color: "rgba(255,255,255,0.85)" }}>{tagline}</div>
+        </div>
+        <div style={{ display: "flex", position: "relative", width: 560, marginLeft: 20 }}>
+          {card(decks[0], 0, 50, -5)}
+          {card(decks[1], 285, 90, 5)}
+        </div>
+      </div>
+    ),
+    { ...OG_SIZE, fonts: [font(700), font(800)] }
+  );
+}

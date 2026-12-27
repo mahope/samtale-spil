@@ -9,28 +9,45 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  checks:
+    # Independent checks run at the same time inside each job and the three jobs run side by side
+    # (check: typecheck, lint, tests, audit and the website; app: the app export; variants: Goodtalk and 18+).
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v4
+      # The repo is public: no secrets in tracked files. Uses only the runner's python3 (nothing downloaded);
+      # prints path:line:rule, never the value. Harmless matches are allowlisted per file in .gitleaks.toml.
+      - name: Secret scan
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+          python3 scripts/secret-scan.py
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
-          cache: "npm"
+      # Bun (fixed version) installs the dependencies from bun.lock; node still runs next, eslint, tsc and vitest
+      - uses: https://github.com/oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.5.0"
+          # setup-bun's own cache has a post step without a timeout; on a runner whose cache server cannot be reached
+          # it hangs until the job times out. The binary downloads in under a second.
+          no-cache: true
 
-      - run: npm ci
-      - name: Audit (high and critical)
-        run: npm audit --audit-level=high --omit=dev
-      - name: Typecheck
-        run: npx tsc --noEmit
-      - name: Lint
-        run: npm run lint
-      - name: Tests
-        run: npm run test:run
-      - name: Build
-        run: npm run build
-
+      - run: bun install --frozen-lockfile
+      - name: Audit, typecheck, lint, tests, website build and nginx install, side by side
+        run: |
+          set -euo pipefail
+          S=""; command -v sudo >/dev/null && S="sudo"
+          bash scripts/ci-parallel.sh \
+            "audit::bun audit --audit-level=high --prod" \
+            "typecheck::bun run typecheck" \
+            "lint::bun run lint" \
+            "tests::bun run test:run" \
+            "build::bash scripts/build-in-tree.sh web-da out" \
+            "nginx::$S apt-get update -qq && $S apt-get install -y -qq nginx-light >/dev/null"
       - name: Verify static export
         run: |
           set -euo pipefail
@@ -41,6 +58,7 @@ jobs:
             echo "old github.io URLs in export"; exit 1
           fi
           # play screens stay out of the index, content pages stay in
+          for t in parforhold familie venner boern kollegaer foerste-date; do test -f "out/spoergsmaal/$t/index.html" || { echo "redirect target $t missing"; exit 1; }; done
           grep -q 'name="robots" content="noindex' out/spil/parforhold/index.html || { echo "play screen is indexable"; exit 1; }
           if grep -q 'name="robots" content="noindex' out/spoergsmaal/parforhold/index.html; then echo "landing page is noindex"; exit 1; fi
           # the landing page carries the questions in its HTML
@@ -54,6 +72,32 @@ jobs:
             n=$(grep -o '<li class="flex gap-4' "$f" | wc -l)
             [ "$n" -ge 20 ] || { echo "$f lists only $n cards"; exit 1; }
           done
+          # JSON-LD on sample pages parses, keeps the breadcrumb and adds CollectionPage + ItemList
+          node scripts/check-jsonld.mjs out/spoergsmaal/parforhold/index.html out/spoergsmaal/kaeresten/index.html out/lege/julelege/index.html
+          # season pages (#42): sitemap, self-canonical, indexable, no "spørgsmål til jul" in title, game text in HTML
+          for p in julelege julefrokost-lege nytaarslege selskabslege-ved-bordet; do
+            f="out/lege/$p/index.html"
+            grep -q "<loc>https://snakkespil.dk/lege/$p/</loc>" out/sitemap.xml || { echo "/lege/$p/ is not in the sitemap"; exit 1; }
+            grep -q "rel=\"canonical\" href=\"https://snakkespil.dk/lege/$p/\"" "$f" || { echo "/lege/$p/ has no self-canonical"; exit 1; }
+            if grep -q 'name="robots" content="noindex' "$f"; then echo "/lege/$p/ is noindex"; exit 1; fi
+            if grep -oE '<title>[^<]*' "$f" | grep -qi 'spørgsmål til jul'; then echo "/lege/$p/ title contains 'spørgsmål til jul'"; exit 1; fi
+            case "$p" in
+              julelege) t="Julelege for hele familien: lege og kort til juleaften"; h="Julelege for hele familien" ;;
+              julefrokost-lege) t="Julefrokost-lege: lege der får alle til at snakke"; h="Julefrokost-lege" ;;
+              nytaarslege) t="Nytårslege: lege og spørgsmål til nytårsaften"; h="Nytårslege" ;;
+              selskabslege-ved-bordet) t="Sjove selskabslege ved bordet uden forberedelse"; h="Sjove selskabslege ved bordet" ;;
+            esac
+            grep -oE "<title>[^<]*" "$f" | grep -qF "$t" || { echo "/lege/$p/ title is not '$t'"; exit 1; }
+            grep -oE '<h1[^>]*>[^<]*' "$f" | grep -qF "$h" || { echo "/lege/$p/ h1 does not start with '$h'"; exit 1; }
+            c=$(grep -o '<li class="flex gap-4' "$f" | wc -l)
+            [ "$c" -le 40 ] || { echo "/lege/$p/ lists $c cards (max 40)"; exit 1; }
+            grep -q 'href="/lege/'"$p"'/kort/"' "$f" || { echo "/lege/$p/ has no play button"; exit 1; }
+          done
+          # linked from named deck pages, and linking back
+          grep -q 'href="/lege/julelege/"' out/spoergsmaal/hoejtider/index.html || { echo "hoejtider does not link julelege"; exit 1; }
+          grep -q 'href="/lege/julefrokost-lege/"' out/spoergsmaal/kollegaer/index.html || { echo "kollegaer does not link julefrokost-lege"; exit 1; }
+          grep -q 'href="/spoergsmaal/hoejtider/"' out/lege/julelege/index.html || { echo "julelege does not link hoejtider"; exit 1; }
+          grep -q 'href="/spoergsmaal/kollegaer/"' out/lege/julefrokost-lege/index.html || { echo "julefrokost-lege does not link kollegaer"; exit 1; }
           # daily question and generator carry their cards in the HTML
           for p in dagens-spoergsmaal generator; do
             n=$(grep -o 'data-kort="true"' "out/$p/index.html" | wc -l)
@@ -83,10 +127,23 @@ jobs:
           echo "og:image -> $og"
           case "$og" in */opengraph-image) test -f "out$og" ;; *) echo "unexpected og:image path"; exit 1 ;; esac
 
+      - name: Every page in the sitemap has a share image
+        run: |
+          set -euo pipefail
+          n=0
+          for url in $(grep -o '<loc>[^<]*</loc>' out/sitemap.xml | sed -E 's#</?loc>##g'); do
+            f="out${url#https://snakkespil.dk}index.html"
+            og=$(grep -o '<meta property="og:image" content="[^"]*"' "$f" | head -1 | sed -E 's#.*content="https://snakkespil.dk([^"?]*).*#\1#') || { echo "$url has no og:image"; exit 1; }
+            test -f "out$og" || { echo "$url: og:image $og is not in the export"; exit 1; }
+            n=$((n + 1))
+          done
+          echo "$n pages with og:image"
+          [ "$n" -ge 50 ] || { echo "only $n URLs in the sitemap"; exit 1; }
+
       - name: New site pages (app, dinner, not-therapy) and the menu
         run: |
           set -euo pipefail
-          for p in app samtaler-ved-aftensmaden ikke-terapi; do
+          for p in app samtaler-ved-aftensmaden ikke-terapi 36-spoergsmaal juleaften; do
             f="out/$p/index.html"
             test -f "$f" || { echo "missing /$p/"; exit 1; }
             grep -q "rel=\"canonical\" href=\"https://snakkespil.dk/$p/\"" "$f" || { echo "/$p/ has no canonical"; exit 1; }
@@ -109,38 +166,201 @@ jobs:
           set -euo pipefail
           grep -qi 'hreflang="en"' out/index.html || { echo "Danish home page has no hreflang=en"; exit 1; }
           grep -qi 'hreflang="en"' out/spoergsmaal/parforhold/index.html || { echo "Danish deck page has no hreflang=en"; exit 1; }
+          grep -q 'hrefLang="en" href="https://goodtalkcards.com/36-questions/"' out/36-spoergsmaal/index.html || { echo "the 36 questions page has no hreflang=en"; exit 1; }
+          # the 36 questions are written out on the page, in three sets
+          n=$(grep -o '<ol start=' out/36-spoergsmaal/index.html | wc -l)
+          [ "$n" -eq 3 ] || { echo "/36-spoergsmaal/ has $n sets of questions, not 3"; exit 1; }
+          # the Juleaften page: English version linked, both decks with a play button, the app link, a share image
+          grep -q 'hrefLang="en" href="https://goodtalkcards.com/christmas/"' out/juleaften/index.html || { echo "/juleaften/ has no hreflang=en"; exit 1; }
+          grep -q 'href="/spil/juleaften-boern/"' out/juleaften/index.html || { echo "/juleaften/ does not link the deck with children"; exit 1; }
+          grep -q 'href="/spil/juleaften-uden-boern/"' out/juleaften/index.html || { echo "/juleaften/ does not link the deck without children"; exit 1; }
+          grep -q 'data-app-promo="jul"' out/juleaften/index.html || { echo "/juleaften/ has no app block"; exit 1; }
+          test -f out/juleaften/opengraph-image || { echo "/juleaften/ has no share image"; exit 1; }
+          grep -q 'property="og:image" content="https://snakkespil.dk/juleaften/opengraph-image' out/juleaften/index.html || { echo "/juleaften/ does not point at its share image"; exit 1; }
+          grep -qF 'deckId\":\"juleaften-boern\"' out/index.html || { echo "front page has no Juleaften spotlight"; exit 1; }
 
-      - name: App build leaves out the 18+ deck
+      - name: Website leaves out the 18+ deck and the dares
         run: |
           set -euo pipefail
+          grep -q 'href="https://natsnak.dk/" rel="noopener"' out/index.html || { echo "Danish website misses Natsnak link"; exit 1; }
+          grep -q 'samtalekort og ønsker for to (18+)' out/index.html || { echo "Natsnak age label missing"; exit 1; }
           grep -rqE '"adult-[0-9]+"' out/ || { echo "guard finds no adult cards in the web build"; exit 1; }
           # the dares (hot-N) belong to the Snakkespil 18+ app only (issue #57)
           if grep -rqE '"hot-[0-9]+"' out/; then echo "18+-app dares in the web build"; exit 1; fi
-          rm -rf out
-          APP_BUILD=1 npm run build >/dev/null
-          if grep -rqE '"adult-[0-9]+"|et helt upassende sted' out/; then echo "adult cards in the app build"; exit 1; fi
-
-      - name: App build is the app shell, with no dead links
+      - name: App promotion has live store links, no "coming soon", app links and a QR code
         run: |
           set -euo pipefail
-          # out/ is still the APP_BUILD=1 export from the step above: the *.app.tsx tree (tabs, no site pages)
-          grep -q 'data-shell="app"' out/index.html || { echo "the app build is not the app shell"; exit 1; }
-          for p in mere indstillinger privatliv favoritter dagens-spoergsmaal spil/parforhold multiplayer; do
-            test -f "out/$p/index.html" || { echo "missing /$p/ in the app"; exit 1; }
+          for f in out/app/index.html out/index.html; do
+            grep -q 'apps.apple.com/dk/app/id6825365746' "$f" || { echo "no App Store link in $f"; exit 1; }
+            grep -q 'id=dk.mahoje.snakkespil' "$f" || { echo "no Google Play link in $f"; exit 1; }
           done
-          test ! -e out/spoergsmaal && test ! -e out/guide || { echo "website pages leaked into the app build"; exit 1; }
-          npm run check:links
+          if grep -rqE 'Kommer snart|Indtil da' out/ --include=*.html; then echo "coming soon left on the website"; exit 1; fi
+          grep -q 'name="apple-itunes-app"' out/index.html || { echo "no Smart App Banner tag"; exit 1; }
+          grep -q 'aria-label="QR-kode til appen' out/app/index.html || { echo "no QR code on /app/"; exit 1; }
+          grep -q 'dk.snakkespil.app' out/.well-known/apple-app-site-association || { echo "apple-app-site-association is missing"; exit 1; }
+          grep -q 'dk.mahoje.snakkespil' out/.well-known/assetlinks.json || { echo "assetlinks.json is missing"; exit 1; }
+      - name: Verify nginx config
+        run: |
+          set -euo pipefail
+          S=""; command -v sudo >/dev/null && S="sudo"
+          $S mkdir -p /etc/nginx/snippets
+          $S cp deploy/security-headers.conf /etc/nginx/snippets/security-headers.conf
+          $S rm -f /etc/nginx/sites-enabled/default
+          $S cp deploy/nginx.conf /etc/nginx/conf.d/default.conf
+          $S nginx -t
+      - name: Verify nginx redirects
+        run: |
+          set -euo pipefail
+          S=""; command -v sudo >/dev/null && S="sudo"
+          $S nginx
+          trap '$S nginx -s stop' EXIT
+          for i in 1 2 3 4 5; do curl -s -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
+          # every alias must answer 301 and point at a page that exists in the export
+          for pair in til-par:parforhold par:parforhold til-familien:familie venner-spoergsmaal:venner; do
+            from=${pair%%:*}; to=${pair##*:}
+            for suffix in "" "/"; do
+              out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://127.0.0.1:3000/spoergsmaal/$from$suffix")
+              [ "$out" = "301 http://127.0.0.1:3000/spoergsmaal/$to/" ] || { echo "/spoergsmaal/$from$suffix: $out"; exit 1; }
+            done
+          done
 
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      # Bun (fixed version) installs the dependencies from bun.lock; node still runs next, eslint, tsc and vitest
+      - uses: https://github.com/oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.5.0"
+          # setup-bun's own cache has a post step without a timeout; on a runner whose cache server cannot be reached
+          # it hangs until the job times out. The binary downloads in under a second.
+          no-cache: true
+
+      - run: bun install --frozen-lockfile
+      - name: App build leaves out the 18+ deck
+        run: |
+          set -euo pipefail
+          rm -rf out
+          # an app-only language (src/locales/appLocales.ts, web: false) must never build as a website
+          if SITE_LOCALE=sv bun x next build >/dev/null 2>&1; then echo "SITE_LOCALE=sv built a website"; exit 1; fi
+          rm -rf out
+          # the Snakkespil app: one folder per app language (out/da, out/en = Goodtalk, out/sv = Pratspel, ...), out/index.html picks one
+          APP_BUILD_JOBS=4 bash scripts/build-app.sh >/dev/null
+          if grep -riq 'natsnak' out/; then echo "Natsnak leaked into the 12+ app build"; exit 1; fi
+          if grep -rqE '"adult-[0-9]+"|"hot-[0-9]+"|et helt upassende sted' out/; then echo "adult cards in the app build"; exit 1; fi
+
+      - name: The app's start page picks a language
+        run: |
+          set -euo pipefail
+          # out/ is still the app export from the step above
+          grep -q 'samtale-spil-app-sprog' out/index.html || { echo "out/index.html is not the language picker"; exit 1; }
+          langs=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --input-type=module -e 'import { APP_LOCALE_CODES } from "./src/locales/appLocales.ts"; console.log(APP_LOCALE_CODES.join("\n"))')
+          test "$(ls out)" = "$(printf '%s\nindex.html' "$langs" | sort)" || { echo "out/ is not one folder per app language and index.html:"; ls out; exit 1; }
+
+      - name: Danish half of the app is the app shell, with no dead links
+        run: |
+          set -euo pipefail
+          # the *.app.tsx tree under basePath /da: tabs, no site pages
+          grep -q 'data-shell="app"' out/da/index.html || { echo "the Danish half is not the app shell"; exit 1; }
+          grep -q '<html lang="da"' out/da/index.html || { echo "the Danish half is not lang=da"; exit 1; }
+          for p in mere indstillinger privatliv favoritter dagens-spoergsmaal spil/parforhold multiplayer; do
+            test -f "out/da/$p/index.html" || { echo "missing /da/$p/ in the app"; exit 1; }
+          done
+          test ! -e out/da/spoergsmaal && test ! -e out/da/guide || { echo "website pages leaked into the app build"; exit 1; }
+          grep -q '>English<' out/da/mere/index.html || { echo "no language switch on Mere"; exit 1; }
+          bun run check:links out/da --base /da
+
+      - name: English half of the app (Goodtalk) is the English app shell, with no dead links
+        run: |
+          set -euo pipefail
+          # the *.intlapp.tsx tree under basePath /en: tabs, no website pages
+          grep -q 'data-shell="app"' out/en/index.html || { echo "the English half is not the app shell"; exit 1; }
+          grep -q '<html lang="en"' out/en/index.html || { echo "the English half is not lang=en"; exit 1; }
+          for p in more settings privacy about how-to-play favorites daily-question games play/questions-for-couples play/guess; do
+            test -f "out/en/$p/index.html" || { echo "missing /en/$p/ in the app"; exit 1; }
+          done
+          test ! -e out/en/questions && test ! -e out/en/guide && test ! -e out/en/print || { echo "website pages leaked into the English half"; exit 1; }
+          grep -q '>Dansk<' out/en/more/index.html || { echo "no language switch on More"; exit 1; }
+          # no Danish UI words, shell texts or cards anywhere in the English half
+          # (public/manifest.json is the Danish site's PWA manifest; every build copies it, no app page links it)
+          if grep -rlqE --exclude=manifest.json 'categoryId:"dybe",text:"Hvis|Tryk for at vende|Næste kort|Tilbage til|Spring til indholdet|Indstillinger|Favoritter|"Faner"' out/en/; then
+            grep -rlE --exclude=manifest.json 'categoryId:"dybe",text:"Hvis|Tryk for at vende|Næste kort|Tilbage til|Spring til indholdet|Indstillinger|Favoritter|"Faner"' out/en/ | head -5
+            echo "Danish text in the English half"; exit 1
+          fi
+          bun run check:links out/en --base /en
+
+      - name: The app's other languages (Swedish, Norwegian, ...) are the international app shell, with no dead links
+        run: |
+          set -euo pipefail
+          others=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --input-type=module -e 'import { APP_LOCALES } from "./src/locales/appLocales.ts"; console.log(APP_LOCALES.filter((l) => !["da", "en"].includes(l.code)).map((l) => l.code).join(" "))')
+          for lang in $others; do
+            echo "== $lang"
+            grep -q 'data-shell="app"' "out/$lang/index.html" || { echo "out/$lang is not the app shell"; exit 1; }
+            grep -q "<html lang=\"$lang\"" "out/$lang/index.html" || { echo "out/$lang is not lang=$lang"; exit 1; }
+            for p in more settings privacy about how-to-play favorites daily-question games play/questions-for-couples play/guess play/year-in-review; do
+              test -f "out/$lang/$p/index.html" || { echo "missing /$lang/$p/ in the app"; exit 1; }
+            done
+            test ! -e "out/$lang/questions" && test ! -e "out/$lang/guide" && test ! -e "out/$lang/print" && test ! -e "out/$lang/sitemap.xml" || { echo "website pages leaked into out/$lang"; exit 1; }
+            grep -q '>Dansk<' "out/$lang/more/index.html" && grep -q '>English<' "out/$lang/more/index.html" || { echo "no language list on /$lang/more/"; exit 1; }
+            # no Danish or English UI words or cards (the language list names Dansk and English, on purpose).
+            # Norwegian writes "Favoritter" too, so nb is checked for the Danish "Dagens spørgsmål" instead
+            danish='Favoritter'
+            [ "$lang" = nb ] && danish='Dagens spørgsmål'
+            leftovers="categoryId:\"dybe\",text:\"Hvis|Tryk for at vende|Næste kort|Spring til indholdet|Indstillinger|$danish|Tap to flip|Next card|Skip to content|\"Tabs\"|Keep playing|Choose a deck"
+            if grep -rlqE --exclude=manifest.json "$leftovers" "out/$lang/"; then
+              grep -rlE --exclude=manifest.json "$leftovers" "out/$lang/" | head -5
+              echo "Danish or English text in out/$lang"; exit 1
+            fi
+            bun run check:links "out/$lang" --base "/$lang"
+          done
+
+
+  variants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      # Bun (fixed version) installs the dependencies from bun.lock; node still runs next, eslint, tsc and vitest
+      - uses: https://github.com/oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.5.0"
+          # setup-bun's own cache has a post step without a timeout; on a runner whose cache server cannot be reached
+          # it hangs until the job times out. The binary downloads in under a second.
+          no-cache: true
+
+      - run: bun install --frozen-lockfile
+      - name: Build the English website and the 18+ app side by side
+        run: |
+          set -euo pipefail
+          bash scripts/ci-parallel.sh \
+            "web-en::bash scripts/build-in-tree.sh web-en .ci-out/en SITE_LOCALE=en" \
+            "app-voksen::bash scripts/build-in-tree.sh app-voksen .ci-out/voksen APP_VARIANT=voksen"
       - name: International build (Goodtalk, SITE_LOCALE=en)
         run: |
           set -euo pipefail
           rm -rf out
-          SITE_LOCALE=en npm run build >/dev/null
+          mv .ci-out/en out
+          if grep -riq 'natsnak' out/; then echo "Natsnak leaked into the English website"; exit 1; fi
           grep -q '<html lang="en"' out/index.html || { echo "English build is not lang=en"; exit 1; }
           if grep -q 'content="noindex' out/index.html; then echo "the English home page must be indexable"; exit 1; fi
           grep -qi 'hreflang="da"' out/questions/questions-for-couples/index.html || { echo "missing hreflang to the Danish deck"; exit 1; }
           grep -qi 'hreflang="da"' out/index.html || { echo "missing hreflang to the Danish home page"; exit 1; }
           test ! -e out/spil && test ! -e out/spoergsmaal || { echo "Danish routes leaked into the English build"; exit 1; }
+          # issue #130: structured data and hreflang must be in the built HTML, not only in the sources
+          for p in "" play question-generator daily-question print questions games; do
+            grep -q 'application/ld+json' "out/$p/index.html" || { echo "no JSON-LD on /$p"; exit 1; }
+          done
+          grep -qi 'hreflang="da"' out/questions/index.html || { echo "/questions/ has no hreflang da"; exit 1; }
+          grep -qi 'hreflang="en"' out/questions/index.html || { echo "/questions/ has no hreflang en"; exit 1; }
           grep -q "<loc>https://goodtalkcards.com/questions/" out/sitemap.xml || { echo "English sitemap missing deck pages"; exit 1; }
           for f in out/questions/*/index.html; do
             n=$(grep -o 'data-kort="true"' "$f" | wc -l)
@@ -152,6 +372,16 @@ jobs:
           grep -q 'rel="canonical" href="https://goodtalkcards.com/app/"' out/app/index.html || { echo "English /app/ has no canonical"; exit 1; }
           if grep -q 'content="noindex' out/app/index.html; then echo "English /app/ is noindex"; exit 1; fi
           grep -q 'aria-controls=' out/index.html || { echo "English front page has no menu button"; exit 1; }
+          grep -q '<loc>https://goodtalkcards.com/36-questions/</loc>' out/sitemap.xml || { echo "/36-questions/ is not in the English sitemap"; exit 1; }
+          grep -q 'rel="canonical" href="https://goodtalkcards.com/36-questions/"' out/36-questions/index.html || { echo "/36-questions/ has no canonical"; exit 1; }
+          grep -q 'hrefLang="da" href="https://snakkespil.dk/36-spoergsmaal/"' out/36-questions/index.html || { echo "/36-questions/ has no hreflang=da"; exit 1; }
+          if grep -q 'content="noindex' out/36-questions/index.html; then echo "/36-questions/ is noindex"; exit 1; fi
+          grep -q '<loc>https://goodtalkcards.com/christmas/</loc>' out/sitemap.xml || { echo "/christmas/ is not in the English sitemap"; exit 1; }
+          grep -q 'rel="canonical" href="https://goodtalkcards.com/christmas/"' out/christmas/index.html || { echo "/christmas/ has no canonical"; exit 1; }
+          grep -q 'hrefLang="da" href="https://snakkespil.dk/juleaften/"' out/christmas/index.html || { echo "/christmas/ has no hreflang=da"; exit 1; }
+          if grep -q 'content="noindex' out/christmas/index.html; then echo "/christmas/ is noindex"; exit 1; fi
+          test -f out/christmas/og.png || { echo "/christmas/ has no share image"; exit 1; }
+          grep -qF 'deckId\":\"juleaften-boern\"' out/index.html || { echo "English front page has no Juleaften spotlight"; exit 1; }
           for p in games games/christmas-games guide/love-languages daily-question question-generator print stats settings play/guess play/year-in-review; do
             test -f "out/$p/index.html" || { echo "missing /$p/"; exit 1; }
           done
@@ -160,33 +390,16 @@ jobs:
           # no Danish cards or UI words in the English client code or pages
           if grep -rlqE 'categoryId:"dybe",text:"Hvis|Tryk for at vende|Næste kort' out/; then echo "Danish text in the English build"; exit 1; fi
           if grep -rqE '"adult-[0-9]+"' out/; then echo "adult cards in the English build"; exit 1; fi
-
-      - name: Goodtalk app build is the English app shell, with no dead links
-        run: |
-          set -euo pipefail
-          rm -rf out
-          SITE_LOCALE=en APP_BUILD=1 npm run build >/dev/null
-          # the *.intlapp.tsx tree: tabs, no website pages
-          grep -q 'data-shell="app"' out/index.html || { echo "the Goodtalk app build is not the app shell"; exit 1; }
-          grep -q '<html lang="en"' out/index.html || { echo "the Goodtalk app is not lang=en"; exit 1; }
-          for p in more settings privacy about how-to-play favorites daily-question games play/questions-for-couples play/guess; do
-            test -f "out/$p/index.html" || { echo "missing /$p/ in the Goodtalk app"; exit 1; }
-          done
-          test ! -e out/questions && test ! -e out/guide && test ! -e out/print || { echo "website pages leaked into the Goodtalk app"; exit 1; }
-          # no Danish UI words, shell texts or cards anywhere in the English app
-          # (public/manifest.json is the Danish site's PWA manifest; every build copies it, no app page links it)
-          if grep -rlqE --exclude=manifest.json 'categoryId:"dybe",text:"Hvis|Tryk for at vende|Næste kort|Tilbage til|Spring til indholdet|Indstillinger|Favoritter|"Faner"' out/; then
-            grep -rlE --exclude=manifest.json 'categoryId:"dybe",text:"Hvis|Tryk for at vende|Næste kort|Tilbage til|Spring til indholdet|Indstillinger|Favoritter|"Faner"' out/ | head -5
-            echo "Danish text in the Goodtalk app"; exit 1
-          fi
-          if grep -rqE '"adult-[0-9]+"|"hot-[0-9]+"' out/; then echo "adult cards in the Goodtalk app"; exit 1; fi
-          npm run check:links
+          if grep -rqE 'Coming soon|Until then' out/ --include=*.html; then echo "coming soon left on the English website"; exit 1; fi
+          grep -q 'apps.apple.com/app/id6825365746' out/app/index.html || { echo "no App Store link on the English /app/"; exit 1; }
+          grep -q 'id=dk.mahoje.snakkespil' out/app/index.html || { echo "no Google Play link on the English /app/"; exit 1; }
+          grep -q 'aria-label="QR code for the app' out/app/index.html || { echo "no QR code on the English /app/"; exit 1; }
 
       - name: 18+ app build is the app shell behind the age gate
         run: |
           set -euo pipefail
           rm -rf out
-          APP_VARIANT=voksen npm run build >/dev/null
+          mv .ci-out/voksen out
           grep -q 'data-shell="app"' out/index.html || { echo "the 18+ app is not the app shell"; exit 1; }
           grep -q 'Er du fyldt 18?' out/index.html || { echo "the age gate is missing in front of the 18+ app"; exit 1; }
           for p in i-aften favoritter mere indstillinger om privatliv ikke-terapi spil/udfordringer; do
@@ -194,16 +407,20 @@ jobs:
             grep -q 'Er du fyldt 18?' "out/$p/index.html" || { echo "/$p/ is not behind the age gate"; exit 1; }
           done
           grep -rqE '"adult-1"' out/ && grep -rqE '"hot-1"' out/ || { echo "adult cards or dares missing in the 18+ app"; exit 1; }
-          if grep -rqE '"(boern|fam|barn|ven|kol|hoej|indskolingen|mellemtrinnet|udskolingen|studieliv|gymnasiet|efterskolen|spejder|gilwell)-[0-9]+"' out/; then echo "kids, family or school cards in the 18+ app"; exit 1; fi
-          npm run check:links
+          if grep -rqE '"(boern|fam|barn|ven|kol|hoej|indskolingen|mellemtrinnet|udskolingen|studieliv|gymnasiet|efterskolen|spejder|gilwell|nytaar|s36)-[0-9]+"' out/; then echo "kids, family, school or New Year cards in the 18+ app"; exit 1; fi
+          bun run check:links
 
-      - name: Verify nginx config
+  # Gate for the required status check "CI / check (pull_request)": it waits for all three jobs, so a red app or
+  # variants job blocks the merge. if: always() makes it run (and fail) when a needed job fails instead of being skipped.
+  check:
+    needs: [checks, app, variants]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All three jobs must have succeeded
         run: |
-          set -euo pipefail
-          S=""; command -v sudo >/dev/null && S="sudo"
-          $S apt-get update -qq && $S apt-get install -y -qq nginx-light >/dev/null
-          $S mkdir -p /etc/nginx/snippets
-          $S cp deploy/security-headers.conf /etc/nginx/snippets/security-headers.conf
-          $S rm -f /etc/nginx/sites-enabled/default
-          $S cp deploy/nginx.conf /etc/nginx/conf.d/default.conf
-          $S nginx -t
+          echo "checks=${{ needs.checks.result }} app=${{ needs.app.result }} variants=${{ needs.variants.result }}"
+          test "${{ needs.checks.result }}" = success
+          test "${{ needs.app.result }}" = success
+          test "${{ needs.variants.result }}" = success

@@ -1,24 +1,33 @@
 apply plugin: 'com.android.application'
 
+// Snakkespil speaks Danish and English (src/lib/appLang.ts). The 18+ app is built from this project too.
+def appId = System.getenv("APP_ID") ?: "dk.mahoje.snakkespil"
+
 android {
     namespace = "dk.snakkespil.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        // Goodtalk is built from the same project with APP_ID/APP_NAME (issue #74)
-        applicationId System.getenv("APP_ID") ?: "dk.snakkespil.app"
+        // The 18+ app is built from the same project with APP_ID/APP_NAME (issue #57)
+        applicationId appId
         resValue "string", "app_name", System.getenv("APP_NAME") ?: "Snakkespil"
         resValue "string", "title_activity_main", System.getenv("APP_NAME") ?: "Snakkespil"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // CI sets VERSION_CODE from the run number; Play needs it to increase with every upload
         versionCode((System.getenv("VERSION_CODE") ?: "1").toInteger())
-        versionName "2.0.0"
+        versionName "2.3.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
+    }
+    // On an English phone the app is called Goodtalk (values-en), Pratspel on a Swedish one ... The Play app is
+    // dk.mahoje.snakkespil (dk.snakkespil.app is a transferred Play app that cannot go to production, see
+    // docs/app-butikker.md); dk.snakkespil.app is the iOS bundle id and still builds the same way. The 18+ app keeps its one name.
+    if (appId == "dk.mahoje.snakkespil" || appId == "dk.snakkespil.app") {
+        sourceSets.main.res.srcDirs += "src/sprog/res"
     }
     signingConfigs {
         release {
@@ -36,7 +45,10 @@ android {
             if (System.getenv("ANDROID_KEYSTORE_PATH")) {
                 signingConfig signingConfigs.release
             }
-            minifyEnabled false
+            // R8 shrinks the AndroidX and Kotlin code (classes.dex was 7.2 MB in 2.1.2); Capacitor and its plugins are kept whole
+            // in proguard-rules.pro because they are found by reflection
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
@@ -61,6 +73,22 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+
+// A release without RevenueCat's Android key inside the web content sells nothing and unlocks everything (docs/iap.md).
+// Checked here, so it holds for CI, a local build and any way of signing. WITHOUT_STORE_KEY=1 is for the unsigned
+// CI builds. The 18+ app has no purchases.
+if (appId == "dk.mahoje.snakkespil" || appId == "dk.snakkespil.app") {
+    def checkStoreKey = tasks.register("checkStoreKey") {
+        doLast {
+            if (System.getenv("WITHOUT_STORE_KEY") == "1") return
+            def scripts = fileTree("src/main/assets/public") { include "**/*.js" }
+            if (!scripts.any { it.getText("UTF-8") =~ /goog_[A-Za-z0-9]{20,}/ }) {
+                throw new GradleException("NEXT_PUBLIC_REVENUECAT_ANDROID_KEY was missing when the web content was built: a release without it sells nothing (docs/iap.md)")
+            }
+        }
+    }
+    tasks.configureEach { if (name == "mergeReleaseAssets") dependsOn(checkStoreKey) }
+}
 
 try {
     def servicesJSON = file('google-services.json')

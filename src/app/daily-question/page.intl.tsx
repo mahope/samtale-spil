@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OG_BASE } from "@/config/site";
+import { jsonLdString, webApplication } from "@/lib/jsonLd";
 import { IntlHeader, IntlFooter } from "@/intl/Chrome";
 import { dailyPool } from "@/intl/daily";
 import { danishDateKey } from "@/lib/dagDato";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   openGraph: { ...OG_BASE, url: "/daily-question/" },
 };
 
+const jsonLd = webApplication("Goodtalk question of the day", "/daily-question/", "A new conversation question every day for dinner, the coffee break or a walk.", "en");
 export default function DailyQuestionPage() {
   return (
     <>
@@ -28,6 +30,7 @@ export default function DailyQuestionPage() {
         </p>
       </main>
       <IntlFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
     </>
   );
 }

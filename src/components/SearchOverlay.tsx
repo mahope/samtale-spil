@@ -4,6 +4,7 @@ import { useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { categories } from "@/data/categories";
+import { useIsDeckLocked } from "@/purchases/access";
 import { useCustomQuestions } from "@/hooks/useCustomQuestions";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { Question } from "@/types";
@@ -67,12 +68,16 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
     onEscape: handleClose,
   });
 
+  // Paid decks without the purchase are not searched
+  const isLocked = useIsDeckLocked();
+  const openCategories = useMemo(() => categories.filter((c) => !isLocked(c.id)), [isLocked]);
+
   // Build all questions list (categories + custom)
   const allQuestions = useMemo(() => {
     const results: SearchResult[] = [];
 
     // Add category questions
-    categories.forEach((category) => {
+    openCategories.forEach((category) => {
       category.questions.forEach((question) => {
         results.push({
           question,
@@ -101,7 +106,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
     });
 
     return results;
-  }, [customQuestions]);
+  }, [customQuestions, openCategories]);
 
   // Search and filter
   const searchResults = useMemo(() => {
@@ -343,7 +348,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                   <div className="px-3 py-4 text-center text-slate-400 dark:text-slate-500 text-sm">
                     <p>Søg efter ord eller sætninger i spørgsmålene</p>
                     <p className="mt-1 text-xs">
-                      {allQuestions.length.toLocaleString("da-DK")} spørgsmål i {categories.length} bunker og dine egne
+                      {allQuestions.length.toLocaleString("da-DK")} spørgsmål i {openCategories.length} bunker og dine egne
                     </p>
                   </div>
                 </div>

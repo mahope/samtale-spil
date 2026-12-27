@@ -2,6 +2,7 @@
 
 import { Component, type ReactNode } from "react";
 import { motion } from "motion/react";
+import { reportError } from "@/lib/fejl";
 
 interface Props {
   children: ReactNode;
@@ -41,6 +42,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error("ErrorBoundary caught an error:", error, errorInfo);
+    reportError(error);
     this.props.onError?.(error, errorInfo);
   }
 

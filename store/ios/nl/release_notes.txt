@@ -1,0 +1,4 @@
+Nieuw in 2.3.1:
+• Beoordeel en deel de app via het tabblad Meer
+• Aankoop herstellen herkent eerdere gebruikers na opnieuw installeren
+• Kleine verbeteringen aan opnieuw schudden en links naar de app

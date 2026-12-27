@@ -7,28 +7,29 @@ import { ui } from "@/locale/ui";
 export const SITE_URL = site.url;
 export const SITE_NAME = site.name;
 
-/** Next.js merges openGraph shallowly: pages that set openGraph spread this first. */
-export const OG_BASE = {
+const ogImage = (url: string) => ({ images: [{ url, width: 1200, height: 630 }] });
+
+/**
+ * For Danish pages with an opengraph-image.tsx in their own folder: Next.js drops that file when openGraph
+ * sets `images`, so this base leaves them out. International sites serve their image from /og.png.
+ */
+export const OG_BASE_OWN_IMAGE = {
   siteName: SITE_NAME,
   locale: site.ogLocale,
   type: "website" as const,
-  // International sites serve their image from /og.png; Danish pages get theirs from opengraph-image.tsx
-  ...(site.lang !== "da" && { images: [{ url: "/og.png", width: 1200, height: 630 }] }),
+  ...(site.lang !== "da" && ogImage("/og.png")),
 };
 
 /**
- * Flip to true when the apps are live in App Store and Google Play. Until then the website says
- * "coming soon" instead of linking to store pages that do not open yet.
+ * Next.js merges openGraph shallowly: pages that set openGraph spread this first. Setting openGraph also
+ * loses the inherited image, so Danish pages without their own get the site's (app/opengraph-image.tsx).
  */
-export const APPS_LIVE = false;
+export const OG_BASE = { ...(site.lang === "da" && ogImage("/opengraph-image")), ...OG_BASE_OWN_IMAGE };
 
-/** Store links to show on the website: null for a store that is not live (yet) */
-export const APP_STORE_LINKS: { ios: string | null; android: string | null } = APPS_LIVE
-  ? site.apps
-  : { ios: null, android: null };
-
-/** The app's own build (APP_BUILD=1) should not advertise the app or link to /app/ */
-export const SHOW_APP_PROMO = process.env.APP_BUILD !== "1";
+// The store flags live in src/config/stores.ts, which imports no question data: client components
+// (AppBanner, AppNudge, StoreButtons) import them from there, or every Danish card ends up in the
+// English bundles (CI greps the English builds for Danish cards).
+export { STORES_LIVE, APP_STORE_LINKS, SHOW_APP_PROMO } from "./stores";
 
 /** Totals derived from the question data, so copy never drifts from reality. */
 export const CATEGORY_COUNT = categories.length;

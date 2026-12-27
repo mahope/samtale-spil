@@ -10,7 +10,8 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { DeckBack } from "@/components/deck/DeckParts";
 import { LegeListe } from "./LegeListe";
-import { OG_BASE, SITE_URL } from "@/config/site";
+import { OG_BASE_OWN_IMAGE, SITE_URL } from "@/config/site";
+import { collectionJsonLd } from "@/lib/collectionJsonLd";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -22,6 +23,9 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
+/** Pages that send their readers on to /lege/sjove-udfordringer/ in the text, not only in the list at the bottom */
+const CHALLENGE_LINK_PAGES = ["julefrokost-lege", "nytaarslege"];
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const side = legeSider.find((s) => s.slug === slug);
@@ -31,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: side.seoTitle,
     description: side.metaDescription,
     alternates: { canonical: url },
-    openGraph: { ...OG_BASE, url, title: side.seoTitle, description: side.metaDescription },
+    openGraph: { ...OG_BASE_OWN_IMAGE, url, title: side.seoTitle, description: side.metaDescription },
   };
 }
 
@@ -52,6 +56,13 @@ export default async function LegePage({ params }: Props) {
     ],
   };
 
+  const collection = collectionJsonLd({
+    path: `/lege/${slug}/`,
+    name: side.h1,
+    description: side.metaDescription,
+    items: side.kort.map((k) => k.text),
+  });
+
   return (
     <>
       <SiteHeader />
@@ -66,6 +77,12 @@ export default async function LegePage({ params }: Props) {
             {side.h1}
           </h1>
           <p className="mt-5 text-lg leading-relaxed">{side.intro}</p>
+          {CHALLENGE_LINK_PAGES.includes(slug) && (
+            <p className="mt-4 text-lg leading-relaxed">
+              Skal der også ske noget fysisk? Prøv vores{" "}
+              <Link href="/lege/sjove-udfordringer/" className="underline">sjove udfordringer til voksne</Link>.
+            </p>
+          )}
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
               href={`/lege/${slug}/kort/`}
@@ -140,6 +157,7 @@ export default async function LegePage({ params }: Props) {
       </main>
       <SiteFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collection) }} />
     </>
   );
 }

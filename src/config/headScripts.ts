@@ -20,16 +20,76 @@ export const voksenThemeInitScript = `try{if(!localStorage.getItem('theme'))loca
 // browser preview ?platform=ios|android forces one for the rest of the session.
 export const appPlatformScript = `(function(){try{var d=document.documentElement,s=sessionStorage,q=new URLSearchParams(location.search).get('platform');if(q==='ios'||q==='android'||q==='web')s.setItem('app-platform',q);var c=window.Capacitor,p=c&&c.getPlatform?c.getPlatform():'web';if(p==='web')p=s.getItem('app-platform')||'web';d.dataset.platform=p;}catch(e){}})();`;
 
-// Plausible CE (analytics.holstjensen.eu): cookieless, self-hosted in the EU.
-// The pa-<id>.js script only sends events once plausible.init() has run. Inside the
-// apps the page host is localhost, which Plausible skips unless captureOnLocalhost is set.
-export const plausibleInitScript =
-  "window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init(window.Capacitor?{captureOnLocalhost:true}:undefined)";
-
-export const PLAUSIBLE_SRC = "https://analytics.holstjensen.eu/js/pa-yk0peyirQvnSBppLjWJYB.js";
-
-// Umami (stats.mahoje.dk) runs next to Plausible during the transition: cookieless, self-hosted in the EU.
-// The tag is a plain <script defer> in each layout (like Plausible's), not next/script: deliberate, it loads the same way and needs no client component.
+// Umami (stats.mahoje.dk): cookieless, self-hosted in the EU.
+// The tag is a plain <script defer> in each layout, not next/script: deliberate, it needs no client component.
 // data-host-url is explicit so the Capacitor apps (non-http origin) still report to our instance.
 export const UMAMI_SRC = "https://stats.mahoje.dk/s.js";
 export const UMAMI_HOST = "https://stats.mahoje.dk";
+export const UMAMI_BEFORE_SEND = "umamiBeforeSend";
+
+/**
+ * data-before-send hook. Umami sends the full location.href and stores the query string, so a token in
+ * a shared link would end up in the stats database. Only the path plus utm_* and ref survive. Same-site
+ * referrers arrive as a relative path and are cut to the path; other referrers to origin and path. A
+ * replaceState (the apps strip /index.html that way) fires a pageview in Umami, so an identical
+ * consecutive URL is dropped (never a named event).
+ * Same function as the shared recipe, with two changes for the Capacitor apps: relative URLs resolve
+ * against location.href, and "same site" compares protocol and host, because URL.origin is "null" for
+ * the app's custom scheme. On the websites the result is identical.
+ */
+export const umamiBeforeSendScript = String.raw`(function () {
+  var last = null;
+  window.umamiBeforeSend = function (type, payload) {
+    try {
+      var u = new URL(payload.url, location.href), keep = new URLSearchParams();
+      u.searchParams.forEach(function (v, k) { if (/^utm_/i.test(k) || k.toLowerCase() === 'ref') keep.set(k, v); });
+      var q = keep.toString();
+      payload.url = u.pathname + (q ? '?' + q : '');
+    } catch (e) { return false; }
+    if (payload.referrer) {
+      try {
+        var r = new URL(payload.referrer, location.href);
+        payload.referrer = r.protocol + '//' + r.host === location.protocol + '//' + location.host ? r.pathname : r.origin + r.pathname;
+      } catch (e) { delete payload.referrer; }
+    }
+    if (!payload.name) { if (payload.url === last) return false; last = payload.url; }
+    return payload;
+  };
+})();`;
+
+/**
+ * Events the previous tracker sent by itself on snakkespil.dk and in the Danish apps: outbound
+ * links, file downloads and form submissions. Same event names and prop keys, so the imported history
+ * and the new Umami data line up. Umami has no queue before its script has loaded, so calls retry for
+ * up to 15 s and never throw. (The Goodtalk script had these switched off, so its layouts leave this out.)
+ */
+export const umamiAutoEventsScript = String.raw`(function () {
+  var FILE = /\.(pdf|xlsx|docx|txt|rtf|csv|exe|key|pps|ppt|pptx|7z|pkg|rar|gz|zip|avi|mov|mp4|mpeg|wmv|midi|mp3|wav|wma|dmg)$/i;
+  function track(name, data, waited) {
+    try {
+      if (window.umami && typeof window.umami.track === 'function') {
+        window.umami.track(name, data);
+      } else if ((waited || 0) < 15000) {
+        setTimeout(function () { track(name, data, (waited || 0) + 500); }, 500);
+      }
+    } catch (e) {}
+  }
+  function onClick(e) {
+    try {
+      if (e.type === 'auxclick' && e.button !== 1) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || !/^https?:$/.test(a.protocol)) return;
+      if (FILE.test(a.pathname)) track('File Download', { url: a.href });
+      else if (a.host !== location.host) track('Outbound Link: Click', { url: a.href });
+    } catch (err) {}
+  }
+  function onSubmit(e) {
+    try {
+      var f = e.target;
+      if (f && (f.hasAttribute('novalidate') || f.checkValidity())) track('Form: Submission');
+    } catch (err) {}
+  }
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('auxclick', onClick, true);
+  document.addEventListener('submit', onSubmit, true);
+})();`;

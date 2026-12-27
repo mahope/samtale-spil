@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { OG_BASE } from "@/config/site";
+import { OG_BASE_OWN_IMAGE } from "@/config/site";
 import { printDecks } from "@/data/printDecks";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -11,8 +11,11 @@ export const metadata: Metadata = {
   description:
     "Print samtalekortene selv: en gratis PDF til hver bunke med otte kort pr. A4-ark, skærelinjer, bagside og fire blanke kort til jeres egne spørgsmål.",
   alternates: { canonical: "/print/" },
-  openGraph: { ...OG_BASE, url: "/print/" },
+  openGraph: { ...OG_BASE_OWN_IMAGE, url: "/print/" },
 };
+
+const CHILD_DECK_IDS = ["boern", "indskolingen", "mellemtrinnet", "juleaften-boern"];
+const childDecks = CHILD_DECK_IDS.map((id) => printDecks.find((d) => d.fil === `snakkespil-${id}`)!);
 
 export default function PrintPage() {
   return (
@@ -39,6 +42,22 @@ export default function PrintPage() {
             Gratis til personligt brug og undervisning. Kortene må ikke sælges.
           </p>
         </section>
+
+        <h2 className="mt-12 text-2xl font-bold sm:text-3xl">Gratis samtalekort til børn (PDF)</h2>
+        <p className="mt-2 max-w-2xl text-blaek-2">Bunkerne til børn, fra spisebordet derhjemme til klassens time.</p>
+        <ul className="mt-4 list-disc space-y-2 pl-6">
+          {childDecks.map((d) => (
+            <li key={d.fil}>
+              <a href={`/print/${d.fil}.pdf`} download className="font-semibold underline">
+                {d.title} (PDF)
+              </a>
+              , {d.cards.length} kort.{" "}
+              <Link href={d.href} className="underline">
+                Se spørgsmålene i {d.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
 
         <h2 className="mt-12 text-2xl font-bold sm:text-3xl">Vælg en bunke</h2>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">

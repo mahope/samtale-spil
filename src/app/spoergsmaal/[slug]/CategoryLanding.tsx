@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { DeckBack, DepthPips, deckStyle } from "@/components/deck/DeckParts";
 import { SITE_URL } from "@/config/site";
+import { collectionJsonLd } from "@/lib/collectionJsonLd";
 import type { Question } from "@/types";
 import { deckLanguages } from "@/locales/alternates";
 
@@ -36,6 +37,14 @@ export function CategoryLanding({ categoryId }: { categoryId: string }) {
       { "@type": "ListItem", position: 3, name: category.name, item: `${SITE_URL}/spoergsmaal/${category.id}/` },
     ],
   };
+
+  const collection = collectionJsonLd({
+    path: `/spoergsmaal/${category.id}/`,
+    name: text.seoTitle,
+    description: text.intro,
+    // Same order as the page: grouped let, medium, dyb
+    items: GROUPS.flatMap((g) => category.questions.filter((q) => q.depth === g.depth).map((q) => q.text)),
+  });
 
   return (
     <>
@@ -138,11 +147,24 @@ export function CategoryLanding({ categoryId }: { categoryId: string }) {
               )}
             </div>
           )}
+          {category.id === "dybe" && (
+            <p className="mt-10 leading-relaxed">
+              Kender I ikke hinanden så godt endnu? Start med{" "}
+              <Link href="/spoergsmaal/laer-hinanden-at-kende/" className="underline">spørgsmål til at lære hinanden at kende</Link>.
+            </p>
+          )}
           {AFTENSMAD_DECKS.includes(category.id) && (
             <p className="mt-10 leading-relaxed">
               Skal kortene med til middagsbordet? Læs{" "}
               <Link href="/samtaler-ved-aftensmaden/" className="underline">samtaler ved aftensmaden</Link>, med råd til
               småbørn, skolebørn og teenagere.
+            </p>
+          )}
+          {category.id === "kollegaer" && (
+            <p className="mt-10 leading-relaxed">
+              Skal du lede en snak på arbejdspladsen? Se{" "}
+              <Link href="/til-arbejdspladsen/" className="underline">øvelsen på 30 minutter</Link>, med tidsplan og
+              spørgsmål.
             </p>
           )}
           <div className="mt-10">
@@ -190,6 +212,7 @@ export function CategoryLanding({ categoryId }: { categoryId: string }) {
       </main>
       <SiteFooter englishHref={deckLanguages(category.id)?.en} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collection) }} />
     </>
   );
 }

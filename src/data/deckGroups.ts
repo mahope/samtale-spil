@@ -15,13 +15,13 @@ export const deckGroups: DeckGroup[] = [
   {
     id: "par",
     title: "Til jer to",
-    decks: ["parforhold", "foerste-date", "kend-din-partner", "intimitet", "nyt-og-ukendt", "svaere-samtaler"],
+    decks: ["parforhold", "foerste-date", "kend-din-partner", "intimitet", "nyt-og-ukendt", "svaere-samtaler", "36-spoergsmaal"],
     withAdult: true,
   },
   {
     id: "familie",
     title: "Familien",
-    decks: ["familie", "boern", "foelelseskort", "familiehistorier", "nye-foraeldre", "foraeldre-igen", "barndom", "hoejtider"],
+    decks: ["familie", "boern", "foelelseskort", "familiehistorier", "nye-foraeldre", "foraeldre-igen", "barndom", "hoejtider", "nytaar", "juleaften-boern", "juleaften-uden-boern"],
   },
   { id: "venner", title: "Venner, fest og arbejde", decks: ["venner", "sjove", "dilemmaer", "kollegaer"] },
   {

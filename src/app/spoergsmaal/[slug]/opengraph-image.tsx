@@ -1,4 +1,5 @@
 import { categories, getCategory, getQuestionById } from "@/data/categories";
+import { getTemasideQuestion } from "@/data/questions/temasider";
 import { categoryTexts } from "@/data/categoryTexts";
 import { curatedPages } from "@/data/curatedPages";
 import { renderOgImage, OG_SIZE } from "@/lib/ogImage";
@@ -35,6 +36,6 @@ export default async function OpengraphImage({ params }: { params: Promise<{ slu
     title: page.h1.split(":")[0],
     categoryId: page.playDeck ?? first?.category.id ?? "blandet",
     categoryName: first?.category.name ?? "Snakkespil",
-    question: first?.question.text ?? firstItem ?? page.intro.slice(0, 80),
+    question: first?.question.text ?? (firstId ? getTemasideQuestion(firstId)?.text : undefined) ?? firstItem ?? page.intro.slice(0, 80),
   });
 }

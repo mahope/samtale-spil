@@ -1,5 +1,7 @@
 # Cloudflare Worker for snakkespil.dk/api/* and goodtalkcards.com/api/* (flag mails and public stats).
-# Deployed from agent-worker with worker/deploy.sh; secrets live in Bitwarden.
+# Deployed from agent-worker with wrangler; secrets live in Bitwarden.
+# Secrets (wrangler secret put): TURNSTILE_SECRET, RESEND_API_KEY, UMAMI_API_KEY (reads the stats for GET /api/stats).
+# Optional var UMAMI_API_URL; without it the Worker reads https://stats.mahoje.dk.
 name = "snakkespil-api"
 main = "src/index.ts"
 compatibility_date = "2026-10-01"
@@ -13,7 +15,6 @@ routes = [
 [vars]
 MAIL_TO = "mads@mahoje.dk"
 MAIL_FROM = "Snakkespil <snakkespil@mahoje.dk>"
-PLAUSIBLE_HOST = "https://analytics.holstjensen.eu"
 
 # 5 reports per IP per minute (Turnstile and the honeypot do the rest)
 [[ratelimits]]

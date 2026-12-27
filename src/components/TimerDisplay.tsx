@@ -57,6 +57,8 @@ export function TimerDisplay({
     }
 
     intervalRef.current = setInterval(() => {
+      // An open dialog (share, report) belongs to the card on the table: time out now and both would vanish
+      if (document.querySelector("dialog[open]")) return;
       setTimeLeft((prev) => {
         const newTime = prev - 1;
 
