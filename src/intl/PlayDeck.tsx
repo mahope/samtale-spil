@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { QuestionCard } from "@/components/QuestionCard";
 import { PlayScreen, dealMotion } from "@/components/PlayScreen";
+import { InstallTilbud } from "@/components/InstallTilbud";
 import { useFavorites } from "@/hooks/useLocalStorage";
 import { track } from "@/utils/track";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -112,6 +113,7 @@ function PlayDeckCards({ deckId, name, sharePath, backHref, questions, jokers = 
       }}
       onNext={next}
       hint={trial ? (trial.left > 0 ? iap.trialLeft(trial.left) : iap.trialDone) : undefined}
+      footer={<InstallTilbud />}
     >
       <AnimatePresence mode="wait">
         <motion.div key={`${card.id}-${at.turn}-${at.pos}`} {...dealMotion} className="w-full">

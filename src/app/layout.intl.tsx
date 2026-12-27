@@ -12,6 +12,8 @@ const body = Atkinson_Hyperlegible_Next({ variable: "--font-body", subsets: ["la
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
+  // Chrome on Android only offers installation to a site with a manifest (InstallTilbud)
+  manifest: "/goodtalk-manifest.json",
   itunes: { appId: "6825365746", appArgument: `${site.url}/` },
   openGraph: { siteName: site.name, locale: site.ogLocale, type: "website", images: [{ url: "/og.png", width: 1200, height: 630 }] },
   title: { default: "Goodtalk: free conversation cards", template: "%s | Goodtalk" },
