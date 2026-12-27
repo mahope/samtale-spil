@@ -11,6 +11,28 @@
     {
       "groupName": "Capacitor",
       "matchPackageNames": ["@capacitor/**"]
+    },
+    {
+      "description": "@sentry/capacitor requires one exact version of @sentry/react. Raise both by hand when @sentry/capacitor moves, together with its patch in patches/",
+      "matchPackageNames": ["@sentry/**"],
+      "groupName": "Sentry",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Handles real purchases: needs a test purchase and a restore on both platforms first",
+      "matchPackageNames": ["@revenuecat/**"],
+      "groupName": "RevenueCat",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Written by cap sync and must match @capacitor/ios",
+      "matchPackageNames": ["/capacitor-swift-pm/"],
+      "enabled": false
+    },
+    {
+      "description": "1.4.0 is built against SDK 36.1, the app compiles against 36",
+      "matchPackageNames": ["androidx.coordinatorlayout:coordinatorlayout"],
+      "allowedVersions": "<1.4.0"
     }
   ]
 }
