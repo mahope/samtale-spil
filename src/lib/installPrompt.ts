@@ -1,7 +1,7 @@
 /**
  * Chrome on Android offers installation through `beforeinstallprompt`, which fires once per page load,
- * often on the front page before a game is opened. ServiceWorkerRegistration imports this file, so the
- * event is caught on every page and kept for the card on the game screen (InstallTilbud).
+ * often on the front page before a game is opened. AppNudge, which is in the layout of both
+ * websites, imports this file, so the event is caught on every page and kept for the card on the game screen (InstallTilbud).
  * Other systems are left alone: Chrome on a computer keeps its own install icon.
  */
 export interface BeforeInstallPromptEvent extends Event {

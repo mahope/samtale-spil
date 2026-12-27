@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { site as da } from "@/locales/da/site";
 import { site as en } from "@/locales/en/site";
@@ -94,6 +95,19 @@ describe("isIosSafari", () => {
     ["Chrome on Android", "Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Mobile Safari/537.36", 5, false],
   ])("%s", (_name, ua, touch, expected) => {
     expect(isIosSafari(ua, touch)).toBe(expected);
+  });
+});
+
+describe("web app manifest", () => {
+  // Chrome fires beforeinstallprompt only on a site with a linked manifest
+  it.each([
+    ["src/app/layout.tsx", "/manifest.json", "Snakkespil", "da"],
+    ["src/app/layout.intl.tsx", "/goodtalk-manifest.json", "Goodtalk", "en"],
+  ])("%s links one with its own name and icons that exist", (layout, href, name, lang) => {
+    expect(readFileSync(layout, "utf8")).toContain(`manifest: "${href}"`);
+    const manifest = JSON.parse(readFileSync(`public${href}`, "utf8"));
+    expect(manifest).toMatchObject({ name, lang, start_url: "/", display: "standalone" });
+    for (const icon of manifest.icons) expect(existsSync(`public${icon.src}`), icon.src).toBe(true);
   });
 });
 

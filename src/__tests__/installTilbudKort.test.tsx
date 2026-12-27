@@ -67,6 +67,27 @@ describe("InstallTilbud", () => {
     expect(sent()).toEqual([["app_installation_vist", { enhed: "android" }]]);
   });
 
+  it("counts it only once it has scrolled into view", async () => {
+    let seen = (_visible: boolean) => {};
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+        seen = (isIntersecting) => callback([{ isIntersecting }]);
+      }
+      observe() {}
+      disconnect() {}
+    });
+    const { InstallTilbud, turn } = await load();
+    fireInstallEvent();
+    render(<InstallTilbud />);
+    turn(3);
+    seen(false);
+    expect(sent()).toEqual([]);
+    seen(true);
+    seen(true);
+    expect(sent()).toEqual([["app_installation_vist", { enhed: "android" }]]);
+    vi.unstubAllGlobals();
+  });
+
   it("opens the browser's dialog, and goes away without a pause when the answer is yes", async () => {
     const { InstallTilbud, turn } = await load();
     const event = fireInstallEvent("accepted");

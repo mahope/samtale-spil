@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { site } from "@/locale/site";
 import { cardsTurned, subscribeCardTurns } from "@/lib/appPromo";
 import { hasInstallPrompt, openInstallPrompt, subscribeInstallPrompt } from "@/lib/installPrompt";
@@ -25,12 +25,21 @@ function Offer() {
   const cards = useSyncExternalStore(subscribeCardTurns, cardsTurned, () => 0);
   const hasPrompt = useSyncExternalStore(subscribeInstallPrompt, hasInstallPrompt, () => false);
   const [gone, setGone] = useState(() => closed);
+  const card = useRef<HTMLElement>(null);
   const kind = gone || !texts ? null : currentInstallOffer(cards, hasPrompt);
 
   useEffect(() => {
-    if (!kind || counted) return;
-    counted = true;
-    track("app_installation_vist", { enhed: kind });
+    if (!kind || counted || !card.current) return;
+    const count = () => {
+      if (counted) return;
+      counted = true;
+      track("app_installation_vist", { enhed: kind });
+    };
+    if (typeof IntersectionObserver === "undefined") return count();
+    // On a phone the card can start below the edge of the screen: count it when half of it has been seen
+    const observer = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && count(), { threshold: 0.5 });
+    observer.observe(card.current);
+    return () => observer.disconnect();
   }, [kind]);
 
   if (!kind || !texts) return null;
@@ -58,6 +67,7 @@ function Offer() {
 
   return (
     <section
+      ref={card}
       aria-label={texts.installTitle}
       onKeyDown={onKeyDown}
       className="mb-6 w-full max-w-[23rem] rounded-2xl bg-white/10 px-4 py-3 text-white ring-1 ring-white/25"
