@@ -62,7 +62,7 @@ describe("card report language", () => {
   });
 
   it.each([
-    [{ id: "unknown" }, 400, "Okänt kort eller orsak."],
+    [{ id: "Not a card" }, 400, "Okänt kort eller orsak."],
     [{ aarsag: "unknown" }, 400, "Okänt kort eller orsak."],
     [{ kommentar: "x".repeat(301) }, 400, "Kommentaren får vara högst 300 tecken."],
     [{ kommentar: "https://example.com" }, 400, "Kommentaren får inte innehålla länkar."],
@@ -103,5 +103,98 @@ describe("card report language", () => {
   it("keeps the Danish website in Danish", async () => {
     const response = await run(request({ token: "" }, "?sprog=sv", "snakkespil.dk"));
     expect(await response.json()).toEqual({ fejl: "Vi kunne ikke bekræfte, at du er et menneske. Prøv igen." });
+  });
+});
+
+describe("a card the Worker does not know yet", () => {
+  /** Sends the report past the human check and returns the mail, or null if none was sent */
+  async function report(body: object, query = "", host = "snakkespil.dk") {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ success: true, hostname: "snakkespil.dk" }))
+      .mockResolvedValueOnce(Response.json({ id: "mail" }));
+    vi.stubGlobal("fetch", fetch);
+    const response = await run(request(body, query, host));
+    const mail = fetch.mock.calls[1] ? JSON.parse(fetch.mock.calls[1][1].body) as { subject: string; html: string } : null;
+    return { status: response.status, mail, calls: fetch.mock.calls.length };
+  }
+  const NOTE = "Kortet findes ikke i tjenestens kortliste";
+
+  it("is mailed with its id and a note, so a report is not lost when the site is newer", async () => {
+    const { status, mail } = await report({ id: "ny-bunke-12", kommentar: "Mangler et ord" });
+    expect(status).toBe(200);
+    expect(mail!.subject).toBe("Snakkespil: stavefejl eller sprog (ny-bunke-12)");
+    expect(mail!.html).toContain(NOTE);
+    expect(mail!.html).toContain("ny-bunke-12");
+    expect(mail!.html).toContain("Mangler et ord");
+    expect(mail!.html).not.toContain("undefined");
+  });
+
+  it("is mailed from Goodtalk and an app language too, with the right brand", async () => {
+    const en = await report({ id: "ny-bunke-12" }, "", "goodtalkcards.com");
+    expect(en.mail!.subject).toContain("Goodtalk");
+    expect(en.mail!.html).toContain(NOTE);
+    const sv = await report({ id: "ny-bunke-12" }, "?sprog=sv", "goodtalkcards.com");
+    expect(sv.mail!.subject).toContain("Pratspel");
+    expect(sv.mail!.html).toContain(NOTE);
+    expect(en.mail!.html + sv.mail!.html).not.toContain("undefined");
+  });
+
+  it("keeps the Danish text when only the reported language is missing", async () => {
+    const [danishOnly, card] = Object.entries(cards as Record<string, { t: string; e?: string; l?: Record<string, unknown> }>)
+      .find(([, c]) => !c.e && !c.l && /^[^&<>"']+$/.test(c.t))!;
+    for (const query of ["", "?sprog=sv"]) {
+      const { status, mail } = await report({ id: danishOnly }, query, "goodtalkcards.com");
+      expect(status).toBe(200);
+      expect(mail!.html).toContain(card.t);
+      expect(mail!.html).toContain("Teksten på det rapporterede sprog findes ikke i tjenestens kortliste");
+      expect(mail!.html).not.toContain("undefined");
+    }
+  });
+
+  it("leaves the mail for a known card without the note", async () => {
+    const { mail } = await report({});
+    expect(mail!.html).not.toContain("tjenestens kortliste");
+  });
+
+  it.each([
+    ["empty", ""],
+    ["a space", "ny bunke-1"],
+    ["capitals", "Ny-1"],
+    ["a line break at the end", "ny-1\n"],
+    ["a header after a line break", "ny-1\r\nBcc: a@example.com"],
+    ["a Unicode line break", "ny-1\u2028x"],
+    ["markup", "<b>ny</b>"],
+    ["a quote", 'ny"1'],
+    ["an address", "example.com"],
+    ["a path", "../ny-1"],
+    ["Danish letters", "nyt\u00e5r-1"],
+    ["a dash at the end", "ny-"],
+    ["two dashes", "ny--1"],
+    ["41 characters", "a".repeat(41)],
+    ["a player's own card", "custom-1766800000000-abc123"],
+    ["a number", 12],
+    ["a list", ["ny-1"]],
+  ])("is refused when the id is %s", async (_name, bad) => {
+    const { status, calls } = await report({ id: bad });
+    expect(status).toBe(400);
+    expect(calls).toBe(0);
+  });
+
+  it("accepts 40 characters, and names of built-in properties are only text", async () => {
+    expect((await report({ id: "a".repeat(40) })).status).toBe(200);
+    const { status, mail } = await report({ id: "constructor" });
+    expect(status).toBe(200);
+    expect(mail!.html).toContain(NOTE);
+  });
+
+  it("still needs a known reason, a comment without links and the human check", async () => {
+    expect((await report({ id: "ny-1", aarsag: "ukendt" })).status).toBe(400);
+    expect((await report({ id: "ny-1", kommentar: "se www.example.com" })).status).toBe(400);
+    expect(await report({ id: "ny-1", token: "" })).toMatchObject({ status: 403, mail: null, calls: 0 });
+  });
+
+  it("fits every card in the list, so the format never refuses a real one", () => {
+    for (const known of Object.keys(cards)) expect(known).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    expect(Math.max(...Object.keys(cards).map((k) => k.length))).toBeLessThanOrEqual(40);
   });
 });

@@ -29,6 +29,7 @@ Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploa
 - Websites: sharing a card as text and link takes one more tap, because the choice is in the same dialog. The apps share text and link at once, as before
 
 ### Fixed
+- Card reports: a card the Worker does not know yet is mailed with a note instead of being refused, so reports on new cards are not lost when the sites or apps are newer than the Worker. Ids must be lowercase letters, digits and single dashes, at most 40 characters. The Worker must be deployed separately
 - The timer on a card waits while a dialog is open. Before, time could run out and deal the next card, which closed the report dialog in the middle of writing
 
 ### Security

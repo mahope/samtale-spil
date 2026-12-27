@@ -4,7 +4,7 @@
  *
  * POST /api/flag   a player reports a card; mails Mads via Resend.
  *                  Spam protection: Turnstile, honeypot, rate limit per IP,
- *                  only known card ids, fixed reasons, short comment without links.
+ *                  card ids in a fixed format, fixed reasons, short comment without links.
  * GET  /api/stats  public totals from Umami (stats.mahoje.dk), cached for an hour, so the
  *                  Umami API key never reaches the browser.
  *
@@ -41,6 +41,12 @@ const DECK_IDS_EN = new Set(Object.values(CARDS).filter((c) => c.e).map((c) => c
 /** 18+ decks (web and app) never show up in the public stats */
 const ADULT_DECKS = new Set(Object.values(CARDS).filter((c) => c.a).map((c) => c.d));
 const cardFor = (id: string): Card | undefined => (Object.hasOwn(CARDS, id) ? CARDS[id] : undefined);
+/**
+ * The Worker is deployed apart from the sites and the apps, so they can have newer cards than its list.
+ * Such a report is mailed with a note instead of being refused. The format keeps the id safe in a mail
+ * subject; a player's own cards (custom-) are private and have no report button.
+ */
+const isCardId = (id: string) => id.length <= 40 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && !id.startsWith("custom-");
 
 const REASONS: Record<string, string> = {
   stavefejl: "Stavefejl eller sprog",
@@ -247,7 +253,7 @@ async function handleFlag(request: Request, env: Env): Promise<Response> {
   const card = cardFor(id);
 
   const local = lang ? card?.l?.[lang] : undefined;
-  if (!card || !REASONS[reason] || (site === "en" && !card.e) || (lang && !local)) return json(request, 400, { fejl: T.unknown });
+  if (!isCardId(id) || !Object.hasOwn(REASONS, reason)) return json(request, 400, { fejl: T.unknown });
   if (comment.length > 300) return json(request, 400, { fejl: T.tooLong });
   if (/https?:\/\/|www\.|\b[a-z0-9-]+\.(dk|com|net|org|io|ru|xyz|info|biz|top|site|online|shop|app|me|co|eu|de|se|no|uk)\b/i.test(comment)) return json(request, 400, { fejl: T.links });
   if (!token || !(await verifyTurnstile(token, ip, env.TURNSTILE_SECRET))) {
@@ -256,9 +262,15 @@ async function handleFlag(request: Request, env: Env): Promise<Response> {
 
   const brand = lang ? APP_LANGS[lang].brand : site === "en" ? "Goodtalk" : "Snakkespil";
   const subject = `${brand}: ${REASONS[reason].toLowerCase()} (${id})`;
-  const html = `<p><strong>Kort:</strong> ${escapeHtml(id)} i bunken ${escapeHtml(site === "en" ? `${card.ce} (dansk: ${card.c})` : card.c)}</p>
-${local ? `<p><strong>${APP_LANGS[lang!].name} tekst:</strong> ${escapeHtml(local.t)} (bunken ${escapeHtml(local.c)})</p>\n` : ""}${site === "en" ? `<p><strong>Engelsk tekst:</strong> ${escapeHtml(card.e ?? "")}</p>\n` : ""}<p><strong>${site === "en" ? "Dansk tekst" : "Tekst"}:</strong> ${escapeHtml(card.t)}</p>
-<p><strong>Årsag:</strong> ${escapeHtml(REASONS[reason])}</p>
+  const english = site === "en" ? card?.e : undefined;
+  const deck = card && (english ? `${card.ce} (dansk: ${card.c})` : card.c);
+  const missing = !card
+    ? "Kortet findes ikke i tjenestens kortliste, så teksten mangler her. Udgiv tjenesten igen, hvis kortet er nyt."
+    : (lang ? !local : site === "en" && !english)
+      ? "Teksten på det rapporterede sprog findes ikke i tjenestens kortliste. Udgiv tjenesten igen, hvis den er ny."
+      : "";
+  const html = `<p><strong>Kort:</strong> ${escapeHtml(id)}${deck ? ` i bunken ${escapeHtml(deck)}` : ""}</p>
+${missing ? `<p><strong>Bemærk:</strong> ${missing}</p>\n` : ""}${local ? `<p><strong>${APP_LANGS[lang!].name} tekst:</strong> ${escapeHtml(local.t)} (bunken ${escapeHtml(local.c)})</p>\n` : ""}${english ? `<p><strong>Engelsk tekst:</strong> ${escapeHtml(english)}</p>\n` : ""}${card ? `<p><strong>${site === "en" ? "Dansk tekst" : "Tekst"}:</strong> ${escapeHtml(card.t)}</p>\n` : ""}<p><strong>Årsag:</strong> ${escapeHtml(REASONS[reason])}</p>
 ${comment ? `<p><strong>Kommentar:</strong> ${escapeHtml(comment)}</p>` : "<p>Ingen kommentar.</p>"}
 <p style="color:#666">Sendt fra rapportér-knappen på ${lang ? `${brand} i appen` : site === "en" ? "goodtalkcards.com" : "snakkespil.dk"}. Afsenderen er anonym.</p>`;
 
