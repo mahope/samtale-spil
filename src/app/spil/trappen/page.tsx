@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { appScreenMetadata } from "@/config/site";
+import { closingCards, deckCards } from "@/data/deckCards";
+import { TRAPPEN_DECKS } from "./grupper";
 import { TrappenLoader } from "./TrappenLoader";
 
 export const metadata: Metadata = appScreenMetadata(
@@ -8,5 +10,5 @@ export const metadata: Metadata = appScreenMetadata(
 );
 
 export default function TrappenPage() {
-  return <TrappenLoader />;
+  return <TrappenLoader decks={deckCards(TRAPPEN_DECKS)} closing={closingCards()} />;
 }

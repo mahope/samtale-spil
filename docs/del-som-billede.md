@@ -43,7 +43,7 @@ De to billeder, som dialogen laver (1080x1350):
 
 - Deleknappen er 44x44 px, og knapperne i dialogen er mindst 44 px høje.
 - Dialogen holder sig inden for skærmen og ruller ikke.
-- Filerne hedder `snakkespil-parforhold.png` og `goodtalk-sjove.png`, og dialogen lukker, når billedet er hentet.
+- Filerne hedder `snakkespil-parforhold.png` og `goodtalk-funny.png` (indtil #166 `goodtalk-sjove.png`), og dialogen lukker, når billedet er hentet.
 
 ## Kør Safari-testen igen
 

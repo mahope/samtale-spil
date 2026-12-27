@@ -21,7 +21,7 @@ interface SearchResult {
   isCustom: boolean;
 }
 
-interface SearchOverlayProps {
+export interface SearchOverlayProps {
   isOpen: boolean;
   onClose: () => void;
 }

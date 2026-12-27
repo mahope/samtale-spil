@@ -3,7 +3,7 @@
 import { useCallback, useState, useEffect } from "react";
 import { useLocalStorage, useFavorites, useProgress } from "./useLocalStorage";
 import { Achievement, ACHIEVEMENTS } from "@/components/AchievementToast";
-import { categories } from "@/data/categories";
+import { deckIndex } from "@/data/deckIndex";
 import { STORAGE_KEYS } from "@/constants";
 
 export function useAchievements() {
@@ -22,18 +22,19 @@ export function useAchievements() {
       0
     );
 
-    const completedCategories = categories.filter(category => {
-      const categoryProgress = progress[category.id];
-      return categoryProgress && categoryProgress.answeredIds.length >= category.questions.length;
+    const completedCategories = deckIndex.filter(deck => {
+      const categoryProgress = progress[deck.id];
+      return categoryProgress && categoryProgress.answeredIds.length >= deck.count;
     }).length;
 
     // Count deep questions answered
-    const deepQuestionsAnswered = categories.reduce((acc, category) => {
-      const categoryProgress = progress[category.id];
+    const deepQuestionsAnswered = deckIndex.reduce((acc, deck) => {
+      const categoryProgress = progress[deck.id];
       if (!categoryProgress) return acc;
       
-      const deepQuestions = category.questions
-        .filter(q => q.depth === "dyb" && categoryProgress.answeredIds.includes(q.id))
+      const deepQuestions = deck.deep
+        .split(" ")
+        .filter(id => categoryProgress.answeredIds.includes(id))
         .length;
       
       return acc + deepQuestions;
@@ -80,7 +81,7 @@ export function useAchievements() {
           shouldUnlock = stats.completedCategories >= 3;
           break;
         case "all_categories_complete":
-          shouldUnlock = stats.completedCategories >= categories.length;
+          shouldUnlock = stats.completedCategories >= deckIndex.length;
           break;
         case "first_favorite":
           shouldUnlock = stats.favoritesCount >= 1;

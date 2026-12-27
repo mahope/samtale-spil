@@ -18,6 +18,7 @@
     "analyze": "ANALYZE=true next build",
     "typecheck": "tsc --noEmit",
     "check:links": "node scripts/check-links.mjs",
+    "check:decks": "node scripts/check-decks.mjs",
     "check:store": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/store/check-store-texts.ts",
     "store:screenshots": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/store/screenshots.mjs",
     "build:app":"bash scripts/build-app.sh",

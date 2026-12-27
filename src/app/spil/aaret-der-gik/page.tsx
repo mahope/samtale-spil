@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { appScreenMetadata } from "@/config/site";
+import { closingCards } from "@/data/deckCards";
 import { AaretLoader } from "./AaretLoader";
 
 export const metadata: Metadata = appScreenMetadata(
@@ -8,5 +9,5 @@ export const metadata: Metadata = appScreenMetadata(
 );
 
 export default function AaretPage() {
-  return <AaretLoader />;
+  return <AaretLoader closing={closingCards()} />;
 }

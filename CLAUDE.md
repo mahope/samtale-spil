@@ -39,7 +39,7 @@ Butikstekster ligger som filer i `store/` (iOS, Android, købet) for alle 8 app-
 
 ## Engangskøb i appen (2.2.0, prøvekort og måling fra 2.3.0)
 
-Apparne er gratis med 14 bunker og alle spil, og ét engangskøb, »Alle bunker« (`snakkespil_alle`, RevenueCat), åbner de 22 andre. Websitet er gratis og uændret: al gating ligger i `src/purchases/` og bag `APP_BUILD`/`isNative()`. Listen over gratis og betalte bunker står kun i `src/purchases/entitlements.ts`; blandede puljer går gennem `playableCategories()`. Uden RevenueCat-nøgle sælges intet, og alt er åbent; release-workflowene afviser et signeret build uden nøgle. Alle med 2.1.x beholder alle bunker (grandfather, `src/purchases/grandfather.ts`). Alt til butikkerne står i `docs/iap.md`; ingen pris i butikstekster eller kode.
+Apparne er gratis med 14 bunker og alle spil, og ét engangskøb, »Alle bunker« (`snakkespil_alle`, RevenueCat), åbner de 22 andre. Websitet er gratis og uændret: al gating ligger i `src/purchases/` og bag `APP_BUILD`/`isNative()`. Listen over gratis og betalte bunker står kun i `src/purchases/entitlements.ts`; »Bland alle« og »Send telefonen rundt« går gennem `playableCategories()`, og søgning, »Vælg for os« (`ChooserTools`) og kortrækkerne (`SequenceGame`) spørger selv `isDeckLocked()`. Uden RevenueCat-nøgle sælges intet, og alt er åbent; release-workflowene afviser et signeret build uden nøgle. Alle med 2.1.x beholder alle bunker (grandfather, `src/purchases/grandfather.ts`). Alt til butikkerne står i `docs/iap.md`; ingen pris i butikstekster eller kode.
 
 ## Arbejdspladspakken (#148), slukket
 
@@ -76,6 +76,7 @@ Byg aldrig lokalt. Rediger og commit lokalt; byg og test på agent-worker (Tails
 
 - Spørgsmåls-id'er må aldrig ændres eller genbruges: favoritter og fremskridt i localStorage peger på dem. Nye spørgsmål får nye id'er.
 - localStorage-nøglerne hedder stadig `samtale-spil-*`. Lad dem være.
+- En spilleside sender kun sin egen bunkes kort til browseren (#166): siden (serverkode) giver kortene videre som data. Fælles klientkode på spilleskærmene må ikke importere `@/data/categories`; brug `src/data/deckIndex.ts` til navne og antal, og hent søgning og andet med alle kort for sig (`LazySearch`). CI kontrollerer det med `bun run check:decks`. Efter ændringer i kortene: `bun scripts/deck-index.ts`.
 - Farver pr. kategori kommer kun fra `src/data/decks.ts`. Testen kræver AA-kontrast mellem `bg` og `ink`.
 - Spilskærme (`/spil/...`, favoritter, statistik, egne spørgsmål, send rundt) er `noindex` via `appScreenMetadata`. Indhold til søgning hører under `/spoergsmaal/`.
 - Canonical sættes pr. side, aldrig i et layout (Next arver `alternates` til alle børn).

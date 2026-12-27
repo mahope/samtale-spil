@@ -5,9 +5,7 @@ import Link from "next/link";
 import { ui } from "@/locale/ui";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { getCategory, getRandomQuestion } from "@/data/categories";
-import { notFound } from "next/navigation";
-import type { Question } from "@/types";
+import type { Category, Question } from "@/types";
 import { useFavorites, useProgress, useTimerSettings, useDifficultyFilter, useQuestionHistory, useLocalStorage } from "@/hooks/useLocalStorage";
 import { useSound } from "@/hooks/useSound";
 import { useStreak } from "@/hooks/useStreak";
@@ -24,14 +22,15 @@ import { tap } from "@/lib/platform";
 import { HardTalkFrame } from "@/components/HardTalkFrame";
 import { JOKER_KEY, jokerCard } from "@/lib/joker";
 import { InstallTilbud } from "@/components/InstallTilbud";
-import { pileDone, playedCount, resumeIds } from "@/lib/pileProgress";
+import { drawCard, pileDone, playedCount, resumeIds } from "@/lib/pileProgress";
 import { LockedDeck } from "@/components/app/LockedDeck";
 import { useDeckTrial, useIsDeckLocked, useLockedDeckOpened } from "@/purchases/access";
 import { iap } from "@/locale/iap";
 import { noteDeckCompleted } from "@/lib/review";
 
 interface Props {
-  categoryId: string;
+  /** From the page (server data), so the browser only gets the cards of this deck (issue #166) */
+  category: Category;
 }
 
 /** The three trial cards of a locked deck (the apps only; null on websites and for decks that are open) */
@@ -42,7 +41,8 @@ interface Trial {
 }
 
 // A new ?question (e.g. tapping today's question while this deck is open) starts a fresh game
-export default function CategoryPlayClient({ categoryId }: Props) {
+export default function CategoryPlayClient({ category }: Props) {
+  const categoryId = category.id;
   const question = useSearchParams().get("question") ?? "";
   const isLocked = useIsDeckLocked();
   const deckTrial = useDeckTrial(categoryId);
@@ -54,7 +54,7 @@ export default function CategoryPlayClient({ categoryId }: Props) {
   useLockedDeckOpened(categoryId, locked);
   // A paid deck whose three trial cards are used up, opened again by a link or reminder
   if (locked && deckTrial.exhausted && !sawTrial) {
-    return <LockedDeck deckName={getCategory(categoryId)?.name ?? ""} unlockHref="/laas-op/?kilde=laast-bunke" backHref="/" />;
+    return <LockedDeck deckName={category.name} unlockHref="/laas-op/?kilde=laast-bunke" backHref="/" />;
   }
   if (!framed) return <HardTalkFrame onStart={() => setFramed(true)} />;
   const trial: Trial | null = locked
@@ -67,11 +67,11 @@ export default function CategoryPlayClient({ categoryId }: Props) {
         },
       }
     : null;
-  return <CategoryPlay key={question} categoryId={categoryId} trial={trial} />;
+  return <CategoryPlay key={question} category={category} trial={trial} />;
 }
 
-function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
-  const category = getCategory(categoryId);
+function CategoryPlay({ category, trial }: Props & { trial: Trial | null }) {
+  const categoryId = category.id;
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialQuestionId = searchParams.get("question") ?? undefined;
@@ -97,15 +97,15 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
   
   // The cards the depth filter shows
   const pool = useMemo(
-    () => (category?.questions ?? []).filter((q) => difficultyFilter === "alle" || q.depth === difficultyFilter),
+    () => category.questions.filter((q) => difficultyFilter === "alle" || q.depth === difficultyFilter),
     [category, difficultyFilter]
   );
   const filteredQuestionCount = pool.length;
-  const totalQuestionCount = category ? category.questions.length : 0;
+  const totalQuestionCount = category.questions.length;
 
   // Lazy initializer for asked question IDs
   const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>(() => {
-    if (progressLoaded && category) {
+    if (progressLoaded) {
       return resumeIds(pool, getCategoryProgress(categoryId).answeredIds);
     }
     return [];
@@ -114,7 +114,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
 
   // Lazy initializer for current question
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(() => {
-    if (!progressLoaded || !filterLoaded || !category) return null;
+    if (!progressLoaded || !filterLoaded) return null;
     
     // Check if we have an initial question ID from URL (e.g., from recommendations)
     if (initialQuestionId) {
@@ -125,12 +125,12 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
     }
     
     // Get initial question excluding already answered ones, respecting filter
-    return getRandomQuestion(categoryId, resumeIds(pool, getCategoryProgress(categoryId).answeredIds), difficultyFilter);
+    return drawCard(pool, resumeIds(pool, getCategoryProgress(categoryId).answeredIds));
   });
 
   // Lazy initializer for isFlipped - auto-flip if we have an initial question ID
   const [isFlipped, setIsFlipped] = useState(() => {
-    return Boolean(initialQuestionId && progressLoaded && filterLoaded && category);
+    return Boolean(initialQuestionId && progressLoaded && filterLoaded);
   });
 
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -142,7 +142,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
 
   // Update state when dependencies change - defer state updates to avoid cascading renders
   useEffect(() => {
-    if (!progressLoaded || !filterLoaded || !category) return;
+    if (!progressLoaded || !filterLoaded) return;
     if (hasInitializedRef.current) return;
     
     const savedIds = resumeIds(pool, getCategoryProgress(categoryId).answeredIds);
@@ -170,11 +170,11 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
         }
         
         // Get initial question excluding already answered ones, respecting filter
-        const firstQuestion = getRandomQuestion(categoryId, savedIds, difficultyFilter);
+        const firstQuestion = drawCard(pool, savedIds);
         setCurrentQuestion(firstQuestion);
       }
     });
-  }, [progressLoaded, filterLoaded, category, categoryId, getCategoryProgress, difficultyFilter, pool, initialQuestionId, askedQuestionIds.length, currentQuestion]);
+  }, [progressLoaded, filterLoaded, category, categoryId, getCategoryProgress, pool, initialQuestionId, askedQuestionIds.length, currentQuestion]);
 
   const hasTrackedStartRef = useRef(false);
   const handleFlip = useCallback(() => {
@@ -199,7 +199,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
   }, [timerSettings.soundEnabled, timerSettings.vibrationEnabled, playTick]);
 
   const handleNextQuestion = useCallback(() => {
-    if (!category || isTransitioning) return;
+    if (isTransitioning) return;
 
     // A joker lies on top of a card nobody has seen yet: take the joker away and leave that card
     if (joker) {
@@ -256,7 +256,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
       // Reset if all questions have been asked
       const idsToExclude = isComplete ? [] : newAskedIds;
 
-      const nextQuestion = getRandomQuestion(categoryId, idsToExclude, difficultyFilter);
+      const nextQuestion = drawCard(pool, idsToExclude);
 
       if (nextQuestion) {
         setAskedQuestionIds(idsToExclude);
@@ -268,7 +268,6 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
       setIsTransitioning(false);
     }, isFlipped ? 400 : 100);
   }, [
-    category,
     categoryId,
     currentQuestion,
     askedQuestionIds,
@@ -307,10 +306,10 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
     }
     resetCategory(categoryId);
     setAskedQuestionIds([]);
-    const firstQuestion = getRandomQuestion(categoryId, [], difficultyFilter);
+    const firstQuestion = drawCard(pool);
     setCurrentQuestion(firstQuestion);
     setIsFlipped(false);
-  }, [categoryId, resetCategory, difficultyFilter, trial, router]);
+  }, [categoryId, resetCategory, pool, trial, router]);
 
   const handleDismissCelebration = useCallback(() => {
     setShowCelebration(false);
@@ -343,10 +342,6 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
     onBack: handleBack,
     enabled: !isTransitioning,
   });
-
-  if (!category) {
-    notFound();
-  }
 
   const deck = getDeck(category.id);
 

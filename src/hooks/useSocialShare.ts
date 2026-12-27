@@ -2,12 +2,12 @@
 
 import { useCallback, useState } from "react";
 import { Category } from "@/types";
-import { categories } from "@/data/categories";
+import { deckIndex } from "@/data/deckIndex";
 import { useFavorites, useProgress } from "./useLocalStorage";
 import { addRoundRectPolyfill } from "@/utils/canvasPolyfill";
 import { useAchievements } from "./useAchievements";
 import { logger } from "@/utils/logger";
-import { SITE_URL } from "@/config/site";
+import { site } from "@/locale/site";
 
 export interface ShareStats {
   totalQuestions: number;
@@ -30,26 +30,26 @@ export function useSocialShare() {
 
   // Calculate comprehensive statistics
   const calculateStats = useCallback((): ShareStats => {
-    const totalQuestions = categories.reduce((acc, cat) => acc + cat.questions.length, 0);
+    const totalQuestions = deckIndex.reduce((acc, deck) => acc + deck.count, 0);
     const answeredQuestions = Object.values(progress).reduce(
       (acc, categoryProgress) => acc + categoryProgress.answeredIds.length,
       0
     );
 
     // Count completed categories (all questions answered)
-    const completedCategories = categories.filter(category => {
-      const categoryProgress = progress[category.id];
-      return categoryProgress && categoryProgress.answeredIds.length >= category.questions.length;
+    const completedCategories = deckIndex.filter(deck => {
+      const categoryProgress = progress[deck.id];
+      return categoryProgress && categoryProgress.answeredIds.length >= deck.count;
     }).length;
 
     // Find favorite category (most progress)
-    const favoriteCategory = categories.reduce((max, category) => {
-      const categoryProgress = progress[category.id];
+    const favoriteCategory = deckIndex.reduce((max, deck) => {
+      const categoryProgress = progress[deck.id];
       const maxProgress = progress[max.id];
       const currentCount = categoryProgress?.answeredIds.length || 0;
       const maxCount = maxProgress?.answeredIds.length || 0;
-      return currentCount > maxCount ? category : max;
-    }, categories[0]).name;
+      return currentCount > maxCount ? deck : max;
+    }, deckIndex[0]).name;
 
     const completionPercentage = Math.round((answeredQuestions / totalQuestions) * 100);
     const achievementsCount = getUnlockedCount();
@@ -98,14 +98,14 @@ export function useSocialShare() {
     const shareText = `Vi har spillet Snakkespil: ${achievements}.
 ${stats.favoriteCategory ? `Vores yndlingsbunke er ${stats.favoriteCategory}.` : ""}
 
-Gratis samtalekort på dansk: ${SITE_URL}/`;
+Gratis samtalekort på dansk: ${site.url}/`;
 
     try {
       if (navigator.share) {
         await navigator.share({
           title: "Vores Snakkespil",
           text: shareText,
-          url: `${SITE_URL}/`,
+          url: `${site.url}/`,
         });
         return { success: true, method: "native" as const };
       } else {
@@ -129,14 +129,14 @@ Gratis samtalekort på dansk: ${SITE_URL}/`;
   ? `Vi har spillet alle ${totalCount} kort i ${category.name} på Snakkespil.`
   : `Vi har spillet ${answeredCount} af ${totalCount} kort i ${category.name} på Snakkespil.`}
 
-Prøv selv: ${SITE_URL}/spil/${category.id}/`;
+Prøv selv: ${site.url}/spil/${category.id}/`;
 
     try {
       if (navigator.share) {
         await navigator.share({
           title: `${category.name} | Snakkespil`,
           text: shareText,
-          url: `${SITE_URL}/spil/${category.id}/`,
+          url: `${site.url}/spil/${category.id}/`,
         });
         return { success: true, method: "native" as const };
       } else {
@@ -201,7 +201,7 @@ Prøv selv: ${SITE_URL}/spil/${category.id}/`;
         },
         {
           title: "Bunker spillet igennem",
-          value: `${stats.completedCategories}/${categories.length}`,
+          value: `${stats.completedCategories}/${deckIndex.length}`,
           subtitle: stats.favoriteCategory ? `Yndlingsbunke: ${stats.favoriteCategory}` : "",
         },
       ];

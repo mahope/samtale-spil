@@ -172,8 +172,8 @@ describe("InstallTilbud", () => {
 describe("on the game screens", () => {
   const games: [string, () => Promise<React.ReactElement>][] = [
     ["Danish", async () => {
-      const { default: CategoryPlayClient } = await import("@/app/spil/[categoryId]/CategoryPlayClient");
-      return <CategoryPlayClient categoryId="parforhold" />;
+      const [{ default: CategoryPlayClient }, { getCategory }] = await Promise.all([import("@/app/spil/[categoryId]/CategoryPlayClient"), import("@/data/categories")]);
+      return <CategoryPlayClient category={getCategory("parforhold")!} />;
     }],
     ["international", async () => {
       const [{ PlayDeck }, { getCategory }] = await Promise.all([import("@/intl/PlayDeck"), import("@/data/categories")]);

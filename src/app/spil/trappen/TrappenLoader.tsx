@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { ComponentProps } from "react";
+import type { Trappen as TrappenGame } from "./Trappen";
 
 // The cards are drawn at random, so the run only renders in the browser
 const Trappen = dynamic(() => import("./Trappen").then((m) => m.Trappen), {
@@ -8,6 +10,6 @@ const Trappen = dynamic(() => import("./Trappen").then((m) => m.Trappen), {
   loading: () => <div className="filt min-h-dvh" />,
 });
 
-export function TrappenLoader({ variant }: { variant?: "site" | "app" }) {
-  return <Trappen variant={variant} />;
+export function TrappenLoader(props: ComponentProps<typeof TrappenGame>) {
+  return <Trappen {...props} />;
 }
