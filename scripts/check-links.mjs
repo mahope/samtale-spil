@@ -5,7 +5,7 @@
 // navigation from code, such as a keyboard shortcut). Usage: node scripts/check-links.mjs [out] [--base /da]
 // With --base (the Snakkespil app's halves, out/da and out/en, see src/lib/appLang.ts) every href and src in
 // the HTML must carry the base path, since a link without it leaves the half; the literals in the client
-// chunks are router paths (Link and the router add the base), and a plain <a href="/..."> there must carry it itself.
+// chunks are router paths (Link and the router add the base), and a plain <a href="/..."> there must name a file under it.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -66,12 +66,14 @@ for (const file of walk(root)) {
     if (base) for (const [, src] of html.matchAll(/src="(\/[^"]*)"/g)) noteHtml(src.replaceAll("&amp;", "&"), file);
   } else if (file.endsWith(".js") && file.includes(`${join("_next", "static")}`)) {
     let js = readFileSync(file, "utf8");
-    // jsx("a", {href: "/..."}): a plain anchor, which the router does not give the base path. Taken out, so the
-    // router paths below stay without the base
+    // jsx("a", {href: "/..."}): a plain anchor, which the router does not give the base path. It must
+    // name the file (/da/index.html), since the app's web server answers a folder with the language picker.
+    // Taken out here, so the router paths below stay without the base
     if (base)
       js = js.replace(/\("a",\{(?:[^{}]*?,)?href:"(\/[^"]*)"/g, (_, href) => {
-        if (href.startsWith(`${base}/`)) note(href.slice(base.length), file);
-        else fail(`${href} (plain <a> without ${base})`, file);
+        if (!href.startsWith(`${base}/`)) fail(`${href} (plain <a> without ${base})`, file);
+        else if (!/\.\w+$/.test(href.split(/[?#]/)[0])) fail(`${href} (plain <a> to a folder, name its index.html)`, file);
+        else note(href.slice(base.length), file);
         return "";
       });
     for (const [, href] of js.matchAll(/href:"(\/[^"]*)"/g)) note(href, file);

@@ -49,16 +49,22 @@ describe("check-links with a base path", () => {
     expect(r.stderr).toContain("plain <a> without /da");
   });
 
-  it("passes a plain <a> that carries the base path itself and points at a page (ErrorScreen)", () => {
-    const r = check(exportWith({ ...good, "_next/static/chunks/b.js": '(0,t.jsx)("a",{href:"/da/index.html",x:1}),(0,t.jsx)("a",{href:"/da/mere/"})' }), "--base", "/da");
+  it("passes a plain <a> that names a file under the base path (ErrorScreen)", () => {
+    const r = check(exportWith({ ...good, "_next/static/chunks/b.js": '(0,t.jsx)("a",{href:"/da/index.html",x:1}),(0,t.jsx)("a",{href:"/da/mere/index.html?x=1"})' }), "--base", "/da");
     expect(r.stderr).toBe("");
     expect(r.status).toBe(0);
   });
 
-  it("fails a plain <a> with the base path to a page the half does not have", () => {
-    const r = check(exportWith({ ...good, "_next/static/chunks/b.js": '(0,t.jsx)("a",{href:"/da/favoritter/"})' }), "--base", "/da");
+  it("fails a plain <a> to a folder, which the app answers with the language picker", () => {
+    const r = check(exportWith({ ...good, "_next/static/chunks/b.js": '(0,t.jsx)("a",{href:"/da/mere/"})' }), "--base", "/da");
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain("dead link /favoritter/");
+    expect(r.stderr).toContain("/da/mere/ (plain <a> to a folder");
+  });
+
+  it("fails a plain <a> to a file the half does not have", () => {
+    const r = check(exportWith({ ...good, "_next/static/chunks/b.js": '(0,t.jsx)("a",{href:"/da/favoritter/index.html"})' }), "--base", "/da");
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("dead link /favoritter/index.html");
   });
 
   it("fails a router link that carries the base path, which the router adds again", () => {
