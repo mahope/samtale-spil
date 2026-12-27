@@ -68,7 +68,7 @@ describe("InstallTilbud", () => {
   });
 
   it("counts it only once it has scrolled into view", async () => {
-    let seen = (_visible: boolean) => {};
+    let seen: (visible: boolean) => void = () => {};
     vi.stubGlobal("IntersectionObserver", class {
       constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
         seen = (isIntersecting) => callback([{ isIntersecting }]);
