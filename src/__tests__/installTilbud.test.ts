@@ -1,76 +1,108 @@
-import { describe, it, expect } from "vitest";
-import {
-  INSTALL_AFTER_CARDS,
-  INSTALL_DISMISSED_KEY,
-  installOffer,
-  isIosSafari,
-  isSnoozed,
-  readDismissedAt,
-  writeDismissedAt,
-  type InstallContext,
-} from "@/lib/installTilbud";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { site as da } from "@/locales/da/site";
+import { site as en } from "@/locales/en/site";
+import { INSTALL_KEY, currentInstallOffer, installOffer, isIosSafari, pauseInstallOffer, type InstallContext } from "@/lib/installTilbud";
 
-const DAY = 24 * 60 * 60 * 1000;
-const now = Date.UTC(2026, 10, 2);
+const native = vi.hoisted(() => ({ on: false }));
+vi.mock("@/lib/platform", () => ({ isNative: () => native.on }));
+
 const base: InstallContext = {
-  cardsThisSession: INSTALL_AFTER_CARDS,
+  cards: 3,
   standalone: false,
   native: false,
   appShell: false,
-  dismissedAt: null,
-  now,
+  paused: false,
   hasPrompt: true,
-  ios: false,
+  iosSafari: false,
 };
 
-describe("installationstilbud", () => {
-  it("shows only after three cards", () => {
-    expect(installOffer({ ...base, cardsThisSession: 2 })).toBeNull();
-    expect(installOffer({ ...base, cardsThisSession: 3 })).toBe("android");
+describe("installOffer", () => {
+  it("shows from the third card and leaves the tenth to the store box", () => {
+    const shown = Array.from({ length: 12 }, (_, i) => i + 1).filter((cards) => installOffer({ ...base, cards }));
+    expect(shown).toEqual([3, 4, 5, 6, 7, 8, 9]);
   });
 
-  it("offers the iOS guide on iOS Safari without a prompt event", () => {
-    expect(installOffer({ ...base, hasPrompt: false, ios: true })).toBe("ios");
-    expect(installOffer({ ...base, hasPrompt: false, ios: false })).toBeNull();
+  it("uses the browser's dialog on Android, the guide in iOS Safari and nothing elsewhere", () => {
+    expect(installOffer(base)).toBe("android");
+    expect(installOffer({ ...base, hasPrompt: false, iosSafari: true })).toBe("ios");
+    expect(installOffer({ ...base, hasPrompt: false })).toBeNull();
+  });
+});
+
+describe("currentInstallOffer reads the browser", () => {
+  const matchMedia = window.matchMedia;
+  const offer = (now?: number) => currentInstallOffer(3, true, now);
+
+  beforeEach(() => expect(offer()).toBe("android")); // each case below hides a card that would otherwise show
+  afterEach(() => {
+    window.matchMedia = matchMedia;
+    native.on = false;
+    delete document.documentElement.dataset.shell;
+    delete (navigator as { standalone?: boolean }).standalone;
+    vi.restoreAllMocks();
   });
 
-  it("stays hidden in standalone, in the native app and in the app shell", () => {
-    expect(installOffer({ ...base, standalone: true })).toBeNull();
-    expect(installOffer({ ...base, native: true })).toBeNull();
-    expect(installOffer({ ...base, appShell: true })).toBeNull();
+  it("hides when the site was opened from the home screen (display-mode)", () => {
+    window.matchMedia = ((query: string) => ({ matches: query === "(display-mode: standalone)" })) as typeof window.matchMedia;
+    expect(offer()).toBeNull();
   });
 
-  it("snoozes for 30 days after a dismissal", () => {
-    expect(isSnoozed(now - 29 * DAY, now)).toBe(true);
-    expect(isSnoozed(now - 31 * DAY, now)).toBe(false);
-    expect(installOffer({ ...base, dismissedAt: now - 10 * DAY })).toBeNull();
-    expect(installOffer({ ...base, dismissedAt: now - 31 * DAY })).toBe("android");
+  it("hides when the site was opened from the home screen (navigator.standalone on iOS)", () => {
+    Object.defineProperty(navigator, "standalone", { value: true, configurable: true });
+    expect(offer()).toBeNull();
   });
 
-  it("ignores broken or future dismissal values", () => {
-    expect(isSnoozed(null, now)).toBe(false);
-    expect(isSnoozed(NaN, now)).toBe(false);
-    expect(isSnoozed(now + 5 * DAY, now)).toBe(false);
+  it("hides in the native app", () => {
+    native.on = true;
+    expect(offer()).toBeNull();
   });
 
-  it("stores the dismissal under a samtale-spil- key", () => {
-    expect(INSTALL_DISMISSED_KEY.startsWith("samtale-spil-")).toBe(true);
-    const mem = new Map<string, string>();
-    const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
-    expect(readDismissedAt(storage)).toBeNull();
-    writeDismissedAt(storage, now);
-    expect(readDismissedAt(storage)).toBe(now);
-    mem.set(INSTALL_DISMISSED_KEY, "rod");
-    expect(readDismissedAt(storage)).toBeNull();
+  it("hides in an app shell, also the 18+ app", () => {
+    document.documentElement.dataset.shell = "app";
+    expect(offer()).toBeNull();
   });
 
-  it("recognises iOS Safari but not other iOS browsers", () => {
-    const safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
-    const chrome = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0 Mobile/15E148 Safari/604.1";
-    const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15";
-    expect(isIosSafari(safari, 5)).toBe(true);
-    expect(isIosSafari(chrome, 5)).toBe(false);
-    expect(isIosSafari(mac, 5)).toBe(true); // iPadOS in desktop mode
-    expect(isIosSafari(mac, 0)).toBe(false); // a real Mac
+  it("stays away for 30 days after it was dismissed", () => {
+    pauseInstallOffer(Date.UTC(2026, 11, 1, 12));
+    expect(offer(Date.UTC(2026, 11, 1, 12, 1))).toBeNull();
+    expect(offer(Date.UTC(2026, 11, 31, 11, 59))).toBeNull();
+    expect(offer(Date.UTC(2026, 11, 31, 12))).toBe("android");
+  });
+
+  it("ignores a broken value and survives storage that throws", () => {
+    window.localStorage.setItem(INSTALL_KEY, "junk");
+    expect(offer()).toBe("android");
+    const blocked = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new DOMException("denied", "SecurityError");
+    });
+    expect(offer()).toBe("android");
+    expect(() => pauseInstallOffer()).not.toThrow();
+    expect(blocked).toHaveBeenCalled();
+  });
+});
+
+describe("isIosSafari", () => {
+  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+  const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
+  it.each([
+    ["Safari on iPhone", `${iphone} Version/26.0 Mobile/15E148 Safari/604.1`, 5, true],
+    ["Safari on iPad, which calls itself a Mac", mac, 5, true],
+    ["Safari on a Mac", mac, 0, false],
+    ["Chrome on iPhone", `${iphone} CriOS/140.0 Mobile/15E148 Safari/604.1`, 5, false],
+    ["Edge on iPhone", `${iphone} Version/18.0 EdgiOS/140.0 Mobile/15E148 Safari/604.1`, 5, false],
+    ["the browser inside Facebook", `${iphone} Mobile/15E148 [FBAN/FBIOS;FBAV/500.0]`, 5, false],
+    ["Chrome on Android", "Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Mobile Safari/537.36", 5, false],
+  ])("%s", (_name, ua, touch, expected) => {
+    expect(isIosSafari(ua, touch)).toBe(expected);
+  });
+});
+
+describe("texts", () => {
+  it.each([["da", da], ["en", en]])("%s has every text, without dashes or emoji", (_code, site) => {
+    const { installTitle, installIos, installButton, installLater } = site.promo!;
+    for (const text of [installTitle, installIos, installButton, installLater]) {
+      expect(text.trim()).not.toBe("");
+      expect(text).not.toMatch(/[–—]|\p{Extended_Pictographic}/u);
+    }
   });
 });

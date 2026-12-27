@@ -490,8 +490,6 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
             </AnimatePresence>
           </div>
 
-          <InstallTilbud cardsThisSession={cardsThisSession} />
-
           <div className="w-full max-w-[23rem] pb-6">
             <button
               type="button"
@@ -517,6 +515,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
               <KeyboardShortcutHints className="text-white/70" />
             </div>
           </div>
+          <InstallTilbud />
         </main>
       </div>
     </>

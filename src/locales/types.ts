@@ -63,6 +63,12 @@ export interface PromoTexts {
   /** The box after ten cards */
   nudgeTitle: string;
   nudgePerks: string[];
+  /** The offer after three cards to save the website on the home screen (InstallTilbud) */
+  installTitle: string;
+  /** How to do it in Safari on iPhone and iPad; the menu item is named as Apple names it */
+  installIos: string;
+  installButton: string;
+  installLater: string;
   /** Store buttons */
   ios: string;
   android: string;

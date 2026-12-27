@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { logger } from "@/utils/logger";
 import { isNative } from "@/lib/platform";
+import "@/lib/installPrompt"; // catches beforeinstallprompt from the first page on
 
 export function ServiceWorkerRegistration() {
   useEffect(() => {
