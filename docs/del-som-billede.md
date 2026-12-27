@@ -29,6 +29,22 @@ Testen `scripts/safari/ShareTests.swift` trykker på skærmen i den rigtige Safa
 
 En fysisk iPhone er ikke prøvet, og det er eventet `Del-billede` heller ikke i Safari, kun i enhedstesten.
 
+## Skærmbilleder
+
+Taget 27/12-2026 på snakkespil.dk og goodtalkcards.com i 390x844 med Chrome på en computer uden deleark. Derfor hedder knappen »Hent som billede« her.
+
+Knappen, dialogen i lyst og mørkt tema, og dialogen på Goodtalk:
+
+![Kortet med deleknappen og tre udgaver af dialogen](billeder/del-dialog.webp)
+
+De to billeder, som dialogen laver (1080x1350):
+
+![Kort fra Parforhold og Funny som billeder](billeder/del-kort.webp)
+
+- Deleknappen er 44x44 px, og knapperne i dialogen er mindst 44 px høje.
+- Dialogen holder sig inden for skærmen og ruller ikke.
+- Filerne hedder `snakkespil-parforhold.png` og `goodtalk-sjove.png`, og dialogen lukker, når billedet er hentet.
+
 ## Kør Safari-testen igen
 
 Workflowet kører på Mac-runneren, når en PR ændrer delingen eller testen, og kan startes manuelt. På en Mac med Xcode:
