@@ -33,6 +33,7 @@ src/app/spoergsmaal/     landing page per deck, with every question in the HTML
 src/components/deck/     card face, card back, deck tiles
 src/components/site/     header, footer, text pages
 src/data/categories.ts   all questions (ids are stable: localStorage depends on them)
+src/data/deckIndex.ts    names, sizes and deep card ids without the questions (generated: bun scripts/deck-index.ts after a card change)
 src/data/decks.ts        deck colours, patterns and marks: the single colour source
 src/data/categoryTexts.ts  copy for the landing pages
 src/config/site.ts       site URL, name and derived counts

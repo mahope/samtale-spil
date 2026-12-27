@@ -10,7 +10,7 @@ import { ui } from "@/locale/ui";
 
 /**
  * Shares how far into a deck you are. Kept apart from ShareButton because
- * useSocialShare reads every deck, which the plain share button must not pull in.
+ * useSocialShare reads the index of every deck, which the plain share button must not pull in.
  */
 export function CategoryShareButton({ category, className = "" }: { category: Category; className?: string }) {
   const { shareCategoryCompletion } = useSocialShare();

@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { categories, getCategory } from "@/data/categories";
 import { appScreenMetadata } from "@/config/site";
@@ -29,9 +30,11 @@ interface Props {
 
 export default async function CategoryPlayPage({ params }: Props) {
   const { categoryId } = await params;
+  const category = getCategory(categoryId);
+  if (!category) notFound();
   return (
     <Suspense fallback={<CategoryLoadingFallback categoryId={categoryId} />}>
-      <CategoryPlayClient categoryId={categoryId} />
+      <CategoryPlayClient category={category} />
     </Suspense>
   );
 }

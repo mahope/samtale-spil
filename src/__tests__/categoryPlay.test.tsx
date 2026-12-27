@@ -67,7 +67,7 @@ describe("reshuffling a locked deck whose trial cards are used up (apps)", () =>
   it("opens the purchase screen in the Danish app instead of dealing a fourth card", async () => {
     vi.stubEnv("APP_BUILD", "1");
     h.locked = true;
-    render(<CategoryPlayClient categoryId="intimitet" />);
+    render(<CategoryPlayClient category={getCategory("intimitet")!} />);
     await settle();
     await reshuffleAfterTrial("Bland forfra");
     expect(h.push).toHaveBeenCalledWith("/laas-op/?kilde=fjerde-kort");
@@ -85,7 +85,7 @@ describe("reshuffling a locked deck whose trial cards are used up (apps)", () =>
 
 describe("a joker on the table", () => {
   it("is what the next-card key takes away, not the unseen card under it", async () => {
-    render(<CategoryPlayClient categoryId="parforhold" />);
+    render(<CategoryPlayClient category={getCategory("parforhold")!} />);
     await settle();
     for (let i = 0; i < 9; i++) await next();
     const before = played("parforhold");
@@ -100,7 +100,7 @@ describe("a joker on the table", () => {
 
 describe("a deck counts as played through only when every card of the chosen depth is", () => {
   const cases: [string, string, Question[], () => React.ReactElement][] = [
-    ["one deck", "parforhold", getCategory("parforhold")!.questions, () => <CategoryPlayClient categoryId="parforhold" />],
+    ["one deck", "parforhold", getCategory("parforhold")!.questions, () => <CategoryPlayClient category={getCategory("parforhold")!} />],
     ["the adult deck", "voksne", adultQuestions, () => <AdultPlayClient />],
     ["all decks mixed", "shuffle-all", categories.flatMap((c) => c.questions), () => <ShuffleAllClient />],
   ];
@@ -124,7 +124,7 @@ describe("a deck counts as played through only when every card of the chosen dep
   it("still celebrates when the last card is played", async () => {
     const cards = getCategory("parforhold")!.questions;
     save("parforhold", cards.slice(1));
-    render(<CategoryPlayClient categoryId="parforhold" />);
+    render(<CategoryPlayClient category={getCategory("parforhold")!} />);
     await settle(100);
     expect(screen.queryByText(DONE)).toBeNull();
     await next(300);

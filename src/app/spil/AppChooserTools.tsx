@@ -1,9 +1,8 @@
 "use client";
 
-import { SearchOverlay } from "@/components/SearchOverlay";
 import { IconSoeg, IconTerning } from "@/components/app/icons";
 import { tap } from "@/lib/platform";
-import { useChooserTools } from "./ChooserTools";
+import { LazySearch, useChooserTools } from "./ChooserTools";
 
 /** The app's Spil tab: a search field under the large title, and two quick choices as chips. */
 export function AppChooserTools() {
@@ -56,7 +55,7 @@ export function AppChooserTools() {
           Kun familievenlige
         </button>
       </div>
-      <SearchOverlay isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      <LazySearch isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </div>
   );
 }

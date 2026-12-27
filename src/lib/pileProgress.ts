@@ -18,3 +18,9 @@ export function pileDone(pool: readonly Card[], playedIds: readonly string[]): b
 export function resumeIds(pool: readonly Card[], savedIds: string[]): string[] {
   return pileDone(pool, savedIds) ? [] : savedIds;
 }
+
+/** A random card of the pool that is not in excludeIds; null when none is left */
+export function drawCard<T extends Card>(pool: readonly T[], excludeIds: readonly string[] = []): T | null {
+  const left = pool.filter((q) => !excludeIds.includes(q.id));
+  return left.length > 0 ? left[Math.floor(Math.random() * left.length)] : null;
+}

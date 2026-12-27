@@ -1,10 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { categories } from "@/data/categories";
-import { fitText, wrapText, TEXT_BOX, TEXT_SIZE } from "@/lib/cardImage";
+import { fitText, imageFileName, wrapText, TEXT_BOX, TEXT_SIZE } from "@/lib/cardImage";
+import { localeDecks } from "@/locales/en/decks";
 
 /** Every character is 0.6 em wide: wider than the real typeface, so what fits here fits on the card */
 const measureAt = (size: number) => (s: string) => Array.from(s).length * size * 0.6;
 const words = (s: string) => s.split(/\s+/).filter(Boolean).join("");
+
+describe("imageFileName", () => {
+  const goodtalk = { name: "Goodtalk", lang: "en" };
+
+  it("uses the deck id on snakkespil.dk, as before", () => {
+    expect(imageFileName({ categoryId: "foerste-date", categoryName: "Første date" })).toBe("snakkespil-foerste-date.png");
+  });
+
+  it("uses the deck's own name in other languages, never the Danish id", () => {
+    expect(imageFileName({ categoryId: "sjove", categoryName: "Funny" }, goodtalk)).toBe("goodtalk-funny.png");
+    expect(imageFileName({ categoryId: "x", categoryName: " Crème & Café " }, goodtalk)).toBe("goodtalk-creme-cafe.png");
+    expect(imageFileName({ categoryId: "sjove", categoryName: "?" }, goodtalk)).toBe("goodtalk-card.png");
+  });
+
+  it("gives every English deck a name of its own", () => {
+    const names = Object.entries(localeDecks).map(([categoryId, d]) => imageFileName({ categoryId, categoryName: d.name }, goodtalk));
+    expect(new Set(names).size).toBe(names.length);
+    for (const n of names) expect(n).toMatch(/^goodtalk-[a-z0-9]+(-[a-z0-9]+)*\.png$/);
+  });
+});
 
 describe("wrapText", () => {
   const ten = (s: string) => s.length;

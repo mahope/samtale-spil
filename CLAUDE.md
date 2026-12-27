@@ -76,6 +76,7 @@ Byg aldrig lokalt. Rediger og commit lokalt; byg og test på agent-worker (Tails
 
 - Spørgsmåls-id'er må aldrig ændres eller genbruges: favoritter og fremskridt i localStorage peger på dem. Nye spørgsmål får nye id'er.
 - localStorage-nøglerne hedder stadig `samtale-spil-*`. Lad dem være.
+- En spilleside sender kun sin egen bunkes kort til browseren (#166): siden (serverkode) giver kortene videre som data. Fælles klientkode på spilleskærmene må ikke importere `@/data/categories`; brug `src/data/deckIndex.ts` til navne og antal, og hent søgning og andet med alle kort for sig (`LazySearch`). CI kontrollerer det med `bun run check:decks`. Efter ændringer i kortene: `bun scripts/deck-index.ts`.
 - Farver pr. kategori kommer kun fra `src/data/decks.ts`. Testen kræver AA-kontrast mellem `bg` og `ink`.
 - Spilskærme (`/spil/...`, favoritter, statistik, egne spørgsmål, send rundt) er `noindex` via `appScreenMetadata`. Indhold til søgning hører under `/spoergsmaal/`.
 - Canonical sættes pr. side, aldrig i et layout (Next arver `alternates` til alle børn).

@@ -239,6 +239,12 @@ function drawCard(ctx: CanvasRenderingContext2D, { categoryId, categoryName, tex
   ctx.fillText(new URL(site.url).hostname, IMAGE_WIDTH / 2, FOOTER.y + FOOTER.height / 2);
 }
 
+/** "snakkespil-parforhold.png"; other languages use the deck's name, because the ids are Danish ("goodtalk-funny.png") */
+export function imageFileName({ categoryId, categoryName }: Pick<CardImage, "categoryId" | "categoryName">, { name, lang } = site as { name: string; lang: string }): string {
+  const slug = categoryName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return `${name.toLowerCase()}-${lang === "da" ? categoryId : slug || "card"}.png`;
+}
+
 /** Draws the card and returns it as a PNG file */
 export async function renderCardImage(card: CardImage): Promise<File> {
   const family = displayFamily();
@@ -253,5 +259,5 @@ export async function renderCardImage(card: CardImage): Promise<File> {
   drawCard(ctx, card, family);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("The canvas gave no image");
-  return new File([blob], `${site.name.toLowerCase()}-${card.categoryId}.png`, { type: "image/png" });
+  return new File([blob], imageFileName(card), { type: "image/png" });
 }

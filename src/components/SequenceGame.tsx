@@ -4,12 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { ui } from "@/locale/ui";
 import { AnimatePresence, motion } from "motion/react";
-import { getCategory, playableCategories } from "@/data/categories";
+import type { DeckCards } from "@/data/deckCards";
 import { useFavorites } from "@/hooks/useLocalStorage";
 import { QuestionCard } from "@/components/QuestionCard";
 import { PlayScreen, dealMotion } from "@/components/PlayScreen";
 import { track } from "@/utils/track";
 import type { Question } from "@/types";
+import { isDeckLocked } from "@/purchases/entitlements";
+import { currentUnlocks } from "@/purchases/runtime";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { JOKER_KEY, jokerAt } from "@/lib/joker";
 
@@ -22,13 +24,6 @@ export interface SequenceStep {
   /** Replaces the default hint under the card */
   hint?: string;
 }
-
-// Every run ends on a light or grateful card (docs/forskning.md 2.5)
-const CLOSING: SequenceStep = {
-  depth: "let",
-  label: "Til sidst: et let kort at slutte af med",
-  from: (getCategory("tak")?.questions ?? []).filter((q) => q.depth === "let"),
-};
 
 function pick<T>(items: T[], n: number): T[] {
   const a = [...items];
@@ -48,6 +43,7 @@ export function SequenceGame({
   title,
   deckId,
   decks,
+  closing,
   steps,
   doneTitle,
   doneText,
@@ -58,8 +54,10 @@ export function SequenceGame({
   title: string;
   /** Visual deck for the table (decks.ts) */
   deckId: string;
-  /** Category ids to draw from */
-  decks: string[];
+  /** The decks to draw from, from the page (src/data/deckCards.ts), so the browser gets no other cards */
+  decks: DeckCards[];
+  /** Every run ends on a light or grateful card (docs/forskning.md 2.5) */
+  closing: DeckCards;
   steps: SequenceStep[];
   doneTitle: string;
   doneText: string;
@@ -68,14 +66,16 @@ export function SequenceGame({
 }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const [jokerOn] = useLocalStorage<boolean>(JOKER_KEY, true);
-  const allSteps = [...steps, CLOSING];
+  const allSteps: SequenceStep[] = [...steps, { depth: "let", label: "Til sidst: et let kort at slutte af med", from: closing.questions }];
+  const deckName = (id: string) => [...decks, closing].find((d) => d.id === id)?.name;
   const [round, setRound] = useState(0);
   const [index, setIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
 
   // One draw per run; questions are not repeated within a run
   const draw = () => {
-    const pool = playableCategories().filter((c) => decks.includes(c.id)).flatMap((c) => c.questions);
+    const unlocks = currentUnlocks();
+    const pool = decks.filter((d) => !isDeckLocked(d.id, unlocks)).flatMap((d) => d.questions);
     const used = new Set<string>();
     return allSteps.map((step) => {
       const from = step.from ?? pool.filter((q) => q.depth === step.depth);
@@ -146,12 +146,12 @@ export function SequenceGame({
         <motion.div key={`${round}-${card.id}`} {...dealMotion} className="w-full">
           <QuestionCard
             question={card}
-            categoryName={card.type === "joker" ? "Joker" : getCategory(card.categoryId)?.name ?? title}
+            categoryName={card.type === "joker" ? "Joker" : deckName(card.categoryId) ?? title}
             isFlipped={isFlipped}
             onFlip={() => setIsFlipped((f) => !f)}
             isFavorite={isFavorite(card.id)}
             onToggleFavorite={() => toggleFavorite(card)}
-            sharePath={getCategory(card.categoryId) ? undefined : sharePath}
+            sharePath={deckName(card.categoryId) ? undefined : sharePath}
           />
         </motion.div>
       </AnimatePresence>

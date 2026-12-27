@@ -1585,25 +1585,6 @@ export function playableCategories(): Category[] {
 // Type for difficulty filter
 export type DifficultyFilter = "let" | "medium" | "dyb" | "alle";
 
-export function getRandomQuestion(
-  categoryId: string, 
-  excludeIds: string[] = [],
-  difficultyFilter: DifficultyFilter = "alle"
-) {
-  const category = getCategory(categoryId);
-  if (!category) return null;
-  
-  const availableQuestions = category.questions.filter(
-    (q) => !excludeIds.includes(q.id) && 
-           (difficultyFilter === "alle" || q.depth === difficultyFilter)
-  );
-  
-  if (availableQuestions.length === 0) return null;
-  
-  const randomIndex = Math.floor(Math.random() * availableQuestions.length);
-  return availableQuestions[randomIndex];
-}
-
 // Get all questions from all categories (for Shuffle All mode)
 export function getAllQuestions(difficultyFilter: DifficultyFilter = "alle") {
   const allQuestions = playableCategories().flatMap((c) => c.questions);

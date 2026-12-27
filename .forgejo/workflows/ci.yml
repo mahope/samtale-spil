@@ -59,6 +59,8 @@ jobs:
           fi
           # the native bridge and the app shell stay out of the website (siteStubAlias in next.config.ts); the app job checks that the markers are real
           if grep -rlE "CapacitorCustomPlatform|app-navbar" out/_next --include=*.js; then echo "app code in the website's JavaScript"; exit 1; fi
+          # a game page sends its own deck's cards only (issue #166)
+          bun run check:decks
           # play screens stay out of the index, content pages stay in
           for t in parforhold familie venner boern kollegaer foerste-date; do test -f "out/spoergsmaal/$t/index.html" || { echo "redirect target $t missing"; exit 1; }; done
           grep -q 'name="robots" content="noindex' out/spil/parforhold/index.html || { echo "play screen is indexable"; exit 1; }
@@ -277,6 +279,7 @@ jobs:
           test ! -e out/da/spoergsmaal && test ! -e out/da/guide || { echo "website pages leaked into the app build"; exit 1; }
           grep -q '>English<' out/da/mere/index.html || { echo "no language switch on Mere"; exit 1; }
           bun run check:links out/da --base /da
+          bun run check:decks out/da --base /da
 
       - name: English half of the app (Goodtalk) is the English app shell, with no dead links
         run: |

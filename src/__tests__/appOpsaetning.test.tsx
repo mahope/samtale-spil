@@ -15,14 +15,17 @@ import { GaetSpil } from "@/app/spil/gaet/GaetSpil";
 import { HardTalkFrame } from "@/components/HardTalkFrame";
 import CustomQuestionsClient from "@/app/spil/custom/CustomQuestionsClient";
 import { getCategory } from "@/data/categories";
+import { closingCards, deckCards } from "@/data/deckCards";
+import { TRAPPEN_DECKS } from "@/app/spil/trappen/grupper";
 
 const deck = getCategory("kend-din-partner")!;
+const trappen = { decks: deckCards(TRAPPEN_DECKS), closing: closingCards() };
 
 describe("Opsætningsskærme i appen (issue #108)", () => {
   beforeEach(() => localStorage.clear());
 
   it("Trappen: the app setup has the navigation bar and no site link", () => {
-    render(<Trappen variant="app" />);
+    render(<Trappen {...trappen} variant="app" />);
     expect(screen.getByRole("heading", { level: 1, name: "Trappen" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Tilbage til Spil" })).toBeTruthy();
     expect(screen.queryByText("Tilbage til spillene")).toBeNull();
@@ -30,13 +33,13 @@ describe("Opsætningsskærme i appen (issue #108)", () => {
   });
 
   it("Trappen: the site setup keeps its own back link", () => {
-    render(<Trappen />);
+    render(<Trappen {...trappen} />);
     expect(screen.getByRole("link", { name: "Tilbage til spillene" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Trappen" })).toBeTruthy();
   });
 
   it("Trappen: choosing a group starts the run in the app", () => {
-    render(<Trappen variant="app" />);
+    render(<Trappen {...trappen} variant="app" />);
     fireEvent.click(screen.getByRole("button", { name: /Til jer to/ }));
     expect(screen.queryByRole("heading", { level: 2, name: "Hvem spiller I med?" })).toBeNull();
     expect(screen.getByText("Trin 1 af 3: lette spørgsmål")).toBeTruthy();

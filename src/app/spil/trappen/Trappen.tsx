@@ -6,6 +6,8 @@ import { ui } from "@/locale/ui";
 import { SequenceGame, type SequenceStep } from "@/components/SequenceGame";
 import { DeckBack } from "@/components/deck/DeckParts";
 import { AppScreen } from "@/components/app/AppScreen";
+import type { DeckCards } from "@/data/deckCards";
+import { GROUPS } from "./grupper";
 
 // Aron et al. (1997): closeness grows when both answer, and the questions get
 // gradually more personal. See docs/forskning.md 2.1 and 3.1.
@@ -15,16 +17,10 @@ const STEPS: SequenceStep[] = [
   ...Array(4).fill({ depth: "dyb", label: "Trin 3 af 3: dybe spørgsmål" }),
 ];
 
-const GROUPS = [
-  { id: "par", deck: "parforhold", title: "Til jer to", text: "Kort fra parforhold, drømme og fremtid.", decks: ["parforhold", "droemme", "fremtid", "fortid"] },
-  { id: "nye", deck: "foerste-date", title: "Til nye bekendtskaber", text: "Til en første date eller en ny ven.", decks: ["foerste-date", "venner", "barndom", "fortid"] },
-  { id: "alle", deck: "dybe", title: "Til alle", text: "Store og små spørgsmål om livet.", decks: ["dybe", "filosofiske", "selvindsigt", "droemme"] },
-];
-
 const INTRO =
   "Tolv kort i rækkefølge: fire lette, fire personlige og fire dybe. Svar begge to på hvert kort, og tag jer god tid på de sidste. Idéen kommer fra Arthur Arons forskning i, hvordan to mennesker kommer tættere på hinanden.";
 
-export function Trappen({ variant = "site" }: { variant?: "site" | "app" }) {
+export function Trappen({ decks, closing, variant = "site" }: { decks: DeckCards[]; closing: DeckCards; variant?: "site" | "app" }) {
   const [group, setGroup] = useState<(typeof GROUPS)[number] | null>(null);
 
   if (group) {
@@ -33,7 +29,8 @@ export function Trappen({ variant = "site" }: { variant?: "site" | "app" }) {
         mode="trappen"
         title="Trappen"
         deckId={group.deck}
-        decks={group.decks}
+        decks={decks.filter((d) => group.decks.includes(d.id))}
+        closing={closing}
         steps={STEPS}
         doneTitle="Hele vejen op"
         doneText="Tolv kort, fra de lette til de dybe. Slut gerne af med at sige, hvad du satte mest pris på i snakken."
