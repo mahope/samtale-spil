@@ -2,7 +2,10 @@ import { AppScreen } from "@/components/app/AppScreen";
 import { AppRow, AppSection } from "@/components/app/AppList";
 import { IconBlyant, IconBog, IconFest, IconHaand, IconInfo, IconLaas, IconSoejler, IconTandhjul } from "@/components/app/icons";
 import { version } from "../../../package.json";
-import { AppShareRow, AppVersion } from "@/components/app/AppShareRow";
+import { AppRateRow, AppShareRow, AppVersion } from "@/components/app/AppShareRow";
+import { AppLanguage } from "@/components/app/AppLanguage";
+import { AppPurchaseRows } from "@/components/app/AppPurchaseRows";
+import { NothingToRestore, WorkPackPriceNote, WorkPackRow } from "../arbejdsplads/WorkPackRow";
 import { SITE_URL } from "@/config/site";
 
 export const metadata = { title: "Mere" };
@@ -16,6 +19,12 @@ export default function MereTab() {
       <AppSection>
         <AppRow href="/indstillinger/" label="Indstillinger" icon={<IconTandhjul className={icon} />} tone="#66756e" />
       </AppSection>
+
+      <AppPurchaseRows unlockHref="/laas-op/" nothingToRestore={<NothingToRestore />} />
+
+      <WorkPackRow />
+
+      <AppLanguage title="Sprog" footer="Favoritter, historik og indstillinger følger med, når du skifter sprog." />
 
       <AppSection title="Dit spil">
         <AppRow href="/mine-spoergsmaal/" label="Dine egne spørgsmål" icon={<IconBlyant className={icon} />} tone="#c06a1f" />
@@ -31,18 +40,20 @@ export default function MereTab() {
       </AppSection>
 
       <AppSection>
+        <AppRateRow label="Bedøm Snakkespil" />
         <AppShareRow
           label="Del Snakkespil"
           text="Snakkespil: gratis samtalekort på dansk til par, familie og venner."
           url={`${SITE_URL}/`}
           copied="Linket er kopieret"
+          store={{ country: "dk" }}
         />
       </AppSection>
 
       <p className="mt-8 text-center text-[13px] text-blaek-2">
         <AppVersion name="Snakkespil" fallback={version} />
         <br />
-        Gratis, uden reklamer og uden konto.
+        Gratis at spille. Ét engangskøb åbner alle bunker.<WorkPackPriceNote /> Uden reklamer og uden konto.
       </p>
     </AppScreen>
   );

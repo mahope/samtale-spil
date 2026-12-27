@@ -1,4 +1,9 @@
 import '@testing-library/jest-dom';
+import { configure } from '@testing-library/react';
+
+// findBy*/waitFor give up after 1 s by default. On a loaded CI runner the first render of a lazy screen can take
+// longer (trialPlay failed twice that way on 21/12-2026), so wait up to 5 s; a real failure still fails.
+configure({ asyncUtilTimeout: 5000 });
 import { vi, beforeEach } from 'vitest';
 
 // Mock localStorage

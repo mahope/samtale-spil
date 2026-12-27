@@ -4,8 +4,9 @@ import "./globals.css";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { NativeBoot } from "@/components/NativeBoot";
 import { NativeReminders } from "@/components/NativeReminders";
+import { AppNudge } from "@/components/site/AppNudge";
 import { SITE_URL, SITE_NAME, CATEGORY_COUNT, QUESTION_COUNT_LABEL } from "@/config/site";
-import { PLAUSIBLE_SRC, plausibleInitScript, themeInitScript, UMAMI_HOST, UMAMI_SRC } from "@/config/headScripts";
+import { themeInitScript, UMAMI_HOST, UMAMI_SRC, UMAMI_BEFORE_SEND, umamiBeforeSendScript, umamiAutoEventsScript } from "@/config/headScripts";
 import { site } from "@/locale/site";
 
 const display = Bricolage_Grotesque({
@@ -31,9 +32,12 @@ export const metadata: Metadata = {
   },
   description,
   applicationName: SITE_NAME,
-  authors: [{ name: "Mahope", url: "https://mahoje.dk" }],
-  creator: "Mahope",
-  publisher: "Mahope",
+  ...(process.env.APP_BUILD !== "1" && process.env.APP_VARIANT !== "voksen"
+    ? { itunes: { appId: "6825365746", appArgument: `${SITE_URL}/` } }
+    : {}),
+  authors: [{ name: "Mahoje", url: "https://mahoje.dk" }],
+  creator: "Mahoje",
+  publisher: "Mahoje",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -83,9 +87,9 @@ export default function RootLayout({
     <html lang="da" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script async src={PLAUSIBLE_SRC} />
-        <script dangerouslySetInnerHTML={{ __html: plausibleInitScript }} />
-        <script defer src={UMAMI_SRC} data-website-id={site.umamiId} data-host-url={UMAMI_HOST} />
+        <script dangerouslySetInnerHTML={{ __html: umamiBeforeSendScript }} />
+        <script dangerouslySetInnerHTML={{ __html: umamiAutoEventsScript }} />
+        <script defer src={UMAMI_SRC} data-website-id={site.umamiId} data-host-url={UMAMI_HOST} data-domains={new URL(site.url).hostname} data-before-send={UMAMI_BEFORE_SEND} />
       </head>
       <body>
         <a href="#main-content" className="skip-link">
@@ -95,6 +99,7 @@ export default function RootLayout({
         <ServiceWorkerRegistration />
         <NativeBoot />
         <NativeReminders />
+        <AppNudge />
       </body>
     </html>
   );

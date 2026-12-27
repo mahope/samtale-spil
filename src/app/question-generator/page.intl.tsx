@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OG_BASE } from "@/config/site";
+import { jsonLdString, webApplication } from "@/lib/jsonLd";
 import { ui } from "@/locale/ui";
 import { FAMILY_FRIENDLY_DECKS } from "@/data/cardTypes";
 import { IntlHeader, IntlFooter } from "@/intl/Chrome";
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
   openGraph: { ...OG_BASE, url: "/question-generator/" },
 };
 
+const jsonLd = webApplication("Goodtalk question generator", "/question-generator/", "Pick who you are with and how deep you want to go, and get a new conversation question with every click.", "en");
 export default function GeneratorPage() {
   const groups = intlGroups();
   const decks: GenDeck[] = groups.flatMap((g) =>
@@ -44,6 +46,7 @@ export default function GeneratorPage() {
         <p className="mt-10 text-blaek-2">There is also a new card every day as the <Link href="/daily-question/" className="underline">question of the day</Link>.</p>
       </main>
       <IntlFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
     </>
   );
 }

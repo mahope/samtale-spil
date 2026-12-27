@@ -1,12 +1,13 @@
 import { AppTextScreen } from "@/components/app/AppTextScreen";
 import { AboutText } from "@/intl/content";
+import { screens } from "@/locale/screens";
 
-export const metadata = { title: "About Goodtalk" };
+export const metadata = { title: screens.pages.about };
 
 export default function AboutScreen() {
   return (
-    <AppTextScreen title="About Goodtalk">
-      <AboutText />
+    <AppTextScreen title={screens.pages.about}>
+      <AboutText app />
     </AppTextScreen>
   );
 }

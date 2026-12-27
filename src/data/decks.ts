@@ -54,6 +54,18 @@ export const decks: Record<string, Deck> = {
   udskolingen: { bg: "#2a3d8c", ink: LIGHT, pattern: "ruder", mark: "7" },
   spejder: { bg: "#3d6a2b", ink: LIGHT, pattern: "zigzag", mark: "Sp" },
   gilwell: { bg: "#6b5a2e", ink: LIGHT, pattern: "tern", mark: "Gw" },
+  /** "Nytår" (src/data/questions/saeson.ts) */
+  nytaar: { bg: "#1f2f6b", ink: LIGHT, pattern: "zigzag", mark: "Ny" },
+  /** "Juleaften med børn" and "Juleaften uden børn" (src/data/questions/jul.ts): Christmas red and green, apart from "Nytår" blue */
+  "juleaften-boern": { bg: "#a31d2b", ink: LIGHT, pattern: "buer", mark: "Jb" },
+  "juleaften-uden-boern": { bg: "#1c5c3e", ink: LIGHT, pattern: "striber", mark: "Ju" },
+  /** "36 spørgsmål" (src/data/questions/saeson.ts) */
+  "36-spoergsmaal": { bg: "#a8236f", ink: LIGHT, pattern: "prikker", mark: "36" },
+  /** "Arbejdspladspakken" (src/data/questions/arbejdsplads.ts) */
+  "arbejde-tryghed": { bg: "#1f5f8b", ink: LIGHT, pattern: "buer", mark: "Tr" },
+  "arbejde-nyt-team": { bg: "#8fbf6a", ink: DARK, pattern: "prikker", mark: "Nt" },
+  "arbejde-evaluering": { bg: "#e39a3b", ink: DARK, pattern: "zigzag", mark: "Tb" },
+  "arbejde-trivsel": { bg: "#a5402d", ink: LIGHT, pattern: "striber", mark: "Tv" },
   voksne: { bg: "#1d1820", ink: LIGHT, pattern: "ruder", mark: "18" },
   /** Dares, only in the 18+ app (src/data/questions/udfordringer.ts) */
   udfordringer: { bg: "#8c1f3a", ink: LIGHT, pattern: "buer", mark: "Ud" },

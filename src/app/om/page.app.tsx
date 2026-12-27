@@ -6,7 +6,7 @@ export const metadata = { title: "Om Snakkespil" };
 export default function OmScreen() {
   return (
     <AppTextScreen title="Om Snakkespil" lead={OM_LEAD}>
-      <OmIndhold />
+      <OmIndhold app />
     </AppTextScreen>
   );
 }

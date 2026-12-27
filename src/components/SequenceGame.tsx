@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ui } from "@/locale/ui";
 import { AnimatePresence, motion } from "motion/react";
-import { categories, getCategory } from "@/data/categories";
+import { getCategory, playableCategories } from "@/data/categories";
 import { useFavorites } from "@/hooks/useLocalStorage";
 import { QuestionCard } from "@/components/QuestionCard";
 import { PlayScreen, dealMotion } from "@/components/PlayScreen";
@@ -75,7 +75,7 @@ export function SequenceGame({
 
   // One draw per run; questions are not repeated within a run
   const draw = () => {
-    const pool = categories.filter((c) => decks.includes(c.id)).flatMap((c) => c.questions);
+    const pool = playableCategories().filter((c) => decks.includes(c.id)).flatMap((c) => c.questions);
     const used = new Set<string>();
     return allSteps.map((step) => {
       const from = step.from ?? pool.filter((q) => q.depth === step.depth);

@@ -146,6 +146,11 @@ export const ui: typeof da = {
     category: "Share progress",
     copied: "Copied",
     dialogTitle: "Share the question",
+    image: "Share as image",
+    downloadImage: "Download as image",
+    text: "Share as text and link",
+    makingImage: "Creating the image",
+    imageFailed: "The image could not be created. Share the card as text instead.",
   },
   shell: {
     tabs: "Tabs",

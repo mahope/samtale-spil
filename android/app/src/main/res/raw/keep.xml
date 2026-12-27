@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shrinkResources removes resources that nothing references statically. The "Dagens spørgsmål" notification icon
+     is only named in capacitor.config.ts (smallIcon) and looked up with getIdentifier by LocalNotifications. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_snakkespil" />

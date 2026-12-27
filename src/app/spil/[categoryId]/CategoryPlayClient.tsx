@@ -3,9 +3,9 @@
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { ui } from "@/locale/ui";
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { getCategory, getRandomQuestion, getCategoryQuestionCount } from "@/data/categories";
+import { getCategory, getRandomQuestion } from "@/data/categories";
 import { notFound } from "next/navigation";
 import type { Question } from "@/types";
 import { useFavorites, useProgress, useTimerSettings, useDifficultyFilter, useQuestionHistory, useLocalStorage } from "@/hooks/useLocalStorage";
@@ -24,20 +24,53 @@ import { tap } from "@/lib/platform";
 import { HardTalkFrame } from "@/components/HardTalkFrame";
 import { JOKER_KEY, jokerCard } from "@/lib/joker";
 import { InstallTilbud } from "@/components/InstallTilbud";
+import { pileDone, playedCount, resumeIds } from "@/lib/pileProgress";
+import { LockedDeck } from "@/components/app/LockedDeck";
+import { useDeckTrial, useIsDeckLocked, useLockedDeckOpened } from "@/purchases/access";
+import { iap } from "@/locale/iap";
+import { noteDeckCompleted } from "@/lib/review";
 
 interface Props {
   categoryId: string;
 }
 
+/** The three trial cards of a locked deck (the apps only; null on websites and for decks that are open) */
+interface Trial {
+  left: number;
+  exhausted: boolean;
+  record: (cardId: string) => void;
+}
+
 // A new ?question (e.g. tapping today's question while this deck is open) starts a fresh game
 export default function CategoryPlayClient({ categoryId }: Props) {
   const question = useSearchParams().get("question") ?? "";
+  const isLocked = useIsDeckLocked();
+  const deckTrial = useDeckTrial(categoryId);
+  // True once a trial card was turned in this visit: the deck then stays open until the person leaves
+  const [sawTrial, setSawTrial] = useState(false);
   const [framed, setFramed] = useState(categoryId !== "svaere-samtaler");
+  // (APP_BUILD is inlined, so the websites drop everything about locks and trials)
+  const locked = process.env.APP_BUILD === "1" && isLocked(categoryId);
+  useLockedDeckOpened(categoryId, locked);
+  // A paid deck whose three trial cards are used up, opened again by a link or reminder
+  if (locked && deckTrial.exhausted && !sawTrial) {
+    return <LockedDeck deckName={getCategory(categoryId)?.name ?? ""} unlockHref="/laas-op/?kilde=laast-bunke" backHref="/" />;
+  }
   if (!framed) return <HardTalkFrame onStart={() => setFramed(true)} />;
-  return <CategoryPlay key={question} categoryId={categoryId} />;
+  const trial: Trial | null = locked
+    ? {
+        left: deckTrial.left,
+        exhausted: deckTrial.exhausted,
+        record: (cardId) => {
+          setSawTrial(true);
+          deckTrial.record(cardId);
+        },
+      }
+    : null;
+  return <CategoryPlay key={question} categoryId={categoryId} trial={trial} />;
 }
 
-function CategoryPlay({ categoryId }: Props) {
+function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
   const category = getCategory(categoryId);
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -62,26 +95,22 @@ function CategoryPlay({ categoryId }: Props) {
   const { isActive: confettiActive, trigger: triggerConfetti } = useConfetti();
   const { recordActivity, currentStreak, isAtRisk } = useStreak();
   
-  // Calculate filtered question count
-  const filteredQuestionCount = category ? getCategoryQuestionCount(categoryId, difficultyFilter) : 0;
+  // The cards the depth filter shows
+  const pool = useMemo(
+    () => (category?.questions ?? []).filter((q) => difficultyFilter === "alle" || q.depth === difficultyFilter),
+    [category, difficultyFilter]
+  );
+  const filteredQuestionCount = pool.length;
   const totalQuestionCount = category ? category.questions.length : 0;
 
-  // Lazy initializer for asked question IDs and answered count
+  // Lazy initializer for asked question IDs
   const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>(() => {
     if (progressLoaded && category) {
-      const savedProgress = getCategoryProgress(categoryId);
-      return savedProgress.answeredIds;
+      return resumeIds(pool, getCategoryProgress(categoryId).answeredIds);
     }
     return [];
   });
-
-  const [answeredCount, setAnsweredCount] = useState(() => {
-    if (progressLoaded && category) {
-      const savedProgress = getCategoryProgress(categoryId);
-      return savedProgress.answeredIds.length;
-    }
-    return 0;
-  });
+  const answeredCount = playedCount(pool, askedQuestionIds);
 
   // Lazy initializer for current question
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(() => {
@@ -96,11 +125,7 @@ function CategoryPlay({ categoryId }: Props) {
     }
     
     // Get initial question excluding already answered ones, respecting filter
-    const savedProgress = getCategoryProgress(categoryId);
-    const excludeIds = savedProgress.answeredIds.length >= filteredQuestionCount 
-      ? [] 
-      : savedProgress.answeredIds;
-    return getRandomQuestion(categoryId, excludeIds, difficultyFilter);
+    return getRandomQuestion(categoryId, resumeIds(pool, getCategoryProgress(categoryId).answeredIds), difficultyFilter);
   });
 
   // Lazy initializer for isFlipped - auto-flip if we have an initial question ID
@@ -110,7 +135,6 @@ function CategoryPlay({ categoryId }: Props) {
 
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [hasShownCelebration, setHasShownCelebration] = useState(false);
   const [timerKey, setTimerKey] = useState(0); // Used to reset timer on new question
 
   // Track if initial load has been done
@@ -121,7 +145,7 @@ function CategoryPlay({ categoryId }: Props) {
     if (!progressLoaded || !filterLoaded || !category) return;
     if (hasInitializedRef.current) return;
     
-    const savedProgress = getCategoryProgress(categoryId);
+    const savedIds = resumeIds(pool, getCategoryProgress(categoryId).answeredIds);
     // Claim initialisation now, so a dependency change before the frame cannot schedule a second draw
     hasInitializedRef.current = true;
 
@@ -129,9 +153,8 @@ function CategoryPlay({ categoryId }: Props) {
     requestAnimationFrame(() => {
       
       // Only update if state is stale
-      if (askedQuestionIds.length === 0 && savedProgress.answeredIds.length > 0) {
-        setAskedQuestionIds(savedProgress.answeredIds);
-        setAnsweredCount(savedProgress.answeredIds.length);
+      if (askedQuestionIds.length === 0 && savedIds.length > 0) {
+        setAskedQuestionIds(savedIds);
       }
       
       // Only set initial question if we don't have one yet
@@ -147,35 +170,11 @@ function CategoryPlay({ categoryId }: Props) {
         }
         
         // Get initial question excluding already answered ones, respecting filter
-        const excludeIds = savedProgress.answeredIds.length >= filteredQuestionCount 
-          ? [] 
-          : savedProgress.answeredIds;
-        const firstQuestion = getRandomQuestion(categoryId, excludeIds, difficultyFilter);
+        const firstQuestion = getRandomQuestion(categoryId, savedIds, difficultyFilter);
         setCurrentQuestion(firstQuestion);
       }
     });
-  }, [progressLoaded, filterLoaded, category, categoryId, getCategoryProgress, difficultyFilter, filteredQuestionCount, initialQuestionId, askedQuestionIds.length, currentQuestion]);
-
-  // Check for category completion - use callback to avoid setState in effect
-  const handleCelebration = useCallback(() => {
-    if (!category || hasShownCelebration) return;
-    
-    const totalQuestions = category.questions.length;
-    // Show celebration when they've answered all questions
-    if (answeredCount >= totalQuestions && answeredCount > 0) {
-      playSuccess();
-      setShowCelebration(true);
-      setHasShownCelebration(true);
-    }
-  }, [answeredCount, category, hasShownCelebration, playSuccess]);
-
-  // Trigger celebration check when answered count changes - defer with requestAnimationFrame
-  useEffect(() => {
-    const frameId = requestAnimationFrame(() => {
-      handleCelebration();
-    });
-    return () => cancelAnimationFrame(frameId);
-  }, [handleCelebration]);
+  }, [progressLoaded, filterLoaded, category, categoryId, getCategoryProgress, difficultyFilter, pool, initialQuestionId, askedQuestionIds.length, currentQuestion]);
 
   const hasTrackedStartRef = useRef(false);
   const handleFlip = useCallback(() => {
@@ -184,8 +183,10 @@ function CategoryPlay({ categoryId }: Props) {
       hasTrackedStartRef.current = true;
       track("Spil startet", { kategori: categoryId });
     }
+    // A card of a locked deck turned face up uses one of the three trial cards
+    if (trial && !isFlipped && !joker && currentQuestion) trial.record(currentQuestion.id);
     setIsFlipped((prev) => !prev);
-  }, [playFlip, categoryId]);
+  }, [playFlip, categoryId, trial, isFlipped, joker, currentQuestion]);
 
   // Handle timer tick for last 5 seconds
   const handleTimerTick = useCallback((secondsLeft: number) => {
@@ -199,6 +200,20 @@ function CategoryPlay({ categoryId }: Props) {
 
   const handleNextQuestion = useCallback(() => {
     if (!category || isTransitioning) return;
+
+    // A joker lies on top of a card nobody has seen yet: take the joker away and leave that card
+    if (joker) {
+      setJoker(null);
+      setIsFlipped(false);
+      setTimerKey((prev) => prev + 1);
+      return;
+    }
+
+    // The trial cards are used up: the next card is the purchase screen
+    if (process.env.APP_BUILD === "1" && trial?.exhausted) {
+      router.push("/laas-op/?kilde=fjerde-kort");
+      return;
+    }
 
     setIsTransitioning(true);
     playTap();
@@ -228,9 +243,11 @@ function CategoryPlay({ categoryId }: Props) {
         : askedQuestionIds;
 
       // Check if all filtered questions have been answered - trigger celebration!
-      const isComplete = newAskedIds.length >= filteredQuestionCount;
-      if (isComplete && newAskedIds.length > 0) {
+      const isComplete = pileDone(pool, newAskedIds);
+      if (isComplete) {
+        playSuccess();
         track("Spil gennemført", { kategori: categoryId, dybde: difficultyFilter });
+        noteDeckCompleted();
         triggerConfetti();
         setShowCelebration(true);
         setTimeout(() => setShowCelebration(false), TIMING.CELEBRATION_SHORT);
@@ -242,11 +259,8 @@ function CategoryPlay({ categoryId }: Props) {
       const nextQuestion = getRandomQuestion(categoryId, idsToExclude, difficultyFilter);
 
       if (nextQuestion) {
-        setAskedQuestionIds(
-          idsToExclude.length === 0 ? [nextQuestion.id] : [...idsToExclude]
-        );
+        setAskedQuestionIds(idsToExclude);
         setCurrentQuestion(nextQuestion);
-        setAnsweredCount((prev) => prev + 1);
         // Reset timer for new question
         setTimerKey((prev) => prev + 1);
       }
@@ -263,10 +277,14 @@ function CategoryPlay({ categoryId }: Props) {
     markAnswered,
     addToHistory,
     playTap,
+    playSuccess,
     triggerConfetti,
     difficultyFilter,
-    filteredQuestionCount,
+    pool,
     recordActivity,
+    trial,
+    router,
+    joker,
   ]);
 
   // Handle timer timeout - auto skip to next question
@@ -282,21 +300,24 @@ function CategoryPlay({ categoryId }: Props) {
   }, [timerSettings.soundEnabled, timerSettings.vibrationEnabled, playTimeout, handleNextQuestion]);
 
   const handleResetProgress = useCallback(() => {
+    // Reshuffling deals a new card, so it needs the purchase too once the trial cards are used up
+    if (process.env.APP_BUILD === "1" && trial?.exhausted) {
+      router.push("/laas-op/?kilde=fjerde-kort");
+      return;
+    }
     resetCategory(categoryId);
     setAskedQuestionIds([]);
-    setAnsweredCount(0);
-    setHasShownCelebration(false);
     const firstQuestion = getRandomQuestion(categoryId, [], difficultyFilter);
     setCurrentQuestion(firstQuestion);
     setIsFlipped(false);
-  }, [categoryId, resetCategory, difficultyFilter]);
+  }, [categoryId, resetCategory, difficultyFilter, trial, router]);
 
   const handleDismissCelebration = useCallback(() => {
     setShowCelebration(false);
   }, []);
 
   const handleToggleFavorite = useCallback(() => {
-    if (!currentQuestion) return;
+    if (!currentQuestion || joker) return;
     playSuccess();
     if (!isFavorite(currentQuestion.id)) {
       track("Favorit gemt", { kategori: currentQuestion.categoryId, dybde: currentQuestion.depth });
@@ -307,7 +328,7 @@ function CategoryPlay({ categoryId }: Props) {
       text: currentQuestion.text,
       depth: currentQuestion.depth,
     });
-  }, [currentQuestion, toggleFavorite, playSuccess, isFavorite]);
+  }, [currentQuestion, joker, toggleFavorite, playSuccess, isFavorite]);
 
   // Handle going back to category list
   const handleBack = useCallback(() => {
@@ -349,7 +370,7 @@ function CategoryPlay({ categoryId }: Props) {
       <CelebrationOverlay
         isVisible={showCelebration}
         message="Hele bunken er spillet"
-        subMessage={`I har været alle ${activeQuestionCount} ${difficultyFilter === "let" ? "lette " : difficultyFilter === "dyb" ? "dybe " : difficultyFilter === "medium" ? "medium-" : ""}kort i ${category.name} igennem. Bunken bliver blandet igen.`}
+        subMessage={`I har været alle ${activeQuestionCount} ${difficultyFilter === "let" ? "lette " : difficultyFilter === "dyb" ? "dybe " : difficultyFilter === "medium" ? "medium" : ""}kort i ${category.name} igennem. Bunken bliver blandet igen.`}
         onDismiss={handleDismissCelebration}
       />
 
@@ -476,12 +497,8 @@ function CategoryPlay({ categoryId }: Props) {
               type="button"
               onClick={() => {
                 tap("fast");
-                if (joker) {
-                  setJoker(null);
-                  setIsFlipped(false);
-                  return;
-                }
                 handleNextQuestion();
+                if (joker) return;
                 const n = cardsThisSession + 1;
                 setCardsThisSession(n);
                 if ((jokerOn ?? true) && n % 9 === 0) setJoker(jokerCard(n / 9 - 1, categoryId));
@@ -493,7 +510,9 @@ function CategoryPlay({ categoryId }: Props) {
               Næste kort
             </button>
             {/* Tastaturgenveje kun med mus eller trackpad: på en iPad uden tastatur (og i appen) giver de ingen mening */}
-            <p className="mt-3 text-center text-sm text-white/70 pointer-fine:sm:hidden">Tryk på kortet for at vende det</p>
+            <p className="mt-3 text-center text-sm text-white/70 pointer-fine:sm:hidden">
+              {trial ? (trial.left > 0 ? iap.trialLeft(trial.left) : iap.trialDone) : "Tryk på kortet for at vende det"}
+            </p>
             <div className="mt-3 hidden pointer-fine:sm:block">
               <KeyboardShortcutHints className="text-white/70" />
             </div>

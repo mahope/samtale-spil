@@ -6,8 +6,9 @@ import { NativeBoot } from "@/components/NativeBoot";
 import { NativeReminders } from "@/components/NativeReminders";
 import { AppShell } from "@/components/app/AppShell";
 import { SNAKKESPIL_TABS } from "@/components/app/tabs";
-import { appPlatformScript, PLAUSIBLE_SRC, plausibleInitScript, themeInitScript, UMAMI_HOST, UMAMI_SRC } from "@/config/headScripts";
+import { appPlatformScript, themeInitScript, UMAMI_HOST, UMAMI_SRC, UMAMI_BEFORE_SEND, umamiBeforeSendScript, umamiAutoEventsScript } from "@/config/headScripts";
 import { site } from "@/locale/site";
+import { stripIndexScript } from "@/lib/appLang";
 import { SITE_NAME } from "@/config/site";
 import { legeSider } from "@/data/lege";
 
@@ -38,11 +39,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="da" data-shell="app" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: stripIndexScript }} />
         <script dangerouslySetInnerHTML={{ __html: appPlatformScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script async src={PLAUSIBLE_SRC} />
-        <script dangerouslySetInnerHTML={{ __html: plausibleInitScript }} />
-        <script defer src={UMAMI_SRC} data-website-id={site.umamiId} data-host-url={UMAMI_HOST} />
+        <script dangerouslySetInnerHTML={{ __html: umamiBeforeSendScript }} />
+        <script dangerouslySetInnerHTML={{ __html: umamiAutoEventsScript }} />
+        <script defer src={UMAMI_SRC} data-website-id={site.umamiId} data-host-url={UMAMI_HOST} data-before-send={UMAMI_BEFORE_SEND} />
       </head>
       <body>
         <a href="#main-content" className="skip-link">

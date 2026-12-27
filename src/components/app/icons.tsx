@@ -102,6 +102,15 @@ export function IconChevronHoejre({ className = "h-4 w-4" }: { className?: strin
   );
 }
 
+/** The tick on the chosen row of a list (the language) */
+export function IconFlueben({ className = "h-[18px] w-[18px]" }: { className?: string }) {
+  return (
+    <Svg className={className}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" strokeWidth={2.4} />
+    </Svg>
+  );
+}
+
 /* Row icons for the Mere list */
 export function IconTandhjul({ className }: IconProps) {
   return (
@@ -180,6 +189,15 @@ export function IconDel({ className }: IconProps) {
     <Svg className={className}>
       <path d="M12 3.5v11M8 7.5l4-4 4 4" />
       <path d="M7 11H5.5v9.5h13V11H17" />
+    </Svg>
+  );
+}
+
+/** A star: rate the app */
+export function IconStjerne({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8L12 3.8Z" />
     </Svg>
   );
 }

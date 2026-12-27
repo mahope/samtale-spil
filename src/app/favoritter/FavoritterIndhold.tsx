@@ -10,20 +10,22 @@ import { getDeck, markColorOnWhite } from "@/data/decks";
 import { ShareButton } from "@/components/ShareButton";
 import { RatingStars, RatingStarsDisplay } from "@/components/RatingStars";
 import { DepthPips, depthLabel } from "@/components/deck/DeckParts";
+import { useCardTexts } from "@/hooks/useCardTexts";
+import { loadCardTexts } from "@/lib/loadCardTexts";
 
 /** Name of the deck a favourite came from; custom questions have no category */
-function deckFor(categoryId: string) {
+function deckFor(categoryId: string, extraDecks: Record<string, string> = {}) {
   const category = getCategory(categoryId);
   return {
     id: category ? category.id : categoryId === "custom" ? "egne" : categoryId,
-    name: category?.name ?? (categoryId === "custom" ? "Dine egne" : categoryId === "voksne" ? "Kun for voksne" : "Ukendt"),
+    name: category?.name ?? extraDecks[categoryId] ?? (categoryId === "custom" ? "Dine egne" : categoryId === "voksne" ? "Kun for voksne" : "Ukendt"),
   };
 }
 
-function FavoriteCard({ favorite, onRemove }: { favorite: FavoriteQuestion; onRemove: () => void }) {
+function FavoriteCard({ favorite, extraDecks, onRemove }: { favorite: FavoriteQuestion; extraDecks?: Record<string, string>; onRemove: () => void }) {
   const { isRated } = useQuestionRatings();
   const hasRating = isRated(favorite.id);
-  const d = deckFor(favorite.categoryId);
+  const d = deckFor(favorite.categoryId, extraDecks);
   const deck = getDeck(d.id);
   const mark = markColorOnWhite(deck);
 
@@ -45,7 +47,7 @@ function FavoriteCard({ favorite, onRemove }: { favorite: FavoriteQuestion; onRe
           <span aria-hidden="true">{depthLabel(favorite.depth)}</span>
         </div>
         <div className="-mr-2 -mt-2 flex items-center">
-          <ShareButton text={favorite.text} categoryName={d.name} />
+          <ShareButton text={favorite.text} categoryName={d.name} card={{ categoryId: d.id, categoryName: d.name }} />
           <button
             type="button"
             onClick={onRemove}
@@ -84,10 +86,14 @@ function FavoriteCard({ favorite, onRemove }: { favorite: FavoriteQuestion; onRe
   );
 }
 
-/** Everything under the heading on /favoritter/; the app's Favoritter tab shows it too */
-export function FavoritterIndhold({ spilHref = "/spil/" }: { spilHref?: string }) {
+/**
+ * Everything under the heading on /favoritter/; the app's Favoritter tab shows it too.
+ * `extraDecks` names decks that only the app has (id to name), so their cards stay out of the website.
+ */
+export function FavoritterIndhold({ spilHref = "/spil/", extraDecks }: { spilHref?: string; extraDecks?: Record<string, string> }) {
   const { favorites, removeFavorite, isLoaded } = useFavorites();
   const [filter, setFilter] = useState<string | null>(null);
+  const inThisLanguage = useCardTexts(loadCardTexts);
 
   const deckIds = [...new Set(favorites.map((f) => f.categoryId))];
   const filteredFavorites = filter ? favorites.filter((f) => f.categoryId === filter) : favorites;
@@ -107,7 +113,7 @@ export function FavoritterIndhold({ spilHref = "/spil/" }: { spilHref?: string }
         <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Vis kort fra">
           {[null, ...deckIds].map((id) => {
             const active = filter === id;
-            const label = id === null ? "Alle" : deckFor(id).name;
+            const label = id === null ? "Alle" : deckFor(id, extraDecks).name;
             return (
               <button
                 type="button"
@@ -146,7 +152,7 @@ export function FavoritterIndhold({ spilHref = "/spil/" }: { spilHref?: string }
         <motion.ul layout className="mt-8 space-y-4">
           <AnimatePresence>
             {sortedFavorites.map((favorite) => (
-              <FavoriteCard key={favorite.id} favorite={favorite} onRemove={() => removeFavorite(favorite.id)} />
+              <FavoriteCard key={favorite.id} favorite={inThisLanguage(favorite)} extraDecks={extraDecks} onRemove={() => removeFavorite(favorite.id)} />
             ))}
           </AnimatePresence>
         </motion.ul>

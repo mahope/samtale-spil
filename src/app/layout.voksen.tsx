@@ -6,7 +6,7 @@ import "@/voksen/voksen.css";
 import { NativeBoot } from "@/components/NativeBoot";
 import { AppShell } from "@/components/app/AppShell";
 import { VOKSEN_TABS } from "@/components/app/tabs";
-import { appPlatformScript, PLAUSIBLE_SRC, plausibleInitScript, UMAMI_HOST, UMAMI_SRC, voksenThemeInitScript } from "@/config/headScripts";
+import { appPlatformScript, UMAMI_HOST, UMAMI_SRC, voksenThemeInitScript, UMAMI_BEFORE_SEND, umamiBeforeSendScript, umamiAutoEventsScript } from "@/config/headScripts";
 import { site } from "@/locale/site";
 import { AgeGate } from "@/voksen/AgeGate";
 
@@ -28,9 +28,9 @@ export default function VoksenLayout({ children }: { children: React.ReactNode }
       <head>
         <script dangerouslySetInnerHTML={{ __html: appPlatformScript }} />
         <script dangerouslySetInnerHTML={{ __html: voksenThemeInitScript }} />
-        <script async src={PLAUSIBLE_SRC} />
-        <script dangerouslySetInnerHTML={{ __html: plausibleInitScript }} />
-        <script defer src={UMAMI_SRC} data-website-id={site.umamiId} data-host-url={UMAMI_HOST} />
+        <script dangerouslySetInnerHTML={{ __html: umamiBeforeSendScript }} />
+        <script dangerouslySetInnerHTML={{ __html: umamiAutoEventsScript }} />
+        <script defer src={UMAMI_SRC} data-website-id={site.umamiId} data-host-url={UMAMI_HOST} data-before-send={UMAMI_BEFORE_SEND} />
       </head>
       <body>
         <a href="#main-content" className="skip-link">

@@ -1,13 +1,10 @@
 /**
- * Custom events, sent to Plausible and Umami side by side (transition period; keep both
- * receiving the same events). Cookieless; props never contain question text typed by
- * the player, only ids, category and depth. Event names are Danish, so the
- * Plausible dashboard reads naturally; goals must exist in Plausible to show up.
+ * Custom events, sent to Umami (stats.mahoje.dk). Cookieless; props never contain question text typed
+ * by the player, only ids, category and depth. Event names are Danish, and they are the names the
+ * imported history uses, so keep every name and prop key as it is.
  */
 
 type Props = Record<string, string | number | boolean>;
-
-type PlausibleFn = (event: string, options?: { props?: Props }) => void;
 
 export function platform(): "ios" | "android" | "web" {
   if (typeof window === "undefined") return "web";
@@ -36,10 +33,7 @@ export function umamiTrack(event: string, data?: Record<string, unknown>, waited
 export function track(event: string, props: Props = {}): void {
   if (typeof window === "undefined") return;
   try {
-    const all = { ...props, platform: platform() };
-    umamiTrack(event, all);
-    const plausible = (window as unknown as { plausible?: PlausibleFn }).plausible;
-    if (typeof plausible === "function") plausible(event, { props: all });
+    umamiTrack(event, { ...props, platform: platform() });
   } catch {
     // analytics must never break the game
   }

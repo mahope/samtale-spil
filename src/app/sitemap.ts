@@ -29,6 +29,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
+    { url: `${SITE_URL}/juleaften/`, lastModified, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_URL}/nytaarsquiz/`, lastModified, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE_URL}/nytaarsquiz/print/`, lastModified, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/36-spoergsmaal/`, lastModified, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/lege/`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     ...legeSider.map((s) => ({
       url: `${SITE_URL}/lege/${s.slug}/`,
@@ -44,6 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     })),
     { url: `${SITE_URL}/samtaler-ved-aftensmaden/`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/til-arbejdspladsen/`, lastModified, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/print/`, lastModified, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/dagens-spoergsmaal/`, lastModified, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/generator/`, lastModified, changeFrequency: "monthly", priority: 0.7 },

@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
-import { OG_BASE, SITE_URL, SITE_NAME, QUESTION_COUNT, CATEGORY_COUNT } from "@/config/site";
+import { OG_BASE_OWN_IMAGE, SITE_URL, SITE_NAME, QUESTION_COUNT, CATEGORY_COUNT } from "@/config/site";
+import Image from "next/image";
 import Link from "next/link";
 import { categories } from "@/data/categories";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { CardDraw, type DrawCard } from "@/components/home/CardDraw";
 import { GroupedDecks } from "@/components/deck/GroupedDecks";
+import { NytaarSpotlight } from "@/components/NytaarSpotlight";
+import { JulSpotlightDa } from "@/components/JulSpotlightDa";
+import { danishDateKey } from "@/lib/dagDato";
 import { homeLanguages } from "@/locales/alternates";
+import handsPickingCards from "@/images/hands-picking-cards.webp";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/", languages: homeLanguages },
-  openGraph: { ...OG_BASE,
+  openGraph: { ...OG_BASE_OWN_IMAGE,
     url: "/",
     title: "Gratis samtalekort og samtalespil på dansk",
   },
@@ -69,7 +74,7 @@ const jsonLd = {
     {
       "@type": "Organization",
       "@id": `${SITE_URL}/#org`,
-      name: "Mahope",
+      name: "Mahoje",
       url: "https://mahoje.dk",
     },
     {
@@ -121,6 +126,22 @@ export default function Home() {
           </div>
         </section>
 
+        <JulSpotlightDa />
+        <NytaarSpotlight
+          buildKey={danishDateKey(new Date())}
+          href="/spil/nytaar/"
+          title="Nytårsaften"
+          text="En bunke til årsskiftet: kig tilbage på året, kig frem og tal rundt om bordet."
+          play="Spil Nytår"
+        />
+        <NytaarSpotlight
+          buildKey={danishDateKey(new Date())}
+          href="/nytaarsquiz/"
+          title="Nytårsquiz"
+          text="Året 2026 for de voksne, nytår og vinter for børnene og en quiz for par."
+          play="Spil nytårsquizzen"
+        />
+
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6" aria-labelledby="spil-overskrift">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -134,32 +155,50 @@ export default function Home() {
             </div>
           </div>
           <GroupedDecks headingLevel="h3" />
+          <p className="mt-8 leading-relaxed">
+            Se også{" "}
+            <Link href="/spoergsmaal/laer-hinanden-at-kende/" className="font-semibold underline underline-offset-4">
+              spørgsmål til at lære hinanden at kende
+            </Link>{" "}
+            og{" "}
+            <Link href="/lege/sjove-udfordringer/" className="font-semibold underline underline-offset-4">
+              sjove udfordringer til voksne
+            </Link>
+            .
+          </p>
         </section>
 
         <section className="mx-auto mt-20 max-w-6xl px-4 sm:px-6" aria-labelledby="saadan-overskrift">
           <h2 id="saadan-overskrift" className="text-3xl font-bold sm:text-4xl">
             Sådan spiller I
           </h2>
-          <ol className="mt-8 grid gap-8 md:grid-cols-3">
-            {[
-              ["Vælg et spil", "Find en bunke, der passer til selskabet. Til par, til familien, til vennerne eller til en første date."],
-              ["Træk et kort og læs det højt", "Den, der trækker, læser spørgsmålet op. Svar selv først, eller giv det videre."],
-              ["Lyt og spørg ind", "De bedste snakke kommer af opfølgende spørgsmål. Et kort må gerne springes over."],
-            ].map(([title, text], i) => (
-              <li key={title} className="flex gap-4">
-                <span
-                  className="font-display flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bord text-xl font-extrabold text-white"
-                  aria-hidden="true"
-                >
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="text-xl font-bold">{title}</h3>
-                  <p className="mt-1.5 text-blaek-2">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-8 grid items-center gap-8 md:grid-cols-2 lg:gap-14">
+            <Image
+              src={handsPickingCards}
+              alt="Tegning af to, der hver tager et kort fra to rækker på bordet"
+              className="h-auto w-full rounded-2xl"
+            />
+            <ol className="grid gap-8">
+              {[
+                ["Vælg et spil", "Find en bunke, der passer til selskabet. Til par, til familien, til vennerne eller til en første date."],
+                ["Træk et kort og læs det højt", "Den, der trækker, læser spørgsmålet op. Svar selv først, eller giv det videre."],
+                ["Lyt og spørg ind", "De bedste snakke kommer af opfølgende spørgsmål. Et kort må gerne springes over."],
+              ].map(([title, text], i) => (
+                <li key={title} className="flex gap-4">
+                  <span
+                    className="font-display flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bord text-xl font-extrabold text-white"
+                    aria-hidden="true"
+                  >
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-bold">{title}</h3>
+                    <p className="mt-1.5 text-blaek-2">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
           <p className="mt-8">
             <Link href="/saadan-spiller-i/" className="font-semibold underline underline-offset-4">
               Flere råd, og hvad I gør når en snak bliver svær

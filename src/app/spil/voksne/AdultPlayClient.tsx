@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { adultQuestions, ADULT_CATEGORY_ID } from "@/data/questions/voksne";
 import type { Question } from "@/types";
@@ -13,6 +13,7 @@ import { QuestionCard } from "@/components/QuestionCard";
 import { PlayScreen, PlayScreenLoading, dealMotion } from "@/components/PlayScreen";
 import { TIMING } from "@/constants";
 import { track } from "@/utils/track";
+import { pileDone, playedCount, resumeIds } from "@/lib/pileProgress";
 
 // Seeded random for deterministic shuffle
 function seededRandom(seed: number) {
@@ -51,13 +52,16 @@ export default function AdultPlayClient() {
   const [isVerifiedState, setIsVerifiedState] = useState(false);
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
   const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>([]);
-  const [answeredCount, setAnsweredCount] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [hasShownCelebration, setHasShownCelebration] = useState(false);
 
   const hasInitializedRef = useRef(false);
+
+  // The cards the depth filter shows
+  const pool = useMemo(() => adultQuestions.filter((q) => difficultyFilter === "alle" || q.depth === difficultyFilter), [difficultyFilter]);
+  const answeredCount = playedCount(pool, askedQuestionIds);
+  const activeQuestionCount = pool.length || adultQuestions.length;
 
   // Check verification on mount - defer state updates
   useEffect(() => {
@@ -77,43 +81,14 @@ export default function AdultPlayClient() {
     if (hasInitializedRef.current) return;
     hasInitializedRef.current = true;
 
-    const savedProgress = getCategoryProgress(ADULT_CATEGORY_ID);
+    const savedIds = resumeIds(pool, getCategoryProgress(ADULT_CATEGORY_ID).answeredIds);
 
     requestAnimationFrame(() => {
-      if (savedProgress.answeredIds.length > 0) {
-        setAskedQuestionIds(savedProgress.answeredIds);
-        setAnsweredCount(savedProgress.answeredIds.length);
-      }
-
-      const excludeIds =
-        savedProgress.answeredIds.length >= adultQuestions.length
-          ? []
-          : savedProgress.answeredIds;
-      const firstQuestion = getRandomQuestion(excludeIds, difficultyFilter);
+      setAskedQuestionIds(savedIds);
+      const firstQuestion = getRandomQuestion(savedIds, difficultyFilter);
       setCurrentQuestion(firstQuestion);
     });
-  }, [progressLoaded, isVerifiedState, getCategoryProgress, difficultyFilter]);
-
-  // Check for completion
-  const totalQuestions = adultQuestions.length;
-  const filteredCount =
-    difficultyFilter === "alle"
-      ? totalQuestions
-      : adultQuestions.filter((q) => q.depth === difficultyFilter).length;
-  const activeQuestionCount = filteredCount > 0 ? filteredCount : totalQuestions;
-
-  useEffect(() => {
-    if (hasShownCelebration) return;
-
-    if (answeredCount >= activeQuestionCount && answeredCount > 0) {
-      requestAnimationFrame(() => {
-        playSuccess();
-        triggerConfetti();
-        setShowCelebration(true);
-        setHasShownCelebration(true);
-      });
-    }
-  }, [answeredCount, activeQuestionCount, hasShownCelebration, playSuccess, triggerConfetti]);
+  }, [progressLoaded, isVerifiedState, getCategoryProgress, difficultyFilter, pool]);
 
   const handleVerify = useCallback(() => {
     setShowVerificationModal(false);
@@ -154,8 +129,9 @@ export default function AdultPlayClient() {
           ? [...askedQuestionIds, currentQuestion.id]
           : askedQuestionIds;
 
-        const isComplete = newAskedIds.length >= activeQuestionCount;
-        if (isComplete && newAskedIds.length > 0) {
+        const isComplete = pileDone(pool, newAskedIds);
+        if (isComplete) {
+          playSuccess();
           triggerConfetti();
           setShowCelebration(true);
           setTimeout(() => setShowCelebration(false), TIMING.CELEBRATION_SHORT);
@@ -165,11 +141,8 @@ export default function AdultPlayClient() {
         const nextQuestion = getRandomQuestion(idsToExclude, difficultyFilter);
 
         if (nextQuestion) {
-          setAskedQuestionIds(
-            idsToExclude.length === 0 ? [nextQuestion.id] : [...idsToExclude]
-          );
+          setAskedQuestionIds(idsToExclude);
           setCurrentQuestion(nextQuestion);
-          setAnsweredCount((prev) => prev + 1);
         }
 
         setIsTransitioning(false);
@@ -181,9 +154,10 @@ export default function AdultPlayClient() {
     askedQuestionIds,
     isFlipped,
     isTransitioning,
-    activeQuestionCount,
+    pool,
     markAnswered,
     playTap,
+    playSuccess,
     triggerConfetti,
     difficultyFilter,
   ]);
@@ -191,8 +165,6 @@ export default function AdultPlayClient() {
   const handleResetProgress = useCallback(() => {
     resetCategory(ADULT_CATEGORY_ID);
     setAskedQuestionIds([]);
-    setAnsweredCount(0);
-    setHasShownCelebration(false);
     const firstQuestion = getRandomQuestion([], difficultyFilter);
     setCurrentQuestion(firstQuestion);
     setIsFlipped(false);
