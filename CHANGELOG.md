@@ -20,6 +20,8 @@ Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploa
 - CI scans tracked files for secrets (`scripts/secret-scan.py`) and checks the four season game pages (#42)
 - Apps: errors and crashes are reported to our own server (fejlspor.mahoje.dk) without anything about the user. Privacy texts in all eight languages, the privacy manifest and the store answers say so. Off with an empty `NEXT_PUBLIC_FEJL_DSN`
 
+- Websites: after three cards in a session, the game screen offers to save the site on the home screen (#96). Only in browsers on Android that offer installation, such as Chrome, and through their own dialog; on iPhone and iPad, Safari's own banner points to the app instead. Closed for 30 days once dismissed, gone from the tenth card, where the app box takes over, and never in app builds, the 18+ app or a site already opened from the home screen. goodtalkcards.com gets a web app manifest (`public/goodtalk-manifest.json`), which Chrome needs for this. Umami events `app_installation_vist`, `app_installation_klik` and `app_installation_afvist`
+
 ### Changed
 - CI: the apps are signed and uploaded to Google Play and App Store Connect only by a tag `app-v<version>` on master, or a manual run with the `upload` field on. Pull requests and master build them without keys (`scripts/store/release-check.sh`)
 - CI: every external step in the workflows is pinned to a commit, and a test keeps it so. `actions/setup-java` v6.3.0 and `android-actions/setup-android` v4.0.4

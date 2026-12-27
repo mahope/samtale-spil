@@ -23,6 +23,7 @@ import { track } from "@/utils/track";
 import { tap } from "@/lib/platform";
 import { HardTalkFrame } from "@/components/HardTalkFrame";
 import { JOKER_KEY, jokerCard } from "@/lib/joker";
+import { InstallTilbud } from "@/components/InstallTilbud";
 import { pileDone, playedCount, resumeIds } from "@/lib/pileProgress";
 import { LockedDeck } from "@/components/app/LockedDeck";
 import { useDeckTrial, useIsDeckLocked, useLockedDeckOpened } from "@/purchases/access";
@@ -514,6 +515,7 @@ function CategoryPlay({ categoryId, trial }: Props & { trial: Trial | null }) {
               <KeyboardShortcutHints className="text-white/70" />
             </div>
           </div>
+          <InstallTilbud />
         </main>
       </div>
     </>

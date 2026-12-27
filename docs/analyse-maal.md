@@ -37,6 +37,9 @@ Navne og props må ikke ændres: den importerede historik og eventkontrakten bru
 |-------|---------|-------|
 | `app_banner_vist` | Appbanneret vises | `placering` |
 | `app_skub_vist` | Boksen efter 10 kort vises | ingen |
+| `app_installation_vist` | Tilbuddet om at gemme hjemmesiden på hjemmeskærmen (efter 3 kort) kommer til syne på skærmen (kun Android) | ingen |
+| `app_installation_klik` | Knappen Gem trykkes | ingen |
+| `app_installation_afvist` | Tilbuddet lukkes, eller browserens egen dialog afvises | `kilde` (`kort`, `browser`) |
 | `app_butik_klik` | Klik på et butikslink | `butik`, `placering` |
 
 ## Køb i appen

@@ -65,7 +65,7 @@ function safeSession(): Storage | null {
  * for the pause.
  */
 export function registerCardTurn(now = Date.now(), session: Store | null = safeSession(), local: Store | null = safeLocal()): boolean {
-  const count = (Number(read(session, NUDGE_COUNT_KEY)) || 0) + 1;
+  const count = cardsTurned(session) + 1;
   write(session, NUDGE_COUNT_KEY, String(count));
   if (count !== NUDGE_AFTER_CARDS) return false;
   if (isPaused(NUDGE_KEY, NUDGE_PAUSE_MS, now, local)) return false;
@@ -73,8 +73,21 @@ export function registerCardTurn(now = Date.now(), session: Store | null = safeS
   return true;
 }
 
+const turnListeners = new Set<() => void>();
+
+/** Cards turned in this session, in any game */
+export function cardsTurned(session: Store | null = safeSession()): number {
+  return Number(read(session, NUDGE_COUNT_KEY)) || 0;
+}
+
+export function subscribeCardTurns(listener: () => void): () => void {
+  turnListeners.add(listener);
+  return () => void turnListeners.delete(listener);
+}
+
 /** Called when a card is turned for the first time: tells AppNudge to show itself on the tenth. */
 export function cardTurned(): void {
   if (typeof window === "undefined") return;
   if (registerCardTurn()) window.dispatchEvent(new Event(NUDGE_EVENT));
+  turnListeners.forEach((l) => l());
 }
