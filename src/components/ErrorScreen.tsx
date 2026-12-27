@@ -39,7 +39,6 @@ export function ErrorScreen({ error, reset, what = "siden", note }: ErrorScreenP
             Prøv igen
           </button>
           {/* A full page load gets out of a broken screen, and keeps next/link out of every page's error chunk */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href={`${process.env.APP_BASE_PATH ?? ""}/`} className="inline-flex min-h-12 items-center rounded-full px-5 font-semibold ring-1 ring-streg hover:bg-flade-2">
             Til forsiden
           </a>
