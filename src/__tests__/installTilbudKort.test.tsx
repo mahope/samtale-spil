@@ -135,10 +135,11 @@ describe("InstallTilbud", () => {
     expect(offer()).toBeNull();
   });
 
-  it("does not exist in an app build, not even with an install event and three cards", async () => {
+  it("does not exist in an app build, not even in iOS Safari after three cards", async () => {
     vi.stubEnv("APP_BUILD", "1");
+    const listen = vi.spyOn(window, "addEventListener");
     const { InstallTilbud, turn } = await load();
-    expect(fireInstallEvent().defaultPrevented).toBe(false);
+    expect(listen.mock.calls.map(([type]) => type)).not.toContain("beforeinstallprompt");
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(IPHONE);
     const { container } = render(<InstallTilbud />);
     turn(3);
