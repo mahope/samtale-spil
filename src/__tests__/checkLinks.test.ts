@@ -49,6 +49,24 @@ describe("check-links with a base path", () => {
     expect(r.stderr).toContain("plain <a> without /da");
   });
 
+  it("passes a plain <a> that carries the base path itself and points at a page (ErrorScreen)", () => {
+    const r = check(exportWith({ ...good, "_next/static/chunks/b.js": '(0,t.jsx)("a",{href:"/da/index.html",x:1}),(0,t.jsx)("a",{href:"/da/mere/"})' }), "--base", "/da");
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+  });
+
+  it("fails a plain <a> with the base path to a page the half does not have", () => {
+    const r = check(exportWith({ ...good, "_next/static/chunks/b.js": '(0,t.jsx)("a",{href:"/da/favoritter/"})' }), "--base", "/da");
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("dead link /favoritter/");
+  });
+
+  it("fails a router link that carries the base path, which the router adds again", () => {
+    const r = check(exportWith({ ...good, "_next/static/chunks/b.js": 'jsx(Link,{href:"/da/mere/"})' }), "--base", "/da");
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("dead link /da/mere/");
+  });
+
   it("fails a router link to a screen the half does not have", () => {
     const r = check(exportWith({ ...good, "_next/static/chunks/b.js": 'jsx(Link,{href:"/favoritter/"})' }), "--base", "/da");
     expect(r.status).toBe(1);

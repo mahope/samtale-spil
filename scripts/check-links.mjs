@@ -5,7 +5,7 @@
 // navigation from code, such as a keyboard shortcut). Usage: node scripts/check-links.mjs [out] [--base /da]
 // With --base (the Snakkespil app's halves, out/da and out/en, see src/lib/appLang.ts) every href and src in
 // the HTML must carry the base path, since a link without it leaves the half; the literals in the client
-// chunks are router paths (Link and the router add the base), and a plain <a href="/..."> there is an error.
+// chunks are router paths (Link and the router add the base), and a plain <a href="/..."> there must carry it itself.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -65,11 +65,17 @@ for (const file of walk(root)) {
     for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) noteHtml(href.replaceAll("&amp;", "&"), file);
     if (base) for (const [, src] of html.matchAll(/src="(\/[^"]*)"/g)) noteHtml(src.replaceAll("&amp;", "&"), file);
   } else if (file.endsWith(".js") && file.includes(`${join("_next", "static")}`)) {
-    const js = readFileSync(file, "utf8");
+    let js = readFileSync(file, "utf8");
+    // jsx("a", {href: "/..."}): a plain anchor, which the router does not give the base path. Taken out, so the
+    // router paths below stay without the base
+    if (base)
+      js = js.replace(/\("a",\{(?:[^{}]*?,)?href:"(\/[^"]*)"/g, (_, href) => {
+        if (href.startsWith(`${base}/`)) note(href.slice(base.length), file);
+        else fail(`${href} (plain <a> without ${base})`, file);
+        return "";
+      });
     for (const [, href] of js.matchAll(/href:"(\/[^"]*)"/g)) note(href, file);
     for (const [, href] of js.matchAll(/\.(?:push|replace)\("(\/[^"]*)"\)/g)) note(href, file);
-    // jsx("a", {href: "/..."}): a plain anchor, which the router does not give the base path
-    if (base) for (const [, href] of js.matchAll(/\("a",\{(?:[^{}]*?,)?href:"(\/[^"]*)"/g)) fail(`${href} (plain <a> without ${base})`, file);
   }
 }
 
