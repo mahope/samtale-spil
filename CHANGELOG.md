@@ -26,7 +26,7 @@ Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploa
 - CI: the apps are signed and uploaded to Google Play and App Store Connect only by a tag `app-v<version>` on master, or a manual run with the `upload` field on. Pull requests and master build them without keys (`scripts/store/release-check.sh`)
 - CI: every external step in the workflows is pinned to a commit, and a test keeps it so. `actions/setup-java` v6.3.0 and `android-actions/setup-android` v4.0.4
 - Apps: the setup screens of Trappen, Send telefonen rundt and Gæt svaret have the app's navigation bar and tab bar (#108), and so do the frame before Svære samtaler and the empty screen of your own cards (#165)
-- Websites: less JavaScript on every page (#100). The native bridge, the app shell and the apps' start-up code are no longer part of the websites' build (`siteStubAlias` in `next.config.ts`), and nginx compresses at level 6 instead of 1
+- Websites: less JavaScript on every page (#100). The native bridge, the app shell and the apps' start-up code are no longer part of the websites' build (`siteStubAlias` in `next.config.ts`), and nginx compresses at level 6 instead of 1. The front page of snakkespil.dk sends 204 kB of gzipped JavaScript, down from 283 kB; browsers from the last years skip 40 kB of that
 - Card reports answer in the app's language for every error (#116). The Worker must be deployed separately
 - snakkespil.dk: the front page loads the card animation when the page is idle, not with the first load (#100)
 - Websites: sharing a card as text and link takes one more tap, because the choice is in the same dialog. The apps share text and link at once, as before
