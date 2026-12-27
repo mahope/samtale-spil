@@ -10,7 +10,7 @@ export function LegeListe({ side }: { side: LegeSide }) {
             {i + 1}. {leg.navn}
           </h3>
           <p className="mt-1 text-[0.95rem] text-blaek-2">
-            {leg.antal} spillere, {leg.tid}, {leg.alder.charAt(0).toLowerCase() + leg.alder.slice(1)}
+            {/^\d+(-\d+)?$/.test(leg.antal) ? `${leg.antal} spillere` : leg.antal}, {leg.tid}, {leg.alder.charAt(0).toLowerCase() + leg.alder.slice(1)}
           </p>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5">
             {leg.saadan.map((trin) => (
