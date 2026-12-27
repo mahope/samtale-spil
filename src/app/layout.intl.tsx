@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { site } from "@/locale/site";
-import { NativeBoot } from "@/components/NativeBoot";
 import { AppNudge } from "@/components/site/AppNudge";
 import { UMAMI_SRC, UMAMI_HOST, UMAMI_BEFORE_SEND, umamiBeforeSendScript } from "@/config/headScripts";
 
@@ -34,7 +33,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
-        <NativeBoot />
         <AppNudge />
       </body>
     </html>

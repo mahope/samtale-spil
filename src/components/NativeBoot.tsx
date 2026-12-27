@@ -25,8 +25,8 @@ const closeOverlay = () => {
 };
 
 /**
- * App-only start-up. On the web this renders nothing and does nothing.
- * Shared by every site; Danish-only reminders live in NativeReminders.
+ * App-only start-up, mounted by the apps' root layouts and not by the websites' (issue #100).
+ * Shared by every app; Danish-only reminders live in NativeReminders.
  */
 export function NativeBoot() {
   const router = useRouter();

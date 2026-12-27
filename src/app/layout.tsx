@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
-import { NativeBoot } from "@/components/NativeBoot";
-import { NativeReminders } from "@/components/NativeReminders";
 import { AppNudge } from "@/components/site/AppNudge";
 import { SITE_URL, SITE_NAME, CATEGORY_COUNT, QUESTION_COUNT_LABEL } from "@/config/site";
 import { themeInitScript, UMAMI_HOST, UMAMI_SRC, UMAMI_BEFORE_SEND, umamiBeforeSendScript, umamiAutoEventsScript } from "@/config/headScripts";
@@ -97,8 +95,6 @@ export default function RootLayout({
         </a>
         {children}
         <ServiceWorkerRegistration />
-        <NativeBoot />
-        <NativeReminders />
         <AppNudge />
       </body>
     </html>

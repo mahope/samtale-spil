@@ -4,7 +4,6 @@ import Link from "next/link";
 import { getDeck, markColorOnWhite, type Deck } from "@/data/decks";
 import type { Question } from "@/types";
 import { ui } from "@/locale/ui";
-import { IconLaas } from "@/components/app/icons";
 
 export function deckStyle(deck: Deck): CSSProperties {
   return { "--deck-bg": deck.bg, "--deck-ink": deck.ink } as CSSProperties;
@@ -157,61 +156,6 @@ export function DeckTile({
         <Heading className="text-lg font-bold leading-snug group-hover:underline">{name}</Heading>
         <p className="mt-1 text-[0.95rem] leading-snug text-blaek-2">{description}</p>
       </div>
-    </Link>
-  );
-}
-
-/**
- * A deck as a standing card box for the app's shelves: the patterned back with the mark and
- * the count, the name under it. Large tap target, no hover.
- */
-export function DeckBox({
-  categoryId,
-  name,
-  count,
-  href,
-  familievenlig,
-  locked,
-  lockedLabel,
-}: {
-  categoryId: string;
-  name: string;
-  count: number;
-  href: string;
-  familievenlig?: boolean;
-  /** A paid deck the person has not unlocked: shows a lock, and href leads to the purchase window */
-  locked?: boolean;
-  /** Spoken label of a locked deck ("Intimitet, låst. Åbner Alle bunker") */
-  lockedLabel?: string;
-}) {
-  const deck = getDeck(categoryId);
-  return (
-    <Link
-      href={href}
-      aria-label={locked ? lockedLabel : undefined}
-      data-laast={locked ? "ja" : undefined}
-      data-familie={familievenlig === undefined ? undefined : familievenlig ? "ja" : "nej"}
-      className="app-press group block w-[7.4rem] shrink-0 snap-start select-none"
-    >
-      <DeckBack
-        categoryId={categoryId}
-        className="relative flex aspect-[5/7] flex-col items-start justify-between rounded-[14px] p-3 shadow-[0_1px_0_rgb(0_0_0/0.08),0_6px_14px_-8px_rgb(0_0_0/0.45)] ring-1 ring-black/10 transition-transform duration-150 group-active:scale-[0.96]"
-      >
-        <span className="font-display text-[2.6rem] font-extrabold leading-none">{deck.mark}</span>
-        <span className="self-start rounded-full bg-black/15 px-2 py-0.5 text-[11px] font-bold tabular-nums" style={{ color: deck.ink }}>
-          {ui.deck.cards(count)}
-        </span>
-        {locked && (
-          <span
-            className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/25"
-            style={{ color: deck.ink }}
-            aria-hidden="true"
-          >
-            <IconLaas className="h-3.5 w-3.5" />
-          </span>
-        )}
-      </DeckBack>
-      <span className="mt-2 line-clamp-2 block text-[15px] font-semibold leading-tight">{name}</span>
     </Link>
   );
 }

@@ -64,6 +64,16 @@ const localeAlias = {
 
 // The websites never sell anything: the store SDK adapter is swapped for an empty stand-in so it stays out of the web export
 const webStubAlias: Record<string, string> = isAppBuild ? {} : { '@/purchases/sdk': './src/purchases/sdk.web-stub.ts' };
+// The two websites (not the 18+ app) leave out the native bridge and the app shell as well (issue #100)
+const appOnlyStub = './src/components/app/web-stub.tsx';
+const siteStubAlias: Record<string, string> = hasShell
+  ? {}
+  : {
+      '@capacitor/core': './src/lib/capacitor.web-stub.ts',
+      '@/components/app/AppList': appOnlyStub,
+      '@/components/app/AppScreen': appOnlyStub,
+      '@/components/app/AppShelves': appOnlyStub,
+    };
 
 const nextConfig: NextConfig = {
   output: 'export',
@@ -76,7 +86,7 @@ const nextConfig: NextConfig = {
   ...(variant === 'voksen' && { pageExtensions: ['voksen.tsx', 'voksen.ts'] }),
   ...(isAppShell && { pageExtensions: ['app.tsx', 'app.ts'] }),
   turbopack: {
-    resolveAlias: { ...localeAlias, ...webStubAlias, ...(isAppBuild ? adultAlias : {}), ...(hasShell ? appShellAlias : {}), ...(isIntlApp ? intlAppAlias : {}) },
+    resolveAlias: { ...localeAlias, ...webStubAlias, ...siteStubAlias, ...(isAppBuild ? adultAlias : {}), ...(hasShell ? appShellAlias : {}), ...(isIntlApp ? intlAppAlias : {}) },
   },
   images: {
     unoptimized: true

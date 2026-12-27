@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 
 // AppScreen navigates with the app router; the setup screens are rendered without a router here
@@ -12,6 +12,8 @@ vi.mock("next/navigation", () => ({
 import { Trappen } from "@/app/spil/trappen/Trappen";
 import { PassThePhone } from "@/app/multiplayer/PassThePhone";
 import { GaetSpil } from "@/app/spil/gaet/GaetSpil";
+import { HardTalkFrame } from "@/components/HardTalkFrame";
+import CustomQuestionsClient from "@/app/spil/custom/CustomQuestionsClient";
 import { getCategory } from "@/data/categories";
 
 const deck = getCategory("kend-din-partner")!;
@@ -79,5 +81,46 @@ describe("Opsætningsskærme i appen (issue #108)", () => {
     fireEvent.change(screen.getByLabelText("Spiller 2"), { target: { value: "Bo" } });
     fireEvent.click(screen.getByRole("button", { name: "Start spillet" }));
     expect(screen.getByText("Ana, skriv dit svar")).toBeTruthy();
+  });
+});
+
+describe("Svære samtaler og tomme egne kort (issue #165)", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("Svære samtaler: the app frame has the navigation bar and no site link, and starts the deck", () => {
+    vi.stubEnv("APP_BUILD", "1");
+    const onStart = vi.fn();
+    render(<HardTalkFrame onStart={onStart} />);
+    expect(screen.getByRole("heading", { level: 1, name: "Før I begynder" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tilbage til Spil" })).toBeTruthy();
+    expect(screen.queryByText("Tilbage til spillene")).toBeNull();
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    fireEvent.click(screen.getByRole("button", { name: "Vi er klar" }));
+    expect(onStart).toHaveBeenCalledOnce();
+  });
+
+  it("Svære samtaler: the site frame keeps its own back link", () => {
+    vi.stubEnv("APP_BUILD", "");
+    render(<HardTalkFrame onStart={() => {}} />);
+    expect(screen.getByRole("link", { name: "Tilbage til spillene" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Før I begynder" })).toBeTruthy();
+    expect(document.querySelector(".app-navbar")).toBeNull();
+  });
+
+  it("Egne kort: the empty screen in the app has the navigation bar and no site link", async () => {
+    vi.stubEnv("APP_BUILD", "1");
+    render(<CustomQuestionsClient />);
+    expect(await screen.findByRole("heading", { level: 2, name: "Der er ingen kort i bunken endnu" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tilbage til Spil" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Skriv et spørgsmål" })).toBeTruthy();
+    expect(screen.queryByText("Tilbage til spillene")).toBeNull();
+  });
+
+  it("Egne kort: the empty screen on the site keeps its own back link", async () => {
+    vi.stubEnv("APP_BUILD", "");
+    render(<CustomQuestionsClient />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Der er ingen kort i bunken endnu" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Tilbage til spillene" })).toBeTruthy();
   });
 });

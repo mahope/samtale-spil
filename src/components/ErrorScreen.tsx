@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { reportError } from "@/lib/fejl";
 import { logger } from "@/utils/logger";
+
+// The app's web server answers a folder with the language picker, so there the link names the file (src/lib/appLang.ts)
+const HOME = process.env.APP_BASE_PATH ? `${process.env.APP_BASE_PATH}/index.html` : "/";
 
 interface ErrorScreenProps {
   error: Error & { digest?: string };
@@ -39,9 +41,10 @@ export function ErrorScreen({ error, reset, what = "siden", note }: ErrorScreenP
           >
             Prøv igen
           </button>
-          <Link href="/" className="inline-flex min-h-12 items-center rounded-full px-5 font-semibold ring-1 ring-streg hover:bg-flade-2">
+          {/* A full page load gets out of a broken screen, and keeps next/link out of every page's error chunk */}
+          <a href={HOME} className="inline-flex min-h-12 items-center rounded-full px-5 font-semibold ring-1 ring-streg hover:bg-flade-2">
             Til forsiden
-          </Link>
+          </a>
         </div>
       </div>
     </main>
