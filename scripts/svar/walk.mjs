@@ -168,8 +168,8 @@ for (const secret of secrets) {
     if (sent.includes(secret) || sent.includes(encodeURIComponent(secret))) errors.push(`leak of "${secret.slice(0, 5)}": ${sent.slice(0, 60)}`);
   }
 }
-// 403 above is asked for, and Chrome writes it in the console
-const real = errors.filter((e) => !/status of (401|403)/.test(e));
+// The refusals (no login yet, a locked answer, a used link) are part of the walk, and Chrome writes them in the console
+const real = errors.filter((e) => !/status of (401|403|410)/.test(e));
 console.log(`${seen.length} requests and console lines looked through`);
 if (real.length) {
   console.error(real.join("\n"));
