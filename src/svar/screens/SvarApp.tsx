@@ -305,7 +305,7 @@ function LostKeys({ state, demo, again }: { state: StateView; demo: boolean; aga
       <p className="svar-tekst">Den lå kun i din browser, og vi har ingen kopi. Nogle browsere rydder op efter en uge uden besøg.</p>
       <p className="svar-tekst">
         Har du gemt dit returlink, så åbn det her.
-        {state.partner && ` Ellers kan ${state.partner} lukke dig ind igen: Bed ${state.partner} åbne siden og trykke på "Luk ${state.me} ind igen".`}
+        {state.partner && ` Ellers kan ${state.partner} lukke dig ind igen: Bed ${state.partner} åbne siden og trykke på »Luk ${state.me} ind igen«.`}
       </p>
       <Sure label="Begynd forfra" question="Så får du et nyt spørgsmål og en ny nøgle. Svarene fra før kan ikke åbnes i den her browser." yes="Begynd forfra" onYes={async () => again()} />
     </Table>
