@@ -3,12 +3,15 @@
  * people only. Not for the public: nothing is locked, and there is no limit on how often somebody may ask.
  *
  *   SVAR_BUILD=1 bash scripts/build-in-tree.sh svar out-svar
- *   bun scripts/svar/demo-server.ts            # http://localhost:3222 (PORT, ORIGIN, OUT)
+ *   bun scripts/svar/demo-server.ts            # http://localhost:3222 (PORT, ORIGIN, OUT, HOST, SVAR_PASSWORD)
+ *
+ * On any other address than this machine it needs SVAR_PASSWORD, and asks for it before it shows anything.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { API, createHandler } from "../../src/svar/server/handler.ts";
+import { createGate } from "../../src/svar/server/gate.ts";
 import { SvarService } from "../../src/svar/server/service.ts";
 import { DEMO_QUESTIONS } from "../../src/svar/server/questions.ts";
 import { demoLock, MemoryStore } from "../../src/svar/vault.ts";
@@ -21,6 +24,10 @@ declare const Bun: {
 const port = Number(process.env.PORT || 3222);
 const origin = process.env.ORIGIN || `http://localhost:${port}`;
 const out = process.env.OUT || "out-svar";
+const hostname = process.env.HOST || "127.0.0.1";
+const password = process.env.SVAR_PASSWORD;
+if (!password && hostname !== "127.0.0.1") throw new Error("SVAR_PASSWORD is missing: the test version is never open to the net");
+const gate = password ? createGate(password) : null;
 
 // "kill -USR2 <pid>" makes it tomorrow, so the next day's question can be tried
 let days = 0;
@@ -46,8 +53,10 @@ const HEADERS = {
 
 const server = Bun.serve({
   port,
-  hostname: process.env.HOST || "127.0.0.1",
+  hostname,
   async fetch(request) {
+    const closed = await gate?.(request);
+    if (closed) return closed;
     const path = decodeURIComponent(new URL(request.url).pathname);
     if (path.startsWith(API)) return handle(request);
     const file = Bun.file(join(out, normalize(path === "/" ? "/index.html" : path)));

@@ -62,6 +62,7 @@ describe("nobody else's code and no statistics where the secret links are", () =
 describe("the switch is off", () => {
   it("only SVAR_BUILD=1 gives the page a route, and nothing else sets it", () => {
     expect(read("next.config.ts")).toContain("process.env.SVAR_BUILD === '1'");
+    // Dockerfile.svar is the closed test version, and nothing builds it by itself
     for (const file of ["Dockerfile", "scripts/build-app.sh", "package.json", ".forgejo/workflows/android.yml", ".forgejo/workflows/ios.yml"]) {
       expect(read(file), file).not.toContain("SVAR_BUILD");
     }

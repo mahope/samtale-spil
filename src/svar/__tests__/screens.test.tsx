@@ -60,7 +60,7 @@ describe("the next question", () => {
     await screen.findByRole("heading", { name: "Det første spørgsmål?" });
     press("Næste spørgsmål");
     await screen.findByRole("heading", { name: "Det andet spørgsmål?" });
-    expect(screen.getByRole("button", { name: "Svar med video" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Svar med video" })).toBeTruthy();
   });
 
   it("is shown when the other person was the one who drew it", async () => {
@@ -80,7 +80,7 @@ describe("the next question", () => {
     open();
     await screen.findByRole("heading", { name: "Det første spørgsmål?" });
     press("Næste spørgsmål");
-    expect(await screen.findByText(/ikke flere spørgsmål/)).toBeInTheDocument();
+    expect(await screen.findByText(/ikke flere spørgsmål/)).toBeTruthy();
   });
 });
 
@@ -127,7 +127,7 @@ describe("an invitation in a browser that is already in use", () => {
     server.join = (body) => (body.replace ? {} : { refuse: "would-replace" });
     open(LINK);
     await screen.findByRole("heading", { name: /allerede en snak med Liva/ });
-    expect(screen.getByRole("button", { name: "Gem returlink" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Gem returlink" })).toBeTruthy();
     press("Åbn linket alligevel");
     await screen.findByRole("heading", { name: /Bo har svaret/ });
     press("Se spørgsmålet");

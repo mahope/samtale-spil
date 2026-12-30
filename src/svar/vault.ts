@@ -57,6 +57,10 @@ export class WrongOffset extends Error {
 /** Keeps the bytes in memory: they are gone when the server stops, which is the point in the test version */
 export class MemoryStore implements AnswerStore {
   private files = new Map<string, Uint8Array[]>();
+  private total = 0;
+
+  /** Full at half a gigabyte, so a test cannot take the memory from everything else on the machine */
+  constructor(private readonly limit = 512 * 1024 * 1024) {}
 
   private pieces(ref: string) {
     const pieces = this.files.get(ref);
@@ -77,6 +81,8 @@ export class MemoryStore implements AnswerStore {
     // The reply to the last piece was lost and it came again
     if (offset + bytes.byteLength === size) return size;
     if (offset !== size) throw new WrongOffset(size);
+    if (this.total + bytes.byteLength > this.limit) throw new Error("the test version is full");
+    this.total += bytes.byteLength;
     this.pieces(ref).push(bytes.slice());
     return size + bytes.byteLength;
   }
@@ -86,6 +92,7 @@ export class MemoryStore implements AnswerStore {
   }
 
   async remove(ref: string) {
+    if (this.files.has(ref)) this.total -= await this.size(ref);
     this.files.delete(ref);
   }
 

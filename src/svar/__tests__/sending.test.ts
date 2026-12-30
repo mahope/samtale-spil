@@ -83,6 +83,17 @@ describe("sending an answer", () => {
     expect((await round()).mine).toBeNull();
   });
 
+  it("has room again when answers are deleted, and never takes more than its share", async () => {
+    const small = new MemoryStore(10);
+    await small.create("a");
+    await small.append("a", 0, new Uint8Array(8));
+    await small.create("b");
+    await expect(small.append("b", 0, new Uint8Array(3))).rejects.toThrow("full");
+    await small.remove("a");
+    await small.remove("a");
+    expect(await small.append("b", 0, new Uint8Array(10))).toBe(10);
+  });
+
   it("does not try again after a refusal", async () => {
     const target = (await round()).id;
     calls = [];

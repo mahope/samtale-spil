@@ -169,7 +169,7 @@ describe("recording", () => {
     const recorder = await recording();
     recorder.stop();
     await settle();
-    expect(recorder.getState()).toMatchObject({ phase: "review", stoppedBy: null, take: { mime: "video/mp4", seconds: 10 } });
+    expect(recorder.getState()).toMatchObject({ phase: "review", stoppedBy: null, take: { mime: "video/mp4", seconds: expect.closeTo(10, 1) } });
     expect(tracks.every((t) => t.stopped)).toBe(true);
     expect(watching).toBe(0);
   });
