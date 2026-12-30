@@ -38,6 +38,7 @@ Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploa
 - The timer on a card waits while a dialog is open. Before, time could run out and deal the next card, which closed the report dialog in the middle of writing
 
 ### Security
+- Statistics and error reports cut links before they are sent: clicks on links and files keep only the address, `utm_*` and `ref`, short addresses in error texts lose what stands after `#` and `?`, and codes in invitation links (`sv_...`) are removed from every field. No such links exist yet; this comes before they do
 - Updated vulnerable transitive dependencies in `bun.lock`: `@babel/generator` 7.29.21 (with `parser`, `types` and two helpers), `cross-spawn` 7.1.2, `js-yaml` 4.3.3, `undici` 8.14.1 and `ws` 7.5.16. All are build or development tooling; none ships in the websites or apps
 - Capacitor 8.7.1 (`android`, `ios`, `core`, `cli`; `capacitor-swift-pm` in `Package.swift`) fixes GHSA-jjx3-p5hf-mvvc in the native bridge. This one ships in the apps, so it reaches users with the next store build
 - Next.js 16.5.3 (with `eslint-config-next` and `@next/bundle-analyzer`), `tar` 8.1.10 (through `@capacitor/cli`) and `flatted` 3.6.1 (through ESLint). The websites are static exports, so the Next.js server advisories did not apply to them
