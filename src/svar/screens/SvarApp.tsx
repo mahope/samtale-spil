@@ -1,0 +1,515 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import type { AnswerKind } from "@/svar/core/limits";
+import { api, CallFailed, readAnswer, type CallProblem } from "@/svar/client/api";
+import type { Person, StateView } from "@/svar/server/service";
+import type { AnswerLock } from "@/svar/vault";
+import { AnswerScreen, Player } from "./AnswerScreen";
+import { CardBack, KIND_NAME, Problem, problemText, Table, type Owner } from "./parts";
+
+type RoundState = StateView["rounds"][number];
+
+type View =
+  | { name: "loading" }
+  | { name: "start" }
+  | { name: "invited"; invitation: string; host: string }
+  | { name: "dead-link"; problem: CallProblem }
+  | { name: "table"; state: StateView; /** Kept in memory for "Kopiér link", until the answer is in */ invitation?: string };
+
+const reasonOf = (error: unknown): CallProblem => (error instanceof CallFailed ? error.reason : "server-error");
+/** The part after # never reaches the server or its log. It is read here and sent in the body of one call */
+const secretInAddress = () => (location.hash.startsWith("#sv_") ? location.hash.slice(1) : "");
+const cleanAddress = () => history.replaceState(null, "", location.pathname);
+
+export function SvarApp({ lock, demo }: { lock: AnswerLock; demo: boolean }) {
+  const [view, setView] = useState<View>({ name: "loading" });
+  const [problem, setProblem] = useState<CallProblem | null>(null);
+
+  const load = useCallback(async () => {
+    const secret = secretInAddress();
+    try {
+      if (secret.startsWith("sv_r_")) {
+        await api.useReturnLink(secret);
+        cleanAddress();
+      } else if (secret) {
+        try {
+          const { host, expired } = await api.peek(secret);
+          // Somebody who began in this browser goes on where they were
+          const state = await api.state().catch(() => null);
+          if (state?.seat === "answering") return setView({ name: "table", state, invitation: secret });
+          return setView(expired ? { name: "dead-link", problem: "link-expired" } : { name: "invited", invitation: secret, host });
+        } catch (error) {
+          // Used, and perhaps by the person sitting here
+          if (reasonOf(error) !== "link-used") throw error;
+          await api.state().catch(() => {
+            throw error;
+          });
+          cleanAddress();
+        }
+      }
+      setView({ name: "table", state: await api.state() });
+    } catch (error) {
+      const reason = reasonOf(error);
+      setView(reason === "no-session" ? { name: "start" } : { name: "dead-link", problem: reason });
+    }
+  }, []);
+
+  useEffect(() => {
+    // The first look at the server happens after the first paint
+    const first = setTimeout(load, 0);
+    window.addEventListener("hashchange", load);
+    return () => {
+      clearTimeout(first);
+      window.removeEventListener("hashchange", load);
+    };
+  }, [load]);
+
+  const refresh = useCallback(async () => {
+    try {
+      const state = await api.state();
+      setProblem(null);
+      setView((view) => ({ name: "table", state, invitation: state.seat === "answering" && view.name === "table" ? view.invitation : undefined }));
+    } catch (error) {
+      setProblem(reasonOf(error));
+    }
+  }, []);
+
+  const act = async (action: () => Promise<unknown>) => {
+    try {
+      await action();
+      await refresh();
+    } catch (error) {
+      setProblem(reasonOf(error));
+    }
+  };
+
+  switch (view.name) {
+    case "loading":
+      return (
+        <Table heading="Et øjeblik" demo={demo}>
+          <p role="status">Vi finder kortet frem.</p>
+        </Table>
+      );
+    case "start":
+      return <Start demo={demo} problem={problem} onStart={(person) => act(() => api.start(person))} />;
+    case "invited":
+      return <Invited demo={demo} problem={problem} host={view.host} invitation={view.invitation} onJoin={(person) => act(async () => {
+        await api.join(view.invitation, person);
+        setView({ name: "table", state: await api.state(), invitation: view.invitation });
+      })} />;
+    case "dead-link":
+      return (
+        <Table heading="Linket kan ikke bruges" demo={demo}>
+          <p className="svar-tekst">{problemText(view.problem)}</p>
+          <button type="button" className="svar-knap" onClick={load}>
+            Prøv igen
+          </button>
+        </Table>
+      );
+    case "table":
+      return <TwoAtTheTable {...{ lock, demo, problem, act, refresh }} state={view.state} invitation={view.invitation} />;
+  }
+}
+
+// ---- the first time ----
+
+function AboutYou({ send, onSend }: { send: string; onSend: (person: Person) => Promise<void> }) {
+  const [age, setAge] = useState<Person["age"] | "under-15" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!age || age === "under-15") return;
+    setBusy(true);
+    await onSend({ name: String(new FormData(event.currentTarget).get("name")), age });
+    setBusy(false);
+  };
+  return (
+    <form className="svar-kort svar-om" onSubmit={submit}>
+      <label htmlFor="svar-navn">Hvad skal den anden kalde dig?</label>
+      <input id="svar-navn" name="name" required maxLength={30} autoComplete="nickname" placeholder="Kaldenavn" />
+      <fieldset>
+        <legend>Hvor gammel er du?</legend>
+        {(
+          [
+            ["under-15", "Under 15 år"],
+            ["15-17", "15 til 17 år"],
+            ["18+", "18 år eller over"],
+          ] as const
+        ).map(([value, name]) => (
+          <label key={value} className="svar-radio">
+            <input type="radio" name="age" value={value} required checked={age === value} onChange={() => setAge(value)} />
+            {name}
+          </label>
+        ))}
+      </fieldset>
+      {age === "under-15" ? (
+        <p role="alert">Man skal være fyldt 15 for at svare hver for sig. Alle spillene på Snakkespil kan du stadig bruge.</p>
+      ) : (
+        <>
+          <label className="svar-radio">
+            <input type="checkbox" required />
+            Jeg bruger et opdigtet navn og opdigtede svar i prøven.
+          </label>
+          <button type="submit" className="svar-knap" disabled={busy}>
+            {send}
+          </button>
+        </>
+      )}
+    </form>
+  );
+}
+
+function Start({ demo, problem, onStart }: { demo: boolean; problem: CallProblem | null; onStart: (person: Person) => Promise<void> }) {
+  return (
+    <Table heading="Svar på det samme, når I hver især har tid" demo={demo}>
+      <p className="svar-tekst">Du svarer med video, lyd eller tekst og sender et link til én person. I ser hinandens svar, når I begge har svaret.</p>
+      <Problem problem={problem} />
+      <AboutYou send="Vis dagens spørgsmål" onSend={onStart} />
+    </Table>
+  );
+}
+
+function Invited({ demo, problem, host, invitation, onJoin }: { demo: boolean; problem: CallProblem | null; host: string; invitation: string; onJoin: (person: Person) => Promise<void> }) {
+  const [question, setQuestion] = useState<string | null>(null);
+  const [failed, setFailed] = useState<CallProblem | null>(null);
+  return (
+    <Table heading={question ?? `${host} har svaret på et spørgsmål til jer to`} headingClass={question ? "svar-spoergsmaal" : ""} demo={demo}>
+      <div className="svar-over">
+        <CardBack owner="host" className="svar-over-kort" />
+        <p>
+          Svar, så åbner {host}s, når {host} har sagt ja til, at det er dig. Du behøver ingen app.
+        </p>
+      </div>
+      <Problem problem={problem ?? failed} />
+      {question ? (
+        <AboutYou send="Vælg, hvordan du svarer" onSend={onJoin} />
+      ) : (
+        <button type="button" className="svar-knap" onClick={() => api.question(invitation).then(({ text }) => setQuestion(text), (error) => setFailed(reasonOf(error)))}>
+          Se spørgsmålet
+        </button>
+      )}
+    </Table>
+  );
+}
+
+// ---- two at the table ----
+
+interface TableProps {
+  state: StateView;
+  invitation?: string;
+  lock: AnswerLock;
+  demo: boolean;
+  problem: CallProblem | null;
+  act: (action: () => Promise<unknown>) => Promise<void>;
+  refresh: () => Promise<void>;
+}
+
+function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }: TableProps) {
+  const [answering, setAnswering] = useState<AnswerKind | null>(null);
+  const [shown, setShown] = useState(state.rounds.length - 1);
+  const round = state.rounds[Math.min(shown, state.rounds.length - 1)];
+  const partner = state.partner;
+
+  // Only while waiting for the other person, and only when somebody is looking
+  const waiting = !answering && round.locked !== null && round.locked !== "stopped" && round.locked !== "expired";
+  useEffect(() => {
+    if (!waiting) return;
+    const look = () => document.visibilityState === "visible" && void refresh();
+    const timer = setInterval(look, 10_000);
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [waiting, refresh]);
+
+  if (answering) {
+    return (
+      <AnswerScreen
+        round={round.id}
+        question={round.question.text}
+        partner={partner}
+        first={answering}
+        lock={lock}
+        demo={demo}
+        link={invitation && `${location.origin}${location.pathname}#${invitation}`}
+        onBack={() => setAnswering(null)}
+        onSent={() => {
+          cleanAddress();
+          void refresh().then(() => setAnswering(null));
+        }}
+      />
+    );
+  }
+
+  const me: Owner = state.seat === "host" ? "host" : "guest";
+  const them: Owner = me === "host" ? "guest" : "host";
+  const open = round.theirs !== null;
+  return (
+    <Table
+      heading={round.question.text}
+      headingClass="svar-spoergsmaal"
+      demo={demo}
+      footer={
+        <>
+          {round.mine && <ReturnLink />}
+          {round.mine && (
+            <Sure label="Slet mit svar" question={open ? "Dit svar forsvinder for jer begge, og du kan ikke se det andet svar mere." : "Dit svar forsvinder."} yes="Slet svaret" onYes={() => act(() => api.remove(round.id))} />
+          )}
+          {partner && state.seat !== "answering" && round.locked !== "stopped" && (
+            <Sure label="Stop forbindelsen" question={`Du og ${partner} kan ikke se hinandens svar mere. Det kan ikke gøres om.`} yes="Stop forbindelsen" onYes={() => act(() => api.stop())} />
+          )}
+        </>
+      }
+    >
+      {state.rounds.length > 1 && (
+        <nav className="svar-runder" aria-label="Jeres spørgsmål">
+          {state.rounds.map((r, i) => (
+            <button key={r.id} type="button" aria-current={r.id === round.id} onClick={() => setShown(i)}>
+              {i + 1}
+              <span className="sr-only">. {r.question.text}</span>
+            </button>
+          ))}
+        </nav>
+      )}
+      <Problem problem={problem} />
+      <div className="svar-haender" data-aaben={open}>
+        <section aria-label={partner ? `${partner}s svar` : "Den andens svar"} className="svar-haand">
+          {open ? (
+            <OpenCard key={`${round.id}-theirs`} round={round.id} whose="theirs" kind={round.theirs!.kind} name={partner!} owner={them} lock={lock} />
+          ) : (
+            <CardBack owner={them} className={round.otherHasAnswered ? "" : "svar-tom"}>
+              <p className="svar-ryg-tekst">{theirStatus(round, state)}</p>
+            </CardBack>
+          )}
+        </section>
+        <section aria-label="Dit svar" className="svar-haand">
+          {round.mine ? (
+            <OpenCard key={`${round.id}-mine-${round.mine.kind}`} round={round.id} whose="mine" kind={round.mine.kind} name="Dig" owner={me} lock={lock} />
+          ) : (
+            <div className="svar-plads">
+              {round.canAnswer ? (
+                <>
+                  <p>{partner ? "Hvordan vil du svare?" : "Du svarer først. Hvordan vil du gøre det?"}</p>
+                  <button type="button" className="svar-knap" onClick={() => setAnswering("video")}>
+                    Svar med video
+                  </button>
+                  <div className="svar-par">
+                    <button type="button" className="svar-knap svar-knap-hvid" onClick={() => setAnswering("audio")}>
+                      Svar med lyd
+                    </button>
+                    <button type="button" className="svar-knap svar-knap-hvid" onClick={() => setAnswering("text")}>
+                      Skriv dit svar
+                    </button>
+                  </div>
+                  <p className="svar-lille">Video op til 2 minutter, lyd op til 5.</p>
+                </>
+              ) : (
+                <p>{round.locked ? closedText(round) : ""}</p>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+      <Next {...{ state, round, act }} answerAgain={() => setAnswering(round.mine!.kind)} />
+    </Table>
+  );
+}
+
+const closedText = (round: RoundState) => (round.locked === "stopped" ? "Forbindelsen er stoppet." : round.locked === "expired" ? "Svarene er slettet efter 90 dage." : "Du kan ikke svare på det her spørgsmål mere.");
+
+function theirStatus(round: RoundState, { partner, seat }: StateView): string {
+  if (round.locked === "stopped") return "Forbindelsen er stoppet";
+  if (round.locked === "expired") return "Udløbet";
+  if (!partner) return "Her ligger den andens svar";
+  if (!round.otherHasAnswered) return `${partner} har ikke svaret endnu`;
+  if (seat === "host" && round.waitingForYes) return `${partner} har svaret`;
+  if (round.locked === "not-confirmed") return `Åbner, når ${partner} har sagt ja`;
+  return `${partner} har svaret. Svar selv, så åbner det`;
+}
+
+/** The one thing to do now, if there is one */
+function Next({ state, round, act, answerAgain }: { state: StateView; round: RoundState; act: TableProps["act"]; answerAgain: () => void }) {
+  const [note, setNote] = useState("");
+  if (!round.mine || round.locked === "stopped" || round.locked === "expired") return null;
+  const again = round.mine.canReplace && (
+    <button type="button" className="svar-knap svar-knap-hvid" onClick={answerAgain}>
+      Lav dit svar om
+    </button>
+  );
+
+  if (state.seat === "host" && round.waitingForYes) {
+    return (
+      <div className="svar-kort svar-hvem">
+        <h2>Er det {state.partner}, du sendte linket til?</h2>
+        <p>
+          Spørg, om der står de samme to ord på den anden skærm: <strong className="svar-ord">{state.words}</strong>
+        </p>
+        <div className="svar-valg">
+          <button type="button" className="svar-knap" onClick={() => act(() => api.confirm(round.id))}>
+            Ja, åbn svarene
+          </button>
+          <Sure label="Nej, slet svaret" question="Svaret slettes, og den, der sendte det, kan ikke komme ind mere. Du kan lave et nyt link." yes="Slet det" onYes={() => act(() => api.reject(round.id))} />
+        </div>
+      </div>
+    );
+  }
+  if (state.seat === "host" && !state.partner) return <><Invite />{again}</>;
+  if (round.locked === "not-confirmed") {
+    return (
+      <div className="svar-kort svar-hvem">
+        <h2>Dit svar er sendt</h2>
+        <p>
+          Hvis {state.partner} spørger, står der de her to ord hos dig: <strong className="svar-ord">{state.words}</strong>
+        </p>
+        <p>Du kan kun finde dit svar igen i den her browser eller med dit returlink. Gem det nederst på siden.</p>
+      </div>
+    );
+  }
+  if (round.locked) return <>{again}</>;
+  return (
+    <div className="svar-valg">
+      <button
+        type="button"
+        className="svar-knap"
+        onClick={() =>
+          act(async () => {
+            const { started, reason } = await api.daily();
+            setNote(started ? "" : reason === "already-today" ? "I har fået dagens spørgsmål. Der kommer et nyt i morgen." : "Der er spørgsmål, som venter på svar, så de nye holder pause.");
+          })
+        }
+      >
+        Næste spørgsmål
+      </button>
+      <p className="svar-note" role="status">
+        {note}
+      </p>
+    </div>
+  );
+}
+
+function Invite() {
+  const [link, setLink] = useState("");
+  const [note, setNote] = useState("");
+  const [problem, setProblem] = useState<CallProblem | null>(null);
+  const make = async () => {
+    try {
+      const { invitation } = await api.invite();
+      setLink(`${location.origin}${location.pathname}#${invitation}`);
+      setProblem(null);
+    } catch (error) {
+      setProblem(reasonOf(error));
+    }
+  };
+  return (
+    <div className="svar-kort svar-hvem">
+      <h2>Send et link til én person</h2>
+      <p>Linket virker i 72 timer. Den første, der svarer, får pladsen, og du skal sige ja, før noget åbner.</p>
+      <Problem problem={problem} />
+      {link ? <CopyLink link={link} label="Link til den anden" note={note} setNote={setNote} /> : (
+        <button type="button" className="svar-knap" onClick={make}>
+          Lav linket
+        </button>
+      )}
+    </div>
+  );
+}
+
+function CopyLink({ link, label, note, setNote }: { link: string; label: string; note: string; setNote: (note: string) => void }) {
+  return (
+    <div className="svar-link">
+      <label>
+        {label}
+        <input readOnly value={link} onFocus={(event) => event.target.select()} />
+      </label>
+      <button
+        type="button"
+        className="svar-knap"
+        onClick={() => (navigator.clipboard?.writeText(link) ?? Promise.reject()).then(() => setNote("Linket er kopieret"), () => setNote("Marker linket, og kopiér det selv"))}
+      >
+        Kopiér link
+      </button>
+      <p role="status">{note}</p>
+    </div>
+  );
+}
+
+function ReturnLink() {
+  const [link, setLink] = useState("");
+  const [note, setNote] = useState("");
+  if (link) {
+    return (
+      <div className="svar-kort svar-hvem">
+        <CopyLink link={link} label="Dit returlink" note={note} setNote={setNote} />
+        <p>Alle med linket kan åbne dine svar, så del det ikke. Det virker én gang og lukker siden i andre browsere.</p>
+      </div>
+    );
+  }
+  return (
+    <button type="button" className="svar-stille" onClick={() => api.returnLink().then(({ returnLink }) => setLink(`${location.origin}${location.pathname}#${returnLink}`), (error) => setNote(problemText(reasonOf(error))))}>
+      {note || "Gem returlink"}
+    </button>
+  );
+}
+
+/** Asks once more, in place, before something that cannot be undone */
+function Sure({ label, question, yes, onYes }: { label: string; question: string; yes: string; onYes: () => Promise<void> }) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return (
+      <button type="button" className="svar-stille" onClick={() => setAsking(true)}>
+        {label}
+      </button>
+    );
+  }
+  return (
+    <div className="svar-kort svar-hvem" role="group" aria-label={label}>
+      <p>{question}</p>
+      <div className="svar-valg">
+        <button type="button" className="svar-knap svar-knap-fare" autoFocus onClick={() => onYes().then(() => setAsking(false))}>
+          {yes}
+        </button>
+        <button type="button" className="svar-knap svar-knap-hvid" onClick={() => setAsking(false)}>
+          Fortryd
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** An answer that may be seen. The bytes are fetched when somebody presses, not before */
+function OpenCard({ round, whose, kind, name, owner, lock }: { round: string; whose: "mine" | "theirs"; kind: AnswerKind; name: string; owner: Owner; lock: AnswerLock }) {
+  const [blob, setBlob] = useState<Blob | null>(null);
+  const [text, setText] = useState("");
+  const [problem, setProblem] = useState<CallProblem | null>(null);
+  const [busy, setBusy] = useState(false);
+  const open = async () => {
+    setBusy(true);
+    try {
+      const answer = await readAnswer(round, whose, kind, lock);
+      if (kind === "text") setText(await answer.text());
+      setBlob(answer);
+      setProblem(null);
+    } catch (error) {
+      setProblem(reasonOf(error));
+    }
+    setBusy(false);
+  };
+  if (!blob) {
+    return (
+      <CardBack owner={owner}>
+        <button type="button" className="svar-vend" onClick={open} disabled={busy}>
+          {busy ? "Henter svaret" : whose === "mine" ? `Se dit svar (${KIND_NAME[kind].toLowerCase()})` : `Vend ${name}s kort`}
+        </button>
+        <Problem problem={problem} />
+      </CardBack>
+    );
+  }
+  return (
+    <div className={`svar-kort svar-forside svar-forside-${kind}`}>
+      <p className="svar-navn">{name}</p>
+      {kind === "text" ? <p className="svar-svartekst">{text}</p> : <Player blob={blob} kind={kind} label={whose === "mine" ? "Dit svar" : `${name}s svar`} />}
+    </div>
+  );
+}

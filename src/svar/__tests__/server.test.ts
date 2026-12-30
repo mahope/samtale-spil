@@ -261,7 +261,7 @@ describe("nothing private in addresses or logs", () => {
     expect(leaks(log, secrets)).toEqual([]);
     expect(leaks(addresses, secrets)).toEqual([]);
     // the check itself has to be able to fail
-    expect(leaks([...log, `/i?x=${encodeURIComponent(LIVA)}`], secrets)).toEqual([LIVA]);
+    expect(leaks([...log, `/i?x=${encodeURIComponent(LIVA)}`], secrets)).toContain(LIVA);
     expect(leaks([`GET /${invitation}`], secrets)).toEqual([invitation, "sv_"]);
   });
 

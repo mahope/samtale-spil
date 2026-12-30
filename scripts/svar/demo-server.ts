@@ -1,0 +1,53 @@
+/**
+ * Runs "Svar hver for sig" for tests: the page and its API on one address, everything in memory, made-up
+ * people only. Not for the public: nothing is locked, and there is no limit on how often somebody may ask.
+ *
+ *   SVAR_BUILD=1 bash scripts/build-in-tree.sh svar out-svar
+ *   bun scripts/svar/demo-server.ts            # http://localhost:3222 (PORT, ORIGIN, OUT)
+ */
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join, normalize } from "node:path";
+import { API, createHandler } from "../../src/svar/server/handler.ts";
+import { SvarService } from "../../src/svar/server/service.ts";
+import { DEMO_QUESTIONS } from "../../src/svar/server/questions.ts";
+import { demoLock, MemoryStore } from "../../src/svar/vault.ts";
+
+declare const Bun: {
+  serve(options: { port: number; hostname: string; fetch(request: Request): Promise<Response> | Response }): { port: number };
+  file(path: string): Blob & { exists(): Promise<boolean> };
+};
+
+const port = Number(process.env.PORT || 3222);
+const origin = process.env.ORIGIN || `http://localhost:${port}`;
+const out = process.env.OUT || "out-svar";
+
+const service = new SvarService({ store: new MemoryStore(), lock: demoLock, demo: true, questions: DEMO_QUESTIONS });
+const handle = createHandler(service, { origin, log: ({ call, status }) => console.log(call, status) });
+
+// Only the inline scripts Next wrote into this very build may run
+const page = readFileSync(join(out, "index.html"), "utf8");
+const hashes = [...page.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(([, code]) => `'sha256-${createHash("sha256").update(code).digest("base64")}'`);
+const HEADERS = {
+  "content-security-policy": `default-src 'none'; script-src 'self' ${hashes.join(" ")}; connect-src 'self'; img-src 'self' data:; media-src blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+  // Camera and microphone here and nowhere else on snakkespil.dk
+  "permissions-policy": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()",
+  "referrer-policy": "no-referrer",
+  "x-content-type-options": "nosniff",
+  "x-robots-tag": "noindex",
+  "cross-origin-opener-policy": "same-origin",
+  ...(origin.startsWith("https:") && { "strict-transport-security": "max-age=31536000" }),
+};
+
+const server = Bun.serve({
+  port,
+  hostname: process.env.HOST || "127.0.0.1",
+  async fetch(request) {
+    const path = decodeURIComponent(new URL(request.url).pathname);
+    if (path.startsWith(API)) return handle(request);
+    const file = Bun.file(join(out, normalize(path === "/" ? "/index.html" : path)));
+    if (!(await file.exists())) return new Response(null, { status: 404, headers: HEADERS });
+    return new Response(file, { headers: { ...HEADERS, "cache-control": path.startsWith("/_next/static/") ? "public, max-age=31536000, immutable" : "no-cache" } });
+  },
+});
+console.log(`Svar hver for sig (prøve) on port ${server.port}`);

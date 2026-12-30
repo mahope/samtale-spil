@@ -1,0 +1,310 @@
+/*
+ * "Svar hver for sig": two people at the same green table, far apart. Each has a card back of their own,
+ * and a card turns over when both have answered. Colours and type come from globals.css.
+ */
+:root {
+  --svar-host: #c8384f;
+  --svar-guest: #155a70;
+}
+
+.svar-bord {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+.svar-proeve {
+  background: var(--kridt);
+  color: var(--kridt-blaek);
+  padding: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.svar-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-stretch: 88%;
+}
+
+.svar-main {
+  display: flex;
+  width: 100%;
+  max-width: 60rem;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.5rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2rem;
+}
+
+.svar-main > h1 {
+  max-width: 22ch;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.12;
+}
+.svar-main > h1:focus { outline: none; }
+.svar-main > h1.svar-spoergsmaal {
+  max-width: 18ch;
+  font-size: clamp(2rem, 1.4rem + 3vw, 3rem);
+  font-stretch: 88%;
+  font-weight: 800;
+  line-height: 1.04;
+}
+.svar-main > h1.svar-spoergsmaal-lille {
+  max-width: 34ch;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.svar-tekst, .svar-over p { max-width: 38ch; }
+.svar-note { max-width: 44ch; font-size: 1rem; }
+.svar-lille { font-size: 0.875rem; }
+
+/* ---- cards ---- */
+
+.svar-kort {
+  width: 100%;
+  max-width: 28rem;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  color: #15201b;
+  box-shadow: var(--skygge);
+}
+.svar-om, .svar-skriv, .svar-hvem, .svar-sender {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+.svar-kort h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+
+.svar-ryg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border-radius: 1.25rem;
+  box-shadow: inset 0 0 0 4px rgb(255 255 255 / 0.28), var(--skygge);
+  --deck-ink: #ffffff;
+}
+.svar-ryg-host { --deck-bg: var(--svar-host); }
+.svar-ryg-guest { --deck-bg: var(--svar-guest); }
+.svar-ryg-tekst, .svar-vend {
+  max-width: 15rem;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  padding: 0.75rem 1.25rem;
+  color: #15201b;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.svar-vend { min-height: 48px; cursor: pointer; }
+.svar-vend:hover { background: #e8ece8; }
+
+/* The place on the table where a card is still missing */
+.svar-tom {
+  background: transparent;
+  box-shadow: none;
+  border: 2px dashed rgb(255 255 255 / 0.5);
+}
+.svar-tom .svar-ryg-tekst { background: transparent; color: #ffffff; }
+
+.svar-over { display: flex; align-items: center; gap: 1.25rem; }
+.svar-over-kort { width: 4.5rem; flex: none; aspect-ratio: 5 / 7; border-radius: 0.6rem; rotate: -7deg; }
+
+/* ---- two hands: the other person's card far away and smaller, your own close to you ---- */
+
+.svar-haender { display: grid; gap: 1.25rem; }
+.svar-haand { display: flex; }
+.svar-haand > * { flex: 1; }
+.svar-haand .svar-ryg { min-height: 9.5rem; padding: 1.25rem; }
+.svar-haand:first-child .svar-ryg { margin-inline: 1.5rem; min-height: 7.5rem; }
+.svar-haender[data-aaben="true"] .svar-haand:first-child .svar-ryg { margin-inline: 0; min-height: 9.5rem; }
+
+.svar-plads {
+  display: flex;
+  max-width: 28rem;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.svar-plads > p:first-child { font-size: 1.125rem; font-weight: 600; }
+.svar-par { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+.svar-forside { overflow: hidden; max-width: none; }
+.svar-navn { padding: 0.875rem 1.25rem 0.625rem; font-weight: 700; }
+.svar-svartekst { padding: 0 1.25rem 1.5rem; font-size: 1.125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (min-width: 48rem) {
+  .svar-main { padding-top: 2.5rem; }
+  .svar-haender { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .svar-haand .svar-ryg, .svar-haand:first-child .svar-ryg, .svar-haender[data-aaben="true"] .svar-haand:first-child .svar-ryg { min-height: 17rem; margin-inline: 0; }
+  .svar-haender[data-aaben="false"] .svar-haand:first-child .svar-ryg { rotate: -1.5deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The one moment: the card turns when it is opened */
+  .svar-haender .svar-forside { animation: svar-vend 420ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+}
+@keyframes svar-vend {
+  from { transform: perspective(900px) rotateY(88deg); }
+}
+
+/* ---- buttons ---- */
+
+.svar-knap {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.875rem;
+  background: var(--kridt);
+  color: var(--kridt-blaek);
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.svar-knap:hover { background: #ffd36b; }
+.svar-main > .svar-knap { align-self: flex-start; }
+.svar-knap-hvid { background: #ffffff; color: #15201b; }
+.svar-knap-hvid:hover { background: #e8ece8; }
+.svar-kort .svar-knap-hvid { box-shadow: inset 0 0 0 2px #66756e; }
+.svar-knap-fare { background: #ad2b41; color: #ffffff; }
+.svar-knap-fare:hover { background: #8e2236; }
+.svar-knap:disabled, .svar-vend:disabled { cursor: progress; opacity: 0.7; }
+.svar-valg { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+
+.svar-stille {
+  min-height: 44px;
+  padding: 0.5rem 0;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.svar-stille:hover { text-decoration-thickness: 2px; }
+.svar-bund {
+  display: flex;
+  width: 100%;
+  max-width: 60rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 1.5rem;
+}
+
+/* On the felt the focus ring has to be light; on a card it keeps the blue */
+.svar-bord :focus-visible { outline-color: #ffffff; }
+.svar-kort :focus-visible { outline-color: #1d63d8; }
+.svar-proeve + .svar-top :focus-visible { outline-color: #ffffff; }
+
+/* ---- forms ---- */
+
+.svar-om > label:first-child, .svar-om legend, .svar-skriv > label { font-weight: 700; }
+.svar-om > label:first-child { margin-bottom: -0.5rem; }
+.svar-om input:not([type]), .svar-link input, .svar-skriv textarea {
+  width: 100%;
+  border: 2px solid #66756e;
+  border-radius: 0.625rem;
+  background: #ffffff;
+  padding: 0.625rem 0.75rem;
+  color: #15201b;
+  font-size: 1.0625rem;
+}
+.svar-om ::placeholder { color: #66756e; }
+.svar-skriv { gap: 0.5rem; }
+.svar-skriv textarea { resize: vertical; }
+.svar-felt-hjaelp { color: #4b5a53; font-size: 0.9375rem; }
+.svar-felt-fejl { color: #ad2b41; font-size: 0.9375rem; font-weight: 600; }
+.svar-radio { display: flex; min-height: 44px; align-items: center; gap: 0.75rem; }
+.svar-radio input { width: 1.375rem; height: 1.375rem; flex: none; accent-color: #1d4a38; }
+
+.svar-fejl { max-width: 34rem; border-radius: 0.75rem; background: #ffffff; color: #8e2236; padding: 0.75rem 1rem; font-weight: 600; }
+.svar-link { display: flex; flex-direction: column; gap: 0.75rem; }
+.svar-link label { font-weight: 600; }
+.svar-ord { display: block; margin-top: 0.25rem; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.2; }
+.svar-runder { display: flex; gap: 0.5rem; }
+.svar-runder button { width: 44px; height: 44px; border-radius: 0.75rem; border: 2px solid rgb(255 255 255 / 0.6); font-weight: 700; cursor: pointer; }
+.svar-runder button[aria-current="true"] { background: #ffffff; color: #15201b; }
+
+/* ---- recording ---- */
+
+.svar-scene { position: relative; display: flex; overflow: hidden; }
+.svar-scene > * { flex: 1; min-width: 0; }
+.svar-scene-video { aspect-ratio: 3 / 4; max-height: min(58dvh, 34rem); max-width: min(28rem, 43.5dvh); min-width: min(100%, 17rem); }
+.svar-scene-audio { min-height: 14rem; }
+.svar-scene video { width: 100%; height: 100%; background: #15201b; object-fit: cover; }
+.svar-scene .svar-afspil { object-fit: contain; }
+.svar-spejl { transform: scaleX(-1); }
+.svar-besked { align-self: center; padding: 1.5rem 1.25rem; }
+div.svar-besked { display: flex; max-height: 100%; flex-direction: column; gap: 0.75rem; overflow-y: auto; }
+.svar-scene:has(.svar-besked) { aspect-ratio: auto; max-width: 28rem; max-height: none; min-height: 14rem; }
+.svar-besked summary { min-height: 44px; padding-top: 0.5rem; font-weight: 700; cursor: pointer; }
+.svar-besked dt { margin-top: 0.75rem; font-weight: 700; }
+
+.svar-tid {
+  position: absolute;
+  inset: auto 0.75rem 0.75rem;
+  display: flex;
+  overflow: hidden;
+  align-items: baseline;
+  gap: 0.375rem;
+  border-radius: 0.75rem;
+  background: rgb(21 32 27 / 0.86);
+  padding: 0.5rem 0.875rem 0.75rem;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.svar-ur { font-size: 1.25rem; font-weight: 700; }
+.svar-spor { position: absolute; inset: auto 0 0; height: 5px; background: var(--kridt); transform-origin: left; }
+
+.svar-optag { display: flex; align-items: center; gap: 1.25rem; }
+.svar-optageknap {
+  display: inline-flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 0.875rem;
+  border-radius: 2.25rem;
+  background: #ffffff;
+  padding: 0.5rem 1.75rem 0.5rem 0.625rem;
+  color: #15201b;
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.svar-optageknap > span { width: 3.25rem; height: 3.25rem; border-radius: 50%; background: #c8384f; }
+.svar-optageknap[data-i-gang="true"] > span { scale: 0.62; border-radius: 0.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .svar-optageknap > span { transition: scale 160ms ease-out, border-radius 160ms ease-out; }
+}
+
+.svar-lyd { display: flex; height: 14rem; align-items: center; justify-content: center; gap: 0.375rem; padding: 1.5rem 1.25rem 4.5rem; }
+.svar-lyd span { width: 0.5rem; height: 100%; border-radius: 0.25rem; background: #1d4a38; transform: scaleY(0.06); transition: none; }
+.svar-lydafspil { display: flex; align-items: center; padding: 1.25rem; }
+.svar-lydafspil audio { width: 100%; }
+.svar-forside video { display: block; width: 100%; max-height: 60dvh; background: #15201b; }
+
+.svar-sender progress { width: 100%; height: 0.875rem; appearance: none; border: 0; border-radius: 0.5rem; overflow: hidden; background: #d3dbd6; }
+.svar-sender progress::-webkit-progress-bar { background: #d3dbd6; }
+.svar-sender progress::-webkit-progress-value { background: #1d4a38; }
+.svar-sender progress::-moz-progress-bar { background: #1d4a38; }
+.svar-procent { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; }
+
+/* A phone held sideways: picture and buttons beside each other */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .svar-scene-video { max-height: 78dvh; }
+}

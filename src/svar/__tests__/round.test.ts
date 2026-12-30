@@ -113,7 +113,9 @@ describe("changing your mind", () => {
 
   it("throws the stranger's answer away when the host says it is somebody else", () => {
     const round = answer(answer(newRound(question, T0), "host"), "guest");
-    expect(apply(round, "host", { type: "reject" }, T0 + MIN)).toMatchObject({ ok: true, discard: ["guest-1"], round: { answers: { guest: undefined } } });
+    const result = apply(round, "host", { type: "reject" }, T0 + MIN);
+    expect(result).toMatchObject({ ok: true, discard: ["guest-1"] });
+    expect(Object.keys((result as { round: Round }).round.answers)).toEqual(["host"]);
     expect(why(both(), "host", { type: "reject" })).toBe("already-opened");
   });
 });

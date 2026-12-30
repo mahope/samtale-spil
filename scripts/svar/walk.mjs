@@ -1,0 +1,169 @@
+/**
+ * Walks through "Svar hver for sig" in Chrome with a made-up camera: Liva invites, Emil answers, both open.
+ * Saves screenshots, and fails when something private shows up in an address, a header or the console.
+ *
+ *   node scripts/svar/walk.mjs <folder for screenshots>      (BASE, CHROME, PLAYWRIGHT)
+ */
+import { mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join, resolve } from "node:path";
+
+const { chromium } = createRequire(resolve(process.env.PLAYWRIGHT || ".", "x.js"))("playwright-core");
+const base = process.env.BASE || "http://localhost:3222";
+const folder = process.argv[2] || "svar-screens";
+mkdirSync(folder, { recursive: true });
+
+const EMIL_TEXT = "Naboens trompet hver aften klokken syv. Jeg savner den, når den er væk 🎺";
+const seen = [];
+const errors = [];
+const secrets = new Set(["sv_", "Liva", "Emil", "trompet"]);
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME || "/usr/bin/google-chrome",
+  args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
+});
+
+async function person(name, viewport, { camera = true, mobile = true } = {}) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 2, isMobile: mobile, hasTouch: mobile, locale: "da-DK", reducedMotion: "reduce" });
+  if (!camera) await context.addInitScript(() => (navigator.mediaDevices.getUserMedia = async () => Promise.reject(new DOMException("no", "NotAllowedError"))));
+  const page = await context.newPage();
+  page.on("request", (r) => seen.push(`${r.method()} ${r.url()} ${r.headers().referer ?? ""}`));
+  page.on("console", (m) => {
+    seen.push(`console ${m.text()}`);
+    if (m.type() === "error") errors.push(`${name}: ${m.text()}`);
+  });
+  page.on("pageerror", (e) => errors.push(`${name}: ${e.message}`));
+  return {
+    page,
+    press: (text) => page.getByRole("button", { name: text, exact: true }).click(),
+    see: (text) => page.getByText(text).first().waitFor({ timeout: 15_000 }),
+    shot: async (file) => {
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (wide > 0) errors.push(`${file}: the page is ${wide} px too wide`);
+      await page.screenshot({ path: join(folder, `${file}.png`), fullPage: true });
+    },
+    about: async (button) => {
+      await page.getByLabel("Hvad skal den anden kalde dig?").fill(name);
+      await page.getByLabel("18 år eller over").check();
+      await page.getByRole("checkbox").check();
+      await page.getByRole("button", { name: button }).click();
+    },
+  };
+}
+
+const check = (ok, what) => ok || errors.push(what);
+
+const liva = await person("Liva", { width: 390, height: 844 });
+await liva.page.goto(base);
+await liva.see("Svar på det samme");
+await liva.shot("01-start");
+await liva.about("Vis dagens spørgsmål");
+await liva.see("Du svarer først");
+await liva.shot("02-table-empty");
+const formats = await liva.page.evaluate(() =>
+  ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1.42E01F,opus", "video/mp4;codecs=avc1.42E01E,opus", "audio/mp4;codecs=mp4a.40.2", "audio/mp4;codecs=opus"].map((t) => `${t} ${MediaRecorder.isTypeSupported(t)}`)
+);
+console.log(formats.join("\n"));
+
+await liva.press("Svar med video");
+await liva.see("Du ser det igennem, før du sender.");
+await liva.page.waitForTimeout(800);
+await liva.shot("03-camera-ready");
+await liva.press("Optag");
+await liva.page.waitForTimeout(4500);
+await liva.shot("04-recording");
+await liva.press("Stop");
+await liva.see("Man kan altid filme en skærm");
+await liva.page.waitForTimeout(500);
+await liva.shot("05-review");
+const played = await liva.page.locator("video").evaluate(async (v) => {
+  await v.play();
+  await new Promise((done) => setTimeout(done, 700));
+  return { width: v.videoWidth, height: v.videoHeight, at: v.currentTime };
+});
+console.log("playback", JSON.stringify(played));
+check(played.width > 0 && played.at > 0, "the recording cannot be played");
+await liva.press("Send svaret");
+await liva.see("Send et link til én person");
+await liva.press("Lav linket");
+const link = await liva.page.getByLabel("Link til den anden").inputValue();
+secrets.add(new URL(link).hash.slice(1));
+await liva.shot("06-invite");
+
+const emil = await person("Emil", { width: 360, height: 740 }, { camera: false });
+await emil.page.goto(link);
+await emil.see("Liva har svaret på et spørgsmål til jer to");
+await emil.shot("07-invited");
+await emil.press("Se spørgsmålet");
+await emil.about("Vælg, hvordan du svarer");
+await emil.see("Hvordan vil du svare?");
+await emil.shot("08-guest-table");
+await emil.press("Svar med video");
+await emil.see("Kameraet er slået fra");
+await emil.shot("09-denied");
+check(emil.page.url() === link, "the link has to stay in the address until the answer is in");
+await emil.press("Skriv dit svar");
+await emil.page.getByLabel("Dit svar").fill("Kort");
+await emil.press("Send svaret");
+await emil.see("Skriv mindst 20 tegn");
+await emil.shot("10-text-too-short");
+await emil.page.getByLabel("Dit svar").fill(EMIL_TEXT);
+await emil.press("Send svaret");
+await emil.see("Dit svar er sendt");
+await emil.shot("11-waiting");
+check(!emil.page.url().includes("#"), "the link is still in the address after the answer");
+const early = await emil.page.evaluate(async () => {
+  const call = (name, body) => fetch(`/api/svar/${name}`, { method: "POST", body: JSON.stringify(body) });
+  const state = await (await call("state", {})).json();
+  return (await call("answer", { round: state.rounds[0].id, whose: "theirs" })).status;
+});
+check(early === 403, `the server gave the locked answer away: ${early}`);
+
+await liva.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+await liva.see("Er det Emil, du sendte linket til?");
+await liva.shot("12-is-it-emil");
+await liva.press("Ja, åbn svarene");
+await liva.press("Vend Emils kort");
+await liva.see("Naboens trompet");
+await liva.shot("13-open-host");
+await emil.page.reload();
+await emil.press("Vend Livas kort");
+await emil.page.locator("video").waitFor();
+await emil.page.waitForTimeout(700);
+await emil.shot("14-open-guest");
+await emil.press("Næste spørgsmål");
+await emil.see("Der kommer et nyt i morgen");
+
+// A call, a locked screen: the page is hidden in the middle of a recording
+const bo = await person("Bo", { width: 1440, height: 900 }, { mobile: false });
+await bo.page.goto(base);
+await bo.shot("15-start-desktop");
+await bo.about("Vis dagens spørgsmål");
+await bo.press("Svar med lyd");
+await bo.see("Du ser det igennem, før du sender.");
+await bo.press("Optag");
+await bo.page.waitForTimeout(3600);
+await bo.shot("16-sound-desktop");
+await bo.page.evaluate(() => {
+  Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+  document.dispatchEvent(new Event("visibilitychange"));
+});
+await bo.see("Optagelsen blev afbrudt");
+await bo.shot("17-interrupted-desktop");
+await browser.close();
+
+for (const secret of secrets) {
+  for (const line of seen) {
+    // The address of the page itself holds the link after #; Playwright shows it, the network never sees it
+    const sent = line.replace(/#\S*/g, "");
+    if (sent.includes(secret) || sent.includes(encodeURIComponent(secret))) errors.push(`leak of "${secret.slice(0, 5)}": ${sent.slice(0, 60)}`);
+  }
+}
+// 403 above is asked for, and Chrome writes it in the console
+const real = errors.filter((e) => !/status of (401|403)/.test(e));
+console.log(`${seen.length} requests and console lines looked through`);
+if (real.length) {
+  console.error(real.join("\n"));
+  process.exit(1);
+}
+console.log("OK");

@@ -25,6 +25,10 @@ const VARIANTS = ['', 'voksen'];
 const variant = process.env.APP_VARIANT || '';
 if (!VARIANTS.includes(variant)) throw new Error(`APP_VARIANT must be empty or "voksen", got "${variant}"`);
 if (variant === 'voksen' && (isIntl || isAppBuild)) throw new Error('APP_VARIANT=voksen needs SITE_LOCALE=da and no APP_BUILD');
+// SVAR_BUILD=1 builds the page where two people answer the same question apart (src/svar), from the
+// *.svar.tsx route tree and for an address of its own. Off by default: no other build has a route to it.
+const isSvar = process.env.SVAR_BUILD === '1';
+if (isSvar && (isIntl || isAppBuild || variant)) throw new Error('SVAR_BUILD needs SITE_LOCALE=da and no APP_BUILD or APP_VARIANT');
 const adultAlias = { '@/data/questions/voksne': './src/data/questions/voksne.app.ts' };
 // Every app is its own app shell (src/components/app), not the website in a frame: a tab bar and
 // native navigation from a route tree of its own. Snakkespil (APP_BUILD=1, Danish) builds
@@ -84,6 +88,7 @@ const nextConfig: NextConfig = {
   ...(isIntl && !isAppBuild && { pageExtensions: ['intl.tsx', 'intl.ts'] }),
   ...(isIntlApp && { pageExtensions: ['intlapp.tsx', 'intlapp.ts'] }),
   ...(variant === 'voksen' && { pageExtensions: ['voksen.tsx', 'voksen.ts'] }),
+  ...(isSvar && { pageExtensions: ['svar.tsx', 'svar.ts'] }),
   ...(isAppShell && { pageExtensions: ['app.tsx', 'app.ts'] }),
   turbopack: {
     resolveAlias: { ...localeAlias, ...webStubAlias, ...siteStubAlias, ...(isAppBuild ? adultAlias : {}), ...(hasShell ? appShellAlias : {}), ...(isIntlApp ? intlAppAlias : {}) },
