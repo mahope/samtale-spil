@@ -65,6 +65,8 @@ export type RecorderState =
   | { phase: "asking" }
   | { phase: "blocked"; why: Blocked }
   | { phase: "ready"; stream: MediaStream }
+  /** Turned off because the page was left before a recording */
+  | { phase: "resting" }
   | { phase: "recording"; stream: MediaStream; seconds: number }
   | { phase: "review"; take: Take; stoppedBy: StoppedBy }
   /** Under three seconds: there is nothing to look at */
@@ -93,6 +95,10 @@ const browserEnv = (): RecorderEnv => ({
   now: () => performance.now(),
 });
 
+/** Silence from the recorder: first we ask it for what it has, then we call it dead */
+const STALLED = 5000;
+const DEAD = 8000;
+
 /** Portrait 720p: what the limits are worked out from. "ideal", so a simple camera is still good enough */
 const CONSTRAINTS: Record<MediaKind, MediaStreamConstraints> = {
   video: {
@@ -109,7 +115,9 @@ export class Recorder {
   private listeners = new Set<() => void>();
   private stream: MediaStream | null = null;
   private recording: { stop: (by: StoppedBy) => void; drop: () => void } | null = null;
-  private closed = false;
+  /** Counts the times we asked, so a late answer to an old question is thrown away */
+  private turn = 0;
+  private stopWatching: (() => void) | null = null;
 
   constructor(
     readonly kind: MediaKind,
@@ -129,7 +137,7 @@ export class Recorder {
   /** Asks for camera and microphone. Has to come from a tap, so the browser's question makes sense */
   async ask() {
     if (this.state.phase === "asking" || this.recording) return;
-    this.closed = false;
+    const turn = ++this.turn;
     const { getUserMedia, MediaRecorder: Media } = this.env;
     if (!getUserMedia || !Media) return this.set({ phase: "blocked", why: "unsupported" });
     if (!chooseFormat(this.kind, (type) => Media.isTypeSupported(type))) return this.set({ phase: "blocked", why: "format" });
@@ -138,18 +146,25 @@ export class Recorder {
     try {
       const stream = await getUserMedia(CONSTRAINTS[this.kind]);
       // Left the screen while the browser was asking: the camera light must not stay on
-      if (this.closed) return stream.getTracks().forEach((track) => track.stop());
+      if (turn !== this.turn) return stream.getTracks().forEach((track) => track.stop());
       this.stream = stream;
+      this.stopWatching = this.env.onHidden(() => this.lose({ phase: "resting" }));
+      for (const track of stream.getTracks()) track.onended = () => this.lose({ phase: "blocked", why: "busy" });
       this.set({ phase: "ready", stream });
     } catch (error) {
-      if (!this.closed) this.set({ phase: "blocked", why: whyBlocked(error) });
+      if (turn === this.turn) this.set({ phase: "blocked", why: whyBlocked(error) });
     }
+  }
+
+  private lose(state: RecorderState) {
+    this.release();
+    this.set(state);
   }
 
   start() {
     const stream = this.stream;
     const Media = this.env.MediaRecorder!;
-    if (this.state.phase !== "ready" || !stream) return;
+    if (this.state.phase !== "ready" || this.recording || !stream) return;
     const mimeType = chooseFormat(this.kind, (type) => Media.isTypeSupported(type))!;
     let media: MediaRecorder;
     try {
@@ -159,14 +174,18 @@ export class Recorder {
       return this.set({ phase: "blocked", why: "failed" });
     }
 
-    const began = this.env.now();
-    const seconds = () => (this.env.now() - began) / 1000;
+    // Set when the browser says that it records. Until then the screen does not say so either
+    let began: number | null = null;
+    let heard = this.env.now();
+    let asked = false;
+    const seconds = () => (began === null ? 0 : (this.env.now() - began) / 1000);
     const pieces: Blob[] = [];
     let bytes = 0;
     let largest = 0;
     let stoppedBy: StoppedBy | undefined;
     let length = 0;
     let dropped = false;
+    let dead = false;
     let muted: ReturnType<typeof setTimeout> | undefined;
 
     const stop = (by: StoppedBy) => {
@@ -185,11 +204,11 @@ export class Recorder {
       }
       clearInterval(clock);
       clearTimeout(muted);
-      stopWatching();
       this.recording = null;
       // The camera is off while the person looks at the take
       this.release();
       if (dropped) return;
+      if (dead) return this.set({ phase: "blocked", why: "failed" });
       const mime = (media.mimeType || mimeType).split(";")[0];
       const take = { blob: new Blob(pieces, { type: mime }), mime, seconds: length };
       this.set(length < MEDIA_LIMITS[this.kind].minSeconds || !take.blob.size ? { phase: "too-short", stoppedBy } : { phase: "review", take, stoppedBy });
@@ -197,6 +216,8 @@ export class Recorder {
 
     media.ondataavailable = ({ data }) => {
       if (!data.size) return;
+      heard = this.env.now();
+      asked = false;
       pieces.push(data);
       bytes += data.size;
       largest = Math.max(largest, data.size);
@@ -205,7 +226,8 @@ export class Recorder {
     };
     media.onstop = finish;
     media.onerror = () => stop("interrupted");
-    const stopWatching = this.env.onHidden(() => stop("interrupted"));
+    this.stopWatching?.();
+    this.stopWatching = this.env.onHidden(() => stop("interrupted"));
     for (const track of stream.getTracks()) {
       track.onended = () => stop("interrupted");
       track.onmute = () => {
@@ -216,6 +238,16 @@ export class Recorder {
     }
     const clock = setInterval(() => {
       if (stoppedBy !== undefined) return;
+      const silence = this.env.now() - heard;
+      if (silence > DEAD) {
+        dead = !pieces.length;
+        return stop("interrupted");
+      }
+      if (began === null) return;
+      if (silence > STALLED && !asked) {
+        asked = true;
+        media.requestData();
+      }
       const s = seconds();
       if (s >= MEDIA_LIMITS[this.kind].maxSeconds) stop("limit");
       else this.set({ phase: "recording", stream, seconds: s });
@@ -230,8 +262,18 @@ export class Recorder {
       },
     };
     // In pieces, so an interruption keeps what came before it
-    media.start(1000);
-    this.set({ phase: "recording", stream, seconds: 0 });
+    media.onstart = () => {
+      if (stoppedBy !== undefined) return;
+      began = heard = this.env.now();
+      this.set({ phase: "recording", stream, seconds: 0 });
+    };
+    try {
+      media.start(1000);
+    } catch {
+      // The camera went away between "ready" and the press
+      dead = true;
+      stop("interrupted");
+    }
   }
 
   stop() {
@@ -240,7 +282,7 @@ export class Recorder {
 
   /** Leaves nothing running and nothing kept */
   close() {
-    this.closed = true;
+    this.turn++;
     this.recording?.drop();
     this.release();
     this.set({ phase: "idle" });
@@ -252,5 +294,7 @@ export class Recorder {
       track.stop();
     }
     this.stream = null;
+    this.stopWatching?.();
+    this.stopWatching = null;
   }
 }

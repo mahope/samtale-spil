@@ -3,9 +3,9 @@
  * may do. It holds no rules of its own about who sees what. State is in memory while this is a test
  * version; the database comes when the key model is chosen.
  */
-import { MAX_BYTES, TIMES, checkMedia, checkText, type AnswerKind, type AnswerProblem } from "../core/limits.ts";
+import { MAX_TEXT_BYTES, TIMES, checkMedia, checkText, type AnswerKind, type AnswerProblem } from "../core/limits.ts";
 import { nextDaily } from "../core/daily.ts";
-import { apply, canReadOwn, lockedBecause, newRound, other, viewFor, type Command, type Refusal, type Round, type RoundView, type Seat } from "../core/round.ts";
+import { apply, canReadOwn, isExpired, lockedBecause, newRound, other, viewFor, waitedTooLong, type Command, type Refusal, type Round, type RoundView, type Seat } from "../core/round.ts";
 import { WrongOffset, type AnswerInfo, type AnswerLock, type AnswerStore } from "../vault.ts";
 
 export type Reason =
@@ -16,6 +16,10 @@ export type Reason =
   | "bad-link"
   | "link-expired"
   | "link-used"
+  /** The host opened the invitation they made */
+  | "own-link"
+  /** This browser already has a place in another conversation, and there is room for one */
+  | "would-replace"
   | "not-ready"
   | "wrong-offset";
 
@@ -43,7 +47,10 @@ interface Upload {
   seconds: number;
   roundId: string;
   startedAt: number;
-  state: "open" | "finishing" | "done";
+  touchedAt: number;
+  done: boolean;
+  /** At work: a second "finish" waits for the first */
+  finishing?: Promise<void>;
 }
 
 interface Connection {
@@ -62,7 +69,18 @@ interface Session {
   connectionId: string;
   seat: Seat | null;
   person: Person;
+  /** Hash of the link a guest came with. When the host makes a new one, this one is worth nothing */
+  invitation: string | null;
+  /** Hash of the return link that made this login, until the browser has shown that it got the login */
+  returning?: string;
 }
+
+/** The answers an upload of each kind can have */
+const MIME: Record<AnswerKind, RegExp> = {
+  video: /^video\/(mp4|webm)(;codecs=[\w.,]+)?$/,
+  audio: /^audio\/(mp4|webm)(;codecs=[\w.,]+)?$/,
+  text: /^text\/plain$/,
+};
 
 export interface StateView {
   seat: Seat | "answering";
@@ -113,15 +131,75 @@ export class SvarService {
   // ---- who is asking ----
 
   private async session(secret: string | null): Promise<{ session: Session; connection: Connection }> {
+    await this.sweep();
     const session = secret ? this.sessions.get(await hashSecret(secret)) : undefined;
     const connection = session && this.connections.get(session.connectionId);
     if (!session || !connection) throw new Refused("no-session");
+    if (session.returning) {
+      // The browser has its new login: now the link is used, and the other browsers are signed out
+      delete connection.returnLinks[session.seat!];
+      session.returning = undefined;
+      this.closeSessions((s) => s !== session && s.connectionId === connection.id && s.seat === session.seat);
+    }
+    if (!session.seat && !connection.people.guest && session.invitation !== connection.invitation?.hash) throw new Refused("bad-link");
     return { session, connection };
   }
 
-  private async newSession(connection: Connection, seat: Seat | null, person: Person): Promise<string> {
+  /**
+   * A browser holds one conversation. Before it gives its place up for another the person has to say so,
+   * because without a return link the place is lost.
+   */
+  private async mayLeave(secret: string | null, replace: unknown, to?: Connection, as?: Seat) {
+    const here = await this.session(secret).catch(() => null);
+    if (!here?.session.seat) return;
+    if (here.connection === to) {
+      if (here.session.seat === as) return;
+      if (!as) throw new Refused("own-link");
+    }
+    if (replace !== true) throw new Refused("would-replace");
+  }
+
+  /**
+   * Deletes what is over: rounds after ninety days, a guest's answer after seven days without a yes, and
+   * uploads nobody finished. Runs before every call that needs a login, and on a clock on the server.
+   */
+  async sweep(): Promise<void> {
+    const now = this.now();
+    const gone: string[] = [];
+    for (const connection of this.connections.values()) {
+      for (const entry of connection.rounds) if (waitedTooLong(entry.round, now)) gone.push(...this.dropGuest(connection, entry));
+      const over = connection.rounds.filter(({ round }) => isExpired(round, now));
+      if (!over.length) continue;
+      for (const { round } of over) for (const answers of [round.answers, round.arriving]) for (const answer of Object.values(answers)) gone.push(answer.ref);
+      connection.rounds = connection.rounds.filter((entry) => !over.includes(entry));
+      if (connection.rounds.length) continue;
+      this.connections.delete(connection.id);
+      this.closeSessions((s) => s.connectionId === connection.id);
+    }
+    const owners = new Set([...this.sessions.values()].map((s) => s.id));
+    for (const [ref, upload] of this.uploads) {
+      if (upload.done || upload.finishing || (owners.has(upload.owner) && now < upload.touchedAt + TIMES.sendGrace)) continue;
+      for (const connection of this.connections.values()) {
+        for (const entry of connection.rounds) {
+          for (const seat of ["host", "guest"] as const) {
+            const result = apply(entry.round, seat, { type: "cancel", ref }, now);
+            if (result.ok) entry.round = result.round;
+          }
+        }
+      }
+      gone.push(ref);
+    }
+    await this.discard(gone);
+  }
+
+  /** For tests: what is left in memory */
+  get size() {
+    return { connections: this.connections.size, sessions: this.sessions.size, uploads: this.uploads.size };
+  }
+
+  private async newSession(connection: Connection, seat: Seat | null, person: Person, returning?: string): Promise<string> {
     const secret = newSecret("s");
-    this.sessions.set(await hashSecret(secret), { id: crypto.randomUUID(), connectionId: connection.id, seat, person });
+    this.sessions.set(await hashSecret(secret), { id: crypto.randomUUID(), connectionId: connection.id, seat, person, invitation: connection.invitation?.hash ?? null, returning });
     return secret;
   }
 
@@ -151,8 +229,9 @@ export class SvarService {
 
   // ---- the host begins, the guest arrives with a link ----
 
-  async start(person: Person, questionId?: string): Promise<{ session: string }> {
+  async start(secret: string | null, person: Person, { replace, questionId }: { replace?: unknown; questionId?: string } = {}): Promise<{ session: string }> {
     const host = checkPerson(person);
+    await this.mayLeave(secret, replace);
     const question = questionId ? this.options.questions.find((q) => q.id === questionId) : this.options.questions[0];
     if (!question) throw new Refused("bad-request");
     const connection: Connection = {
@@ -181,17 +260,21 @@ export class SvarService {
   }
 
   private async byInvitation(invitation: unknown): Promise<Connection> {
+    await this.sweep();
     const hash = typeof invitation === "string" ? await hashSecret(invitation) : "";
     const connection = [...this.connections.values()].find((c) => c.invitation?.hash === hash);
-    if (!connection || connection.rounds[0].round.stopped) throw new Refused("bad-link");
+    if (!connection) throw new Refused("bad-link");
     if (connection.people.guest) throw new Refused("link-used");
+    // The link promises that an answer is waiting
+    if (connection.rounds[0].round.stopped || !canReadOwn(connection.rounds[0].round, "host", this.now())) throw new Refused("bad-link");
     return connection;
   }
 
   /** What a link shows before its reader has done anything: a name. Looking does not use the link up */
-  async peek(invitation: unknown): Promise<{ host: string; expired: boolean }> {
+  async peek(secret: string | null, invitation: unknown): Promise<{ host: string; expired: boolean; /** It was made in this browser */ own: boolean }> {
     const connection = await this.byInvitation(invitation);
-    return { host: connection.people.host!.name, expired: this.now() >= connection.invitation!.expiresAt };
+    const here = await this.session(secret).catch(() => null);
+    return { host: connection.people.host!.name, expired: this.now() >= connection.invitation!.expiresAt, own: here?.connection === connection && here.session.seat === "host" };
   }
 
   private async openInvitation(invitation: unknown) {
@@ -205,9 +288,11 @@ export class SvarService {
     return { text: (await this.openInvitation(invitation)).rounds[0].round.question.text };
   }
 
-  async join(invitation: unknown, person: Person): Promise<{ session: string }> {
+  async join(secret: string | null, invitation: unknown, person: Person, replace?: unknown): Promise<{ session: string }> {
     const guest = checkPerson(person);
-    return { session: await this.newSession(await this.openInvitation(invitation), null, guest) };
+    const connection = await this.openInvitation(invitation);
+    await this.mayLeave(secret, replace, connection);
+    return { session: await this.newSession(connection, null, guest) };
   }
 
   // ---- an answer on its way ----
@@ -215,11 +300,11 @@ export class SvarService {
   async begin(secret: string | null, roundId: unknown, about: { kind: AnswerKind; mime: string; bytes: number; seconds: number; scheme: string }): Promise<{ ref: string }> {
     const { session, connection } = await this.session(secret);
     const entry = this.entry(connection, roundId);
-    if (!["video", "audio", "text"].includes(about.kind) || !/^(video|audio)\/(mp4|webm)|^text\/plain/.test(about.mime)) throw new Refused("bad-request");
+    if (!about || !Object.hasOwn(MIME, about.kind) || typeof about.mime !== "string" || !MIME[about.kind].test(about.mime)) throw new Refused("bad-request");
     if (!Number.isSafeInteger(about.bytes) || typeof about.seconds !== "number" || typeof about.scheme !== "string") throw new Refused("bad-request");
     if (!this.options.demo && about.scheme === "demo-unlocked") throw new Refused("bad-request");
     // The seconds are the browser's own word; the bytes are counted here
-    const problem = about.kind === "text" ? (about.bytes > MAX_BYTES ? "too-big" : null) : checkMedia(about.kind, about.seconds, about.bytes);
+    const problem = about.kind === "text" ? (about.bytes > MAX_TEXT_BYTES ? "too-big" : null) : checkMedia(about.kind, about.seconds, about.bytes);
     if (problem) throw new Refused(problem);
 
     const ref = crypto.randomUUID();
@@ -241,7 +326,8 @@ export class SvarService {
       seconds: about.seconds,
       roundId: entry.id,
       startedAt: this.now(),
-      state: "open",
+      touchedAt: this.now(),
+      done: false,
     });
     return { ref };
   }
@@ -256,9 +342,10 @@ export class SvarService {
 
   async append(secret: string | null, ref: unknown, offset: number, bytes: Uint8Array): Promise<{ size: number }> {
     const { upload, ref: name } = await this.upload(secret, ref);
-    if (upload.state !== "open") throw new Refused("nothing-arriving");
+    if (upload.done || upload.finishing) throw new Refused("nothing-arriving");
     if (!Number.isSafeInteger(offset) || offset < 0) throw new Refused("bad-request");
     if (offset + bytes.byteLength > upload.expected) throw new Refused("too-big");
+    upload.touchedAt = this.now();
     try {
       return { size: await this.options.store.append(name, offset, bytes) };
     } catch (error) {
@@ -269,12 +356,17 @@ export class SvarService {
 
   /** The answer counts from here. For a guest this is also what uses the link: first whole answer wins */
   async finish(secret: string | null, ref: unknown): Promise<void> {
-    const { session, connection, upload, ref: name } = await this.upload(secret, ref);
-    const { store, lock } = this.options;
+    const { session, connection, upload } = await this.upload(secret, ref);
     // The reply was lost and the browser asked again
-    if (upload.state === "done") return;
-    if (upload.state === "finishing" || (await store.size(name)) !== upload.expected) throw new Refused("not-ready");
-    upload.state = "finishing";
+    if (upload.done) return;
+    upload.finishing ??= this.complete(session, connection, upload).finally(() => (upload.finishing = undefined));
+    return upload.finishing;
+  }
+
+  private async complete(session: Session, connection: Connection, upload: Upload): Promise<void> {
+    const { store, lock } = this.options;
+    const name = upload.info.ref;
+    if ((await store.size(name)) !== upload.expected) throw new Refused("not-ready");
     try {
       const open = await store.read(name);
       if (upload.info.kind === "text" && upload.scheme === "demo-unlocked") {
@@ -287,10 +379,10 @@ export class SvarService {
       await store.create(name);
       await store.append(name, 0, sealed);
       const replaced = this.arrive(session, connection, upload);
-      upload.state = "done";
+      upload.done = true;
       await this.discard(replaced);
     } catch (error) {
-      if (upload.state !== "done") await this.discard([name]);
+      if (!upload.done) await this.discard([name]);
       throw error;
     }
   }
@@ -304,7 +396,7 @@ export class SvarService {
     let round = entry.round;
     if (!session.seat) {
       if (connection.people.guest) throw new Refused("link-used");
-      if (!connection.invitation) throw new Refused("bad-link");
+      if (!connection.invitation || connection.invitation.hash !== session.invitation) throw new Refused("bad-link");
       if (now >= connection.invitation.expiresAt && now >= upload.startedAt + TIMES.sendGrace) throw new Refused("link-expired");
       // Began before the link closed, so the rules see it from that moment
       const begun = apply(round, seat, { type: "begin", ref, kind }, upload.startedAt);
@@ -324,7 +416,7 @@ export class SvarService {
 
   async cancel(secret: string | null, ref: unknown): Promise<void> {
     const { session, connection, upload, ref: name } = await this.upload(secret, ref);
-    if (upload.state !== "open") throw new Refused("nothing-arriving");
+    if (upload.done || upload.finishing) throw new Refused("nothing-arriving");
     if (session.seat) await this.run(this.entry(connection, upload.roundId), session.seat, { type: "cancel", ref: name });
     else await this.discard([name]);
   }
@@ -378,26 +470,50 @@ export class SvarService {
   /** "It is not him": the stranger's answer, name and access go, and the host can make a new link */
   async reject(secret: string | null, roundId: unknown) {
     const { session, connection } = await this.session(secret);
-    await this.run(this.entry(connection, roundId), this.seat(session), { type: "reject" });
+    const entry = this.entry(connection, roundId);
+    this.seat(session);
+    const result = apply(entry.round, session.seat!, { type: "reject" }, this.now());
+    if (!result.ok) throw new Refused(result.reason);
+    await this.discard(this.dropGuest(connection, entry));
+  }
+
+  /** Empties the guest's seat and closes the link. Returns the bytes to delete */
+  private dropGuest(connection: Connection, entry: { round: Round }): string[] {
+    const result = apply(entry.round, "host", { type: "reject" }, this.now());
+    const gone = result.ok ? result.discard : [];
+    if (result.ok) entry.round = result.round;
     delete connection.people.guest;
     delete connection.returnLinks.guest;
     connection.words = null;
     connection.invitation = null;
     const strangers = new Set([...this.sessions.values()].filter((s) => s.connectionId === connection.id && s.seat !== "host").map((s) => s.id));
-    await this.discard([...this.uploads].filter(([, u]) => strangers.has(u.owner)).map(([ref]) => ref));
     this.closeSessions((s) => strangers.has(s.id));
+    return [...new Set([...gone, ...[...this.uploads].filter(([, u]) => strangers.has(u.owner)).map(([ref]) => ref)])];
   }
 
   async remove(secret: string | null, roundId: unknown) {
     const { session, connection } = await this.session(secret);
-    await this.run(this.entry(connection, roundId), this.seat(session), { type: "delete" });
+    const entry = this.entry(connection, roundId);
+    const seat = this.seat(session);
+    await this.run(entry, seat, { type: "delete" });
+    if (entry.round.confirmed) return;
+    // Nothing is waiting behind the link any more
+    if (seat === "host" && !connection.people.guest) connection.invitation = null;
+    if (seat === "guest") {
+      // Before the yes the seat is only borrowed: the link is open again, for this person or a new one
+      delete connection.people.guest;
+      delete connection.returnLinks.guest;
+      connection.words = null;
+      for (const s of this.sessions.values()) if (s.connectionId === connection.id && s.seat === "guest") s.seat = null;
+    }
   }
 
   /** One press closes both ways, in every round. Each keeps their own answers */
   async stop(secret: string | null) {
     const { session, connection } = await this.session(secret);
+    const seat = this.seat(session);
     connection.invitation = null;
-    for (const entry of connection.rounds) if (!entry.round.stopped) await this.run(entry, this.seat(session), { type: "stop" });
+    for (const entry of connection.rounds) if (!entry.round.stopped) await this.run(entry, seat, { type: "stop" });
   }
 
   /** Today's question, if it is time. Asking again the same day changes nothing */
@@ -426,20 +542,25 @@ export class SvarService {
   /** As secret as a login. A new one closes the old */
   async makeReturnLink(secret: string | null): Promise<{ returnLink: string }> {
     const { session, connection } = await this.session(secret);
+    const seat = this.seat(session);
     const returnLink = newSecret("r");
-    connection.returnLinks[this.seat(session)] = await hashSecret(returnLink);
+    connection.returnLinks[seat] = await hashSecret(returnLink);
+    this.closeSessions((s) => s.connectionId === connection.id && s.seat === seat && Boolean(s.returning));
     return { returnLink };
   }
 
-  /** Works once: every other browser for that person is signed out, and a new link has to be made */
-  async useReturnLink(returnLink: unknown): Promise<{ session: string }> {
+  /**
+   * Works once: every other browser for that person is signed out, and a new link has to be made. "Once" counts
+   * from the first call with the new login (session()), so a reply lost on the way locks nobody out.
+   */
+  async useReturnLink(secret: string | null, returnLink: unknown, replace?: unknown): Promise<{ session: string }> {
+    await this.sweep();
     const hash = typeof returnLink === "string" ? await hashSecret(returnLink) : "";
     for (const connection of this.connections.values()) {
       for (const seat of ["host", "guest"] as const) {
         if (connection.returnLinks[seat] !== hash) continue;
-        delete connection.returnLinks[seat];
-        this.closeSessions((s) => s.connectionId === connection.id && s.seat === seat);
-        return { session: await this.newSession(connection, seat, connection.people[seat]!) };
+        await this.mayLeave(secret, replace, connection, seat);
+        return { session: await this.newSession(connection, seat, connection.people[seat]!, hash) };
       }
     }
     throw new Refused("bad-link");

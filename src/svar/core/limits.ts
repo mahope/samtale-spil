@@ -5,6 +5,8 @@ export const MEDIA_LIMITS = {
 } as const;
 export const MAX_BYTES = 80 * 1024 * 1024;
 export const TEXT_LIMITS = { min: 20, max: 2000 } as const;
+/** 2,000 of the longest emoji, with room for what a lock adds */
+export const MAX_TEXT_BYTES = 96 * 1024;
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -13,6 +15,8 @@ export const TIMES = {
   invitation: 72 * HOUR,
   /** A round takes answers this long */
   answerWindow: 7 * DAY,
+  /** The host has this long to say yes. Then the guest's answer is deleted */
+  sayYes: 7 * DAY,
   /** Someone who began before the window or the link closed gets this long to finish sending */
   sendGrace: HOUR,
   /** After this a round and its answers are gone */

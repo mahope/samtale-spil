@@ -13,7 +13,10 @@ type RoundState = StateView["rounds"][number];
 type View =
   | { name: "loading" }
   | { name: "start" }
-  | { name: "invited"; invitation: string; host: string }
+  | { name: "invited"; invitation: string; host: string; /** The person has said that another conversation here may go */ replace: boolean }
+  | { name: "own-link" }
+  /** Another conversation has its place in this browser. "go" opens the link anyway */
+  | { name: "taken"; partner: string | null; go: () => Promise<void> }
   | { name: "dead-link"; problem: CallProblem }
   | { name: "table"; state: StateView; /** Kept in memory for "Kopiér link", until the answer is in */ invitation?: string };
 
@@ -30,15 +33,33 @@ export function SvarApp({ lock, demo }: { lock: AnswerLock; demo: boolean }) {
     const secret = secretInAddress();
     try {
       if (secret.startsWith("sv_r_")) {
-        await api.useReturnLink(secret);
-        cleanAddress();
+        const enter = async (replace: boolean) => {
+          await api.useReturnLink(secret, replace);
+          const state = await api.state();
+          cleanAddress();
+          setView({ name: "table", state });
+        };
+        try {
+          return await enter(false);
+        } catch (error) {
+          const here = await api.state().catch(() => null);
+          if (reasonOf(error) === "would-replace") {
+            return setView({ name: "taken", partner: here?.partner ?? null, go: () => enter(true).catch((e) => setView({ name: "dead-link", problem: reasonOf(e) })) });
+          }
+          // Used, and by the person sitting here: the saved link was pressed again
+          if (!here || reasonOf(error) !== "bad-link") throw error;
+          cleanAddress();
+        }
       } else if (secret) {
         try {
-          const { host, expired } = await api.peek(secret);
+          const { host, expired, own } = await api.peek(secret);
+          if (own) return setView({ name: "own-link" });
           // Somebody who began in this browser goes on where they were
           const state = await api.state().catch(() => null);
           if (state?.seat === "answering") return setView({ name: "table", state, invitation: secret });
-          return setView(expired ? { name: "dead-link", problem: "link-expired" } : { name: "invited", invitation: secret, host });
+          if (expired) return setView({ name: "dead-link", problem: "link-expired" });
+          const invited = (replace: boolean) => setView({ name: "invited", invitation: secret, host, replace });
+          return state ? setView({ name: "taken", partner: state.partner, go: async () => invited(true) }) : invited(false);
         } catch (error) {
           // Used, and perhaps by the person sitting here
           if (reasonOf(error) !== "link-used") throw error;
@@ -95,9 +116,29 @@ export function SvarApp({ lock, demo }: { lock: AnswerLock; demo: boolean }) {
       return <Start demo={demo} problem={problem} onStart={(person) => act(() => api.start(person))} />;
     case "invited":
       return <Invited demo={demo} problem={problem} host={view.host} invitation={view.invitation} onJoin={(person) => act(async () => {
-        await api.join(view.invitation, person);
+        await api.join(view.invitation, person, view.replace);
         setView({ name: "table", state: await api.state(), invitation: view.invitation });
       })} />;
+    case "own-link":
+      return (
+        <Table heading="Det er dit eget link" demo={demo}>
+          <p className="svar-tekst">Send det til den, du vil svare sammen med. Den første, der svarer, får pladsen, så prøv det ikke selv.</p>
+          <BackToTable load={load} />
+        </Table>
+      );
+    case "taken":
+      return (
+        <Table heading={`Du har allerede en snak${view.partner ? ` med ${view.partner}` : ""} her`} demo={demo}>
+          <p className="svar-tekst">Browseren kan kun huske én snak. Åbner du linket, kan du kun komme tilbage til den gamle med dit returlink, så gem det først. Du kan også åbne linket i en anden browser.</p>
+          <ReturnLink />
+          <div className="svar-valg">
+            <BackToTable load={load} />
+            <button type="button" className="svar-knap svar-knap-hvid" onClick={() => void view.go()}>
+              Åbn linket alligevel
+            </button>
+          </div>
+        </Table>
+      );
     case "dead-link":
       return (
         <Table heading="Linket kan ikke bruges" demo={demo}>
@@ -110,6 +151,21 @@ export function SvarApp({ lock, demo }: { lock: AnswerLock; demo: boolean }) {
     case "table":
       return <TwoAtTheTable {...{ lock, demo, problem, act, refresh }} state={view.state} invitation={view.invitation} />;
   }
+}
+
+function BackToTable({ load }: { load: () => Promise<void> }) {
+  return (
+    <button
+      type="button"
+      className="svar-knap"
+      onClick={() => {
+        cleanAddress();
+        void load();
+      }}
+    >
+      Tilbage til jeres spørgsmål
+    </button>
+  );
 }
 
 // ---- the first time ----
@@ -207,8 +263,10 @@ interface TableProps {
 
 function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }: TableProps) {
   const [answering, setAnswering] = useState<AnswerKind | null>(null);
-  const [shown, setShown] = useState(state.rounds.length - 1);
-  const round = state.rounds[Math.min(shown, state.rounds.length - 1)];
+  // The newest question, until the person picks an older one
+  const [picked, setPicked] = useState<string | null>(null);
+  const newest = state.rounds[state.rounds.length - 1];
+  const round = state.rounds.find((r) => r.id === picked) ?? newest;
   const partner = state.partner;
 
   // Only while waiting for the other person, and only when somebody is looking
@@ -248,7 +306,7 @@ function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }:
   const open = round.theirs !== null;
   // A question to the host comes before the cards: nothing opens until it is answered
   const asksForYes = state.seat === "host" && round.waitingForYes;
-  const next = <Next {...{ state, round, act }} answerAgain={() => setAnswering(round.mine!.kind)} />;
+  const next = <Next {...{ state, round, act }} showNewest={() => setPicked(null)} answerAgain={() => setAnswering(round.mine!.kind)} />;
   return (
     <Table
       heading={round.question.text}
@@ -269,7 +327,7 @@ function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }:
       {state.rounds.length > 1 && (
         <nav className="svar-runder" aria-label="Jeres spørgsmål">
           {state.rounds.map((r, i) => (
-            <button key={r.id} type="button" aria-current={r.id === round.id} onClick={() => setShown(i)}>
+            <button key={r.id} type="button" aria-current={r.id === round.id} onClick={() => setPicked(r.id)}>
               {i + 1}
               <span className="sr-only">. {r.question.text}</span>
             </button>
@@ -321,7 +379,7 @@ function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }:
   );
 }
 
-const closedText = (round: RoundState) => (round.locked === "stopped" ? "Forbindelsen er stoppet." : round.locked === "expired" ? "Svarene er slettet efter 90 dage." : "Du kan ikke svare på det her spørgsmål mere.");
+const closedText = (round: RoundState) => (round.locked === "stopped" ? "Forbindelsen er stoppet." : round.locked === "expired" ? "Spørgsmålet er udløbet." : "Du kan ikke svare på det her spørgsmål mere.");
 
 function theirStatus(round: RoundState, { partner, seat }: StateView): string {
   if (round.locked === "stopped") return "Forbindelsen er stoppet";
@@ -333,8 +391,14 @@ function theirStatus(round: RoundState, { partner, seat }: StateView): string {
   return `${partner} har svaret. Svar selv, så åbner det`;
 }
 
+const NO_NEXT: Record<string, string> = {
+  "already-today": "I har fået dagens spørgsmål. Der kommer et nyt i morgen.",
+  "waiting-for-answers": "Der er spørgsmål, som venter på svar, så de nye holder pause.",
+  "no-questions": "Der er ikke flere spørgsmål i prøven.",
+};
+
 /** The one thing to do now, if there is one */
-function Next({ state, round, act, answerAgain }: { state: StateView; round: RoundState; act: TableProps["act"]; answerAgain: () => void }) {
+function Next({ state, round, act, answerAgain, showNewest }: { state: StateView; round: RoundState; act: TableProps["act"]; answerAgain: () => void; showNewest: () => void }) {
   const [note, setNote] = useState("");
   if (!round.mine || round.locked === "stopped" || round.locked === "expired") return null;
   const again = round.mine.canReplace && (
@@ -367,6 +431,7 @@ function Next({ state, round, act, answerAgain }: { state: StateView; round: Rou
         <p>
           Hvis {state.partner} spørger, står der de her to ord hos dig: <strong className="svar-ord">{state.words}</strong>
         </p>
+        <p>Siger {state.partner} ikke ja inden syv dage, bliver dit svar slettet.</p>
         <p>Du kan kun finde dit svar igen i den her browser eller med dit returlink. Gem det nederst på siden.</p>
       </div>
     );
@@ -380,7 +445,11 @@ function Next({ state, round, act, answerAgain }: { state: StateView; round: Rou
         onClick={() =>
           act(async () => {
             const { started, reason } = await api.daily();
-            setNote(started ? "" : reason === "already-today" ? "I har fået dagens spørgsmål. Der kommer et nyt i morgen." : "Der er spørgsmål, som venter på svar, så de nye holder pause.");
+            const newest = (await api.state()).rounds.at(-1)!;
+            // Drawn now, or by the other person since this page was loaded
+            const here = newest.id !== round.id;
+            if (here) showNewest();
+            setNote(started || here ? "" : (NO_NEXT[reason ?? ""] ?? ""));
           })
         }
       >

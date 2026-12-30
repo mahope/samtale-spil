@@ -37,16 +37,16 @@ export const api = {
   state: () => call<StateView>("state"),
   start: (person: Person) => call("start", { person }),
   invite: () => call<{ invitation: string; expiresAt: number }>("invite"),
-  peek: (invitation: string) => call<{ host: string; expired: boolean }>("peek", { invitation }),
+  peek: (invitation: string) => call<{ host: string; expired: boolean; own: boolean }>("peek", { invitation }),
   question: (invitation: string) => call<{ text: string }>("question", { invitation }),
-  join: (invitation: string, person: Person) => call("join", { invitation, person }),
+  join: (invitation: string, person: Person, replace: boolean) => call("join", { invitation, person, replace }),
   confirm: (round: string) => call("confirm", { round }),
   reject: (round: string) => call("reject", { round }),
   remove: (round: string) => call("remove", { round }),
   stop: () => call("stop"),
   daily: () => call<{ started: boolean; reason?: string }>("daily"),
   returnLink: () => call<{ returnLink: string }>("return-link"),
-  useReturnLink: (returnLink: string) => call("use-return-link", { returnLink }),
+  useReturnLink: (returnLink: string, replace = false) => call("use-return-link", { returnLink, replace }),
 };
 
 export interface Draft {

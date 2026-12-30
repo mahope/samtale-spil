@@ -146,7 +146,7 @@ describe("the server keeps the rule, not the screen", () => {
 
 describe("the link", () => {
   it("shows a name first, then the question, and is not used up by looking", async () => {
-    expect(await emil.call("peek", { invitation })).toEqual({ status: 200, host: "Liva", expired: false });
+    expect(await emil.call("peek", { invitation })).toEqual({ status: 200, host: "Liva", expired: false, own: false });
     expect(await emil.call("question", { invitation })).toMatchObject({ text: QUESTIONS[0].text });
     expect(await emil.call("peek", { invitation })).toMatchObject({ status: 200 });
   });
@@ -247,6 +247,11 @@ describe("sending", () => {
   });
 
   it("answers a second finish while the first is at work, instead of calling it lost", async () => {
+    const slow = { ...demoLock, seal: (blob: Blob) => new Promise<Blob>((done) => setTimeout(() => done(blob), 20)) };
+    service = new SvarService({ store, lock: slow, demo: true, questions: QUESTIONS, now: () => now });
+    handle = createHandler(service, { origin: ORIGIN });
+    liva = new Browser();
+    await liva.call("start", { person: person("Liva") });
     const { ref, bytes } = await liva.begin("Et svar, der bliver meldt færdigt to gange");
     await liva.send(ref, bytes);
     const both = await Promise.all([liva.call("finish", { ref }), liva.call("finish", { ref })]);

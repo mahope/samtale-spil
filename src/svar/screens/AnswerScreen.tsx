@@ -118,7 +118,7 @@ const BLOCKED: Record<Blocked, (kind: MediaKind) => { title: string; text: strin
     title: kind === "video" ? "Browseren kan ikke lave en video, alle kan se" : "Browseren kan ikke lave en lydfil, alle kan høre",
     text: "Den gemmer i et format, som ældre telefoner ikke kan åbne. Brug Safari eller Chrome, eller skriv dit svar.",
   }),
-  failed: () => ({ title: "Optagelsen kunne ikke starte", text: "Prøv igen. Hjælper det ikke, så svar på en anden måde." }),
+  failed: () => ({ title: "Optagelsen gik ikke i gang", text: "Der er ikke optaget noget. Prøv igen. Hjælper det ikke, så svar på en anden måde." }),
 };
 
 const HOW_TO: [string, string][] = [
@@ -161,6 +161,16 @@ function Record({ kind, question, demo, link, pick, send, onBack }: { kind: Medi
           {kind === "video" ? "Browseren spørger, om siden må bruge kamera og mikrofon. Sig ja for at optage." : "Browseren spørger, om siden må bruge mikrofonen. Sig ja for at optage."}
         </p>,
         <p className="svar-note">Intet bliver optaget, før du selv trykker.</p>
+      );
+
+    case "resting":
+      return stage(
+        <p className="svar-besked" role="status">
+          {kind === "video" ? "Kameraet blev slukket, da du forlod siden." : "Mikrofonen blev slukket, da du forlod siden."} Der er ikke optaget noget.
+        </p>,
+        <button type="button" className="svar-knap" onClick={() => void recorder.ask()}>
+          {kind === "video" ? "Tænd kameraet" : "Tænd mikrofonen"}
+        </button>
       );
 
     case "blocked": {

@@ -76,6 +76,8 @@ export const closesAt = (round: Round) => round.startedAt + TIMES.answerWindow;
 export const expiresAt = (round: Round) => round.startedAt + TIMES.keep;
 export const isExpired = (round: Round, now: number) => now >= expiresAt(round);
 const hasAnswered = (round: Round, seat: Seat) => round.answers[seat]?.state === "arrived";
+/** The guest answered and the host never said yes: the answer goes (server/service.ts, sweep) */
+export const waitedTooLong = (round: Round, now: number) => !round.confirmed && hasAnswered(round, "guest") && now >= round.answers.guest!.arrivedAt! + TIMES.sayYes;
 const anyoneLooked = (round: Round) => Boolean(round.answers.host?.opened || round.answers.guest?.opened);
 
 /** Why this person may not have the other's answer, or null when they may. The only place that decides it */
@@ -156,6 +158,7 @@ export function apply(round: Round, seat: Seat, command: Command, now: number): 
     case "confirm":
       if (seat !== "host") return no("not-host");
       if (round.stopped) return no("stopped");
+      if (waitedTooLong(round, now)) return no("expired");
       return hasAnswered(round, "guest") ? yes({ confirmed: true }) : no("other-has-not-answered");
     case "reject":
       if (seat !== "host") return no("not-host");
@@ -198,6 +201,6 @@ export function viewFor(round: Round, seat: Seat, now: number): RoundView {
     otherHasAnswered: live && hasAnswered(round, other(seat)),
     theirs: locked ? null : { kind: round.answers[other(seat)]!.kind },
     locked,
-    waitingForYes: live && !round.confirmed && hasAnswered(round, "guest"),
+    waitingForYes: live && !round.confirmed && hasAnswered(round, "guest") && !waitedTooLong(round, now),
   };
 }

@@ -22,7 +22,12 @@ const port = Number(process.env.PORT || 3222);
 const origin = process.env.ORIGIN || `http://localhost:${port}`;
 const out = process.env.OUT || "out-svar";
 
-const service = new SvarService({ store: new MemoryStore(), lock: demoLock, demo: true, questions: DEMO_QUESTIONS });
+// "kill -USR2 <pid>" makes it tomorrow, so the next day's question can be tried
+let days = 0;
+process.on("SIGUSR2", () => console.log("days ahead", ++days));
+const service = new SvarService({ store: new MemoryStore(), lock: demoLock, demo: true, questions: DEMO_QUESTIONS, now: () => Date.now() + days * 86_400_000 });
+// What is over is deleted also when nobody asks
+setInterval(() => void service.sweep(), 60_000);
 const handle = createHandler(service, { origin, log: ({ call, status }) => console.log(call, status) });
 
 // Only the inline scripts Next wrote into this very build may run

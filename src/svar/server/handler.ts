@@ -11,7 +11,7 @@ const JSON_LIMIT = 16 * 1024;
 /** One piece of an answer. nginx in front needs client_max_body_size above this */
 export const PIECE_BYTES = 1024 * 1024;
 
-const STATUS: Partial<Record<Reason, number>> = { "no-session": 401, "bad-link": 404, "link-expired": 410, "link-used": 410, "wrong-offset": 409, "bad-request": 400, "too-big": 413 };
+const STATUS: Partial<Record<Reason, number>> = { "no-session": 401, "bad-link": 404, "link-expired": 410, "link-used": 410, "own-link": 409, "would-replace": 409, "wrong-offset": 409, "bad-request": 400, "too-big": 413 };
 
 const HEADERS = {
   "cache-control": "no-store",
@@ -28,11 +28,11 @@ interface Call {
 }
 
 const CALLS: Record<string, (call: Call) => Promise<object | void>> = {
-  start: ({ service, body }) => service.start(body.person as never, body.questionId as string | undefined),
+  start: ({ service, session, body }) => service.start(session, body.person as never, { replace: body.replace, questionId: body.questionId as string | undefined }),
   invite: ({ service, session }) => service.invite(session),
-  peek: ({ service, body }) => service.peek(body.invitation),
+  peek: ({ service, session, body }) => service.peek(session, body.invitation),
   question: ({ service, body }) => service.question(body.invitation),
-  join: ({ service, body }) => service.join(body.invitation, body.person as never),
+  join: ({ service, session, body }) => service.join(session, body.invitation, body.person as never, body.replace),
   begin: ({ service, session, body }) => service.begin(session, body.round, body.about as never),
   finish: ({ service, session, body }) => service.finish(session, body.ref),
   cancel: ({ service, session, body }) => service.cancel(session, body.ref),
@@ -43,7 +43,7 @@ const CALLS: Record<string, (call: Call) => Promise<object | void>> = {
   stop: ({ service, session }) => service.stop(session),
   daily: ({ service, session }) => service.daily(session),
   "return-link": ({ service, session }) => service.makeReturnLink(session),
-  "use-return-link": ({ service, body }) => service.useReturnLink(body.returnLink),
+  "use-return-link": ({ service, session, body }) => service.useReturnLink(session, body.returnLink, body.replace),
 };
 
 export interface HandlerOptions {

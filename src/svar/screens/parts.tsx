@@ -54,6 +54,7 @@ const PROBLEMS: Partial<Record<CallProblem, string>> = {
   "bad-link": "Linket virker ikke. Det kan være erstattet af et nyere.",
   "link-expired": "Linket er udløbet. Bed om et nyt.",
   "link-used": "Linket er allerede brugt. Er det dig, der har svaret, så åbn siden i den samme browser eller med dit returlink.",
+  "own-link": "Det er dit eget link. Send det til den, du vil svare sammen med.",
   "window-closed": "Der er gået mere end syv dage, så spørgsmålet er lukket.",
   "already-opened": "Et af svarene er åbnet, så dit kan ikke skiftes ud mere.",
   finished: "Du har slettet dit svar, efter at I havde åbnet dem. Spørgsmålet er slut for dig.",

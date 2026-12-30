@@ -2,7 +2,7 @@
  * Walks through "Svar hver for sig" in Chrome with a made-up camera: Liva invites, Emil answers, both open.
  * Saves screenshots, and fails when something private shows up in an address, a header or the console.
  *
- *   node scripts/svar/walk.mjs <folder for screenshots>      (BASE, CHROME, PLAYWRIGHT)
+ *   node scripts/svar/walk.mjs <folder for screenshots>      (BASE, CHROME, PLAYWRIGHT, SERVER_PID)
  */
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -133,6 +133,15 @@ await emil.page.waitForTimeout(700);
 await emil.shot("14-open-guest");
 await emil.press("Næste spørgsmål");
 await emil.see("Der kommer et nyt i morgen");
+await liva.page.goto(link);
+await liva.see("Hvilken lyd hører til dit hjem lige nu?");
+if (process.env.SERVER_PID) {
+  process.kill(Number(process.env.SERVER_PID), "SIGUSR2");
+  await emil.page.waitForTimeout(300);
+  await emil.press("Næste spørgsmål");
+  await emil.see("Hvad har du grinet af siden i går?");
+  await emil.shot("14b-next-question");
+}
 
 // A call, a locked screen: the page is hidden in the middle of a recording
 const bo = await person("Bo", { width: 1440, height: 900 }, { mobile: false });
