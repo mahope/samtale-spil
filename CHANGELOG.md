@@ -10,7 +10,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 Version 2.3.2 in `package.json`, `build.gradle` and `project.pbxproj`; not uploaded to the stores yet.
 
 ### Added
-- Switched off: "Svar hver for sig", where two people answer the same question with video, sound or text when each has time, and see each other's answer when both have answered. Only `SVAR_BUILD=1` builds it, for an address of its own; websites and apps have no route to it. Test version: made-up people, answers in memory and not locked (README, "Answering apart")
+- Switched off: "Svar hver for sig", where two people answer the same question with video, sound or text when each has time, and see each other's answer when both have answered. Only `SVAR_BUILD=1` builds it, for an address of its own; websites and apps have no route to it. Test version: made-up people, answers in memory, locked in the browser with age (not reviewed by anybody outside yet) (README, "Answering apart")
 - Apps (Danish), switched off: "Arbejdspladspakken", a separate one-time purchase with four new decks for team meetings (120 cards), with its own RevenueCat entitlement `arbejdsplads` (#148). Nothing is shown or sold until `WORK_PACK_LIVE` is set; the steps are in the README
 - Websites: "Del som billede"/"Share as image" (#103). The share button on a card opens a dialog with the card drawn as a 1080x1350 PNG, shared as a file or downloaded where the browser cannot share files. Umami event `Del-billede` with `bunke` (the deck id, never the question)
 - snakkespil.dk: pages for anniversaries, long distance and life stories under /spoergsmaal/, with 136 new questions that are not in any deck (#97)

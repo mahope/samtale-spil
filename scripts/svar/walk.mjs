@@ -1,6 +1,7 @@
 /**
  * Walks through "Svar hver for sig" in Chrome with a made-up camera: Liva invites, Emil answers, both open.
- * Saves screenshots, and fails when something private shows up in an address, a header or the console.
+ * Saves screenshots, and fails when something
+ * private shows up in an address, a header or the console, or when an answer or a key is sent in the open.
  *
  *   node scripts/svar/walk.mjs <folder for screenshots>      (BASE, CHROME, PLAYWRIGHT, SERVER_PID)
  */
@@ -15,6 +16,9 @@ mkdirSync(folder, { recursive: true });
 
 const EMIL_TEXT = "Naboens trompet hver aften klokken syv. Jeg savner den, når den er væk 🎺";
 const seen = [];
+/** What the server was sent */
+const bodies = [];
+const codes = [EMIL_TEXT.slice(0, 20), "AGE-SECRET-KEY", "age1pq1"];
 const errors = [];
 const secrets = new Set(["sv_", "Liva", "Emil", "trompet"]);
 
@@ -42,6 +46,7 @@ async function person(name, viewport, { camera = true, mobile = true, aac = true
   }
   const page = await context.newPage();
   page.on("request", (r) => seen.push(`${r.method()} ${r.url()} ${r.headers().referer ?? ""}`));
+  page.on("request", (r) => bodies.push(r.postDataBuffer()?.toString("utf8") ?? ""));
   page.on("console", (m) => {
     seen.push(`console ${m.text()}`);
     if (m.type() === "error") errors.push(`${name}: ${m.text()}`);
@@ -102,6 +107,7 @@ await liva.see("Send et link til én person");
 await liva.press("Lav linket");
 const link = await liva.page.getByLabel("Link til den anden").inputValue();
 secrets.add(new URL(link).hash.slice(1));
+codes.push(new URL(link).hash.slice(49));
 await liva.shot("06-invite");
 
 const emil = await person("Emil", { width: 360, height: 740 }, { camera: false });
@@ -157,6 +163,37 @@ if (process.env.SERVER_PID) {
   await emil.shot("14b-next-question");
 }
 
+// Emil gets a new phone and has no return link. Liva lets him in
+await liva.page.reload();
+await liva.press("Luk Emil ind igen");
+const again = await liva.page.getByLabel("Link til Emil").inputValue();
+secrets.add(new URL(again).hash.slice(1));
+codes.push(new URL(again).hash.slice(49));
+const phone = await person("Emil", { width: 390, height: 844 });
+await phone.page.goto(again);
+await phone.see("Du får en ny nøgle");
+await phone.shot("19-let-me-in");
+await phone.press("Bed om at komme ind");
+await phone.see("Vent på, at Liva siger ja");
+await phone.shot("20-waiting-for-liva");
+await liva.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+await liva.see("Emil beder om at komme ind igen");
+await liva.shot("21-is-it-emil-again");
+await liva.press("Ja, luk Emil ind");
+await liva.page.getByText("Emil beder om at komme ind igen").waitFor({ state: "hidden" });
+await phone.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+if (process.env.SERVER_PID) await phone.page.getByRole("navigation").getByRole("button").first().click();
+await phone.press("Vend Livas kort");
+await phone.page.locator("video").waitFor();
+await phone.page.waitForTimeout(700);
+await phone.shot("22-in-again");
+
+// A browser that cleared what the page had stored, and kept the login
+await phone.page.evaluate(() => localStorage.clear());
+await phone.page.reload();
+await phone.see("Nøglen til jeres svar er ikke her længere");
+await phone.shot("23-keys-gone");
+
 // The Chrome we really have here: no AAC, so it says so before anybody records in vain
 const eva = await person("Eva", { width: 390, height: 844 }, { aac: false });
 await eva.page.goto(base);
@@ -190,6 +227,8 @@ for (const secret of secrets) {
     if (sent.includes(secret) || sent.includes(encodeURIComponent(secret))) errors.push(`leak of "${secret.slice(0, 5)}": ${sent.slice(0, 60)}`);
   }
 }
+check(bodies.some((b) => b.includes("Emil")), "the request bodies were not looked at");
+for (const code of codes) if (bodies.some((b) => b.includes(code))) errors.push(`sent in the open: ${code.slice(0, 6)}`);
 // The refusals (no login yet, a locked answer, a used link) are part of the walk, and Chrome writes them in the console
 const real = errors.filter((e) => !/status of (401|403|410)/.test(e));
 console.log(`${seen.length} requests and console lines looked through`);

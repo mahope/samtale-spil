@@ -167,7 +167,13 @@ bun scripts/svar/demo-server.ts                              # http://localhost:
 PLAYWRIGHT=<folder with playwright-core> node scripts/svar/walk.mjs svar-screens
 ```
 
-This is a test version for made-up people. Answers are in memory and **not locked**; the page says so at the top. What is over is deleted: a round after 90 days, a guest's answer after seven days without a yes, an unfinished upload after an hour. `kill -USR2 <pid of the demo server>` makes it tomorrow. Before real people can use it, it needs the chosen key model (`src/svar/vault.ts`), a database and storage in the EU, a limit on how often somebody may ask, reporting and blocking, terms, and tests on real phones. Video and sound are only recorded as MP4 with H.264 and AAC, because a locked answer cannot be converted for the other person. Browsers without it (Firefox, Chrome on Linux) are offered text. Not tested on real phones yet.
+This is a test version for made-up people. Answers are in memory; the page says so at the top.
+
+**The lock** (`src/svar/client/`): answers are locked in the browser with [age](https://age-encryption.org/v1) (`age-encryption`, post-quantum hybrid keys), and the server has no key. `age.ts` is the only file that touches the library, and we have no cryptography of our own. Each person has a key in their browser (`keyring.ts`), each answer has a key of its own, and `talk.ts` hands that key on: locked to each of the two, and handed out by the server by the same rule as the answer. A link is a token for the server plus a code the server never gets; the code protects the exchange of public keys and the saved keys behind a return link. Somebody who lost both browser and return link can be let in by the other person. The server refuses everything that does not look locked.
+
+What it does **not** promise: the page itself comes from us on every visit, the server sees names, times, kinds and sizes, it could hand out an older answer than the newest, and an answer only its owner could open is lost with their keys. The lock is a proposal: nobody outside has reviewed how we use age, and the key model has not been approved. Do not call it safe before both have happened.
+
+ What is over is deleted: a round after 90 days, a guest's answer after seven days without a yes, an unfinished upload after an hour. `kill -USR2 <pid of the demo server>` makes it tomorrow. Before real people can use it, it needs an outside review of the lock, a database and storage in the EU, a limit on how often somebody may ask, reporting and blocking, terms, and tests on real phones. Video and sound are only recorded as MP4 with H.264 and AAC, because a locked answer cannot be converted for the other person. Browsers without it (Firefox, Chrome on Linux) are offered text. Not tested on real phones yet.
 
 ## Licence
 
