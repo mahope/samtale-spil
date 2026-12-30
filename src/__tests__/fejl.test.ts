@@ -125,9 +125,33 @@ describe("the cleaning", () => {
     expect(cleanText(text)).toBe(clean);
   });
 
+  // Made up. A short address and a loose code have no https:// in front and no = in them
+  it.each([
+    ["Cannot open /i#hemmelighed now", "Cannot open /i now"],
+    ["Cannot open /i?hemmelighed now", "Cannot open /i now"],
+    ["Cannot open svar.snakkespil.dk/#hemmelighed", "Cannot open svar.snakkespil.dk/"],
+    ["Failed: i#hemmelighed", "Failed: i"],
+    ["Bad code sv_i_kort-_kode", "Bad code [skjult]"],
+    ["Bad code #sv_r_abc-DEF_ghi, sorry", "Bad code #[skjult], sorry"],
+    ["Bad code sv%5Fi%5FbWFkZS11cA", "Bad code [skjult]"],
+    ["Cannot open /i/sv_i_kortkode/svar", "Cannot open /i/[skjult]/svar"],
+    // Our own code and React's numbers stay
+    ["Cannot read private member #kort from an object", "Cannot read private member #kort from an object"],
+    ["this.#kort is not a function", "this.#kort is not a function"],
+    ["Loading chunk /_next/static/app.js failed", "Loading chunk /_next/static/app.js failed"],
+    ["Bad locale sv_SE", "Bad locale sv_SE"],
+  ])("invitation links: %s", (text, clean) => {
+    expect(cleanText(text)).toBe(clean);
+  });
+
+  it("invitation links: hides the code as a part of a path and in a page change", () => {
+    expect(cleanUrl("/i/sv_i_kortkode/#sv_i_kortkode")).toBe("/i/[skjult]/");
+    expect(JSON.stringify(cleanBreadcrumb({ category: "navigation", data: { from: "/i#hemmelighed", to: "/i/sv_r_kortkode" } }))).not.toMatch(/hemmelighed|sv_/);
+  });
+
   it("is quick on very long texts and leaves no half address where it cuts", () => {
     const start = performance.now();
-    for (const text of ["a".repeat(50_000), "1".repeat(50_000), "a1".repeat(25_000)]) cleanText(text);
+    for (const text of ["a".repeat(50_000), "1".repeat(50_000), "a1".repeat(25_000), "/".repeat(50_000), "sv_".repeat(20_000)]) cleanText(text);
     expect(performance.now() - start).toBeLessThan(500);
     expect(cleanText(`"${"x ".repeat(992)}" frida.hansen@example.com`)).toBe("[skjult] ");
   });

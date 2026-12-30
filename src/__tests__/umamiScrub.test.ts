@@ -4,7 +4,7 @@ import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 import { umamiAutoEventsScript, umamiBeforeSendScript } from "@/config/headScripts";
 
-type Payload = { url: string; referrer?: string; name?: string };
+type Payload = { url: string; referrer?: string; name?: string; title?: string; data?: Record<string, unknown> };
 type Fn = (type: string, p: Payload) => Payload | false;
 
 function load(location: Record<string, string>): Fn {
@@ -49,6 +49,60 @@ describe("umamiBeforeSend", () => {
     const p = fn("event", { url: "Snakkespil://localhost/spil/?x=1", referrer: "Snakkespil://localhost/mere/?y=2" }) as Payload;
     expect(p.url).toBe("/spil/");
     expect(p.referrer).toBe("/mere/");
+  });
+});
+
+/** Made up. An invitation to answer apart looks like this, and stands after # */
+const SECRET = "sv_i_bWFkZS11cC1pbi1hLXRlc3Qtb25seQ";
+
+describe("invitation links", () => {
+  it("never reach the statistics, whichever field they are in", () => {
+    const p = load(web)("event", {
+      url: `https://snakkespil.dk/i/${SECRET}/?ref=${SECRET}#${SECRET}`,
+      referrer: `https://svar.snakkespil.dk/${SECRET}?x=${SECRET}`,
+      title: `Svar ${SECRET}`,
+      name: "Outbound Link: Click",
+      data: { url: `https://svar.snakkespil.dk/#${SECRET}`, kort: "nytaar-3", antal: 4, encoded: encodeURIComponent(`https://svar.snakkespil.dk/#${SECRET}`) },
+    }) as Payload;
+    expect(JSON.stringify(p)).not.toContain("sv_");
+    expect(p.data).toMatchObject({ kort: "nytaar-3", antal: 4 });
+    expect(p.name).toBe("Outbound Link: Click");
+  });
+
+  it("leaves language codes and page names alone", () => {
+    const p = load(web)("event", { url: "/spil/36-spoergsmaal/", title: "sv_SE", data: { bunke: "svaere-samtaler" } }) as Payload;
+    expect(p).toMatchObject({ url: "/spil/36-spoergsmaal/", title: "sv_SE", data: { bunke: "svaere-samtaler" } });
+  });
+
+  function click(href: string) {
+    const listeners: Record<string, (e: unknown) => void> = {};
+    const sent: [string, { url: string }][] = [];
+    const ctx = vm.createContext({
+      window: { umami: { track: (name: string, data: { url: string }) => sent.push([name, data]) } },
+      location: { host: "snakkespil.dk" },
+      document: { addEventListener: (t: string, fn: (e: unknown) => void) => (listeners[t] = fn) },
+      setTimeout,
+      URL,
+      URLSearchParams,
+    });
+    vm.runInContext(umamiAutoEventsScript, ctx);
+    const url = new URL(href);
+    const a = { href: url.href, protocol: url.protocol, host: url.host, pathname: url.pathname };
+    listeners.click({ type: "click", button: 0, target: { closest: () => a } });
+    return sent;
+  }
+
+  it("are cut from a click on a link to another address", () => {
+    expect(click(`https://svar.snakkespil.dk/?kode=hemmelig#${SECRET}`)).toEqual([["Outbound Link: Click", { url: "https://svar.snakkespil.dk/" }]]);
+    expect(click(`https://svar.snakkespil.dk/${SECRET}/`)[0][1].url).not.toContain("sv_");
+  });
+
+  it("are cut from a click on a file, also on our own address", () => {
+    expect(click("https://snakkespil.dk/svar.mp4?signatur=hemmelig#x")).toEqual([["File Download", { url: "https://snakkespil.dk/svar.mp4" }]]);
+  });
+
+  it("keep the address and the campaign of an ordinary link", () => {
+    expect(click("https://natsnak.dk/om/?utm_source=snakkespil&a=1")).toEqual([["Outbound Link: Click", { url: "https://natsnak.dk/om/?utm_source=snakkespil" }]]);
   });
 });
 
