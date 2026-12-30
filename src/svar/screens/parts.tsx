@@ -30,7 +30,7 @@ export function Table({ heading, headingClass = "", split = false, children, foo
     <div className="svar-bord filt">
       {demo && (
         <p className="svar-proeve">
-          <strong>Prøveudgave.</strong> Svarene er ikke låst og forsvinder, når serveren genstarter. Brug kun opdigtede navne og svar.
+          <strong>Prøveudgave.</strong> Dine svar låses her i browseren på en ny måde, som ingen uden for Mahoje har gennemgået endnu. De forsvinder, når serveren genstarter, så brug kun opdigtede navne og svar.
         </p>
       )}
       <header className="svar-top">
@@ -62,6 +62,10 @@ const PROBLEMS: Partial<Record<CallProblem, string>> = {
   "too-big": "Svaret fylder mere end 80 MB. Optag et kortere.",
   "too-long": "Svaret er for langt.",
   "too-short": "Svaret er for kort.",
+  "no-key": "Nøglen til det svar forsvandt med den gamle browser, så det kan ikke åbnes her.",
+  "wrong-key": "Nøglen passer ikke. Se efter, om hele linket er kommet med, og prøv igen.",
+  changed: "Svaret er blevet ændret eller er ikke kommet helt frem, så vi viser det ikke. Prøv at hente det igen.",
+  "keys-missing": "Nøglen til jeres svar er ikke i den her browser. Brug dit returlink.",
   "nothing-arriving": "Afsendelsen blev afbrudt, måske af en anden fane. Send svaret igen.",
 };
 export const problemText = (problem: CallProblem) => PROBLEMS[problem] ?? "Det gik galt hos os. Prøv igen om lidt.";

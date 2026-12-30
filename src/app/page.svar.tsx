@@ -1,9 +1,8 @@
 "use client";
 
 import { SvarApp } from "@/svar/screens/SvarApp";
-import { demoLock } from "@/svar/vault";
 
-// The lock is chosen here and nowhere else in the browser
 export default function SvarPage() {
-  return <SvarApp lock={demoLock} demo={demoLock.protectsAgainst === "nothing"} />;
+  // "demo" is the banner. It goes when somebody outside has gone through the lock and answers are kept for real
+  return <SvarApp demo />;
 }

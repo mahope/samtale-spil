@@ -2,17 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { MEDIA_LIMITS, TEXT_LIMITS, checkText, countCharacters, type AnswerKind, type MediaKind } from "@/svar/core/limits";
-import { CallFailed, sendAnswer, type CallProblem, type Draft } from "@/svar/client/api";
+import { CallFailed, type CallProblem, type Draft } from "@/svar/client/api";
 import { canRecord, Recorder, type Blocked, type StoppedBy } from "@/svar/client/recorder";
-import type { AnswerLock } from "@/svar/vault";
+import { send as sendLocked } from "@/svar/client/talk";
+import type { StateView } from "@/svar/server/service";
 import { clock, Problem, Table } from "./parts";
 
 interface Props {
   round: string;
   question: string;
-  partner: string | null;
+  /** Whose table it is, for the keys */
+  state: StateView;
   first: AnswerKind;
-  lock: AnswerLock;
   demo: boolean;
   /** For "Kopiér link", when the camera does not work inside a message app */
   link?: string;
@@ -21,12 +22,12 @@ interface Props {
 }
 
 /** One answer from beginning to "sent". Nothing leaves the phone before the person has seen it and pressed send */
-export function AnswerScreen({ round, question, partner, first, lock, demo, link, onSent, onBack }: Props) {
+export function AnswerScreen({ round, question, state, first, demo, link, onSent, onBack }: Props) {
   const [kind, setKind] = useState(first);
   const [text, setText] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
 
-  if (draft) return <Sending {...{ round, draft, lock, demo, partner, onSent }} onBack={() => setDraft(null)} />;
+  if (draft) return <Sending {...{ round, draft, state, demo, onSent }} onBack={() => setDraft(null)} />;
   if (kind === "text") {
     return (
       <Table split heading={question} headingClass="svar-spoergsmaal" demo={demo} footer={<Others now="text" pick={setKind} onBack={onBack} />}>
@@ -355,14 +356,17 @@ function useWakeLock(on: boolean) {
 
 // ---- on its way ----
 
-function Sending({ round, draft, lock, demo, partner, onSent, onBack }: { round: string; draft: Draft; lock: AnswerLock; demo: boolean; partner: string | null; onSent: () => void; onBack: () => void }) {
+function Sending({ round, draft, state, demo, onSent, onBack }: { round: string; draft: Draft; state: StateView; demo: boolean; onSent: () => void; onBack: () => void }) {
   const [part, setPart] = useState(0);
   const [waiting, setWaiting] = useState(false);
   const [problem, setProblem] = useState<CallProblem | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const { partner } = state;
   const sent = useRef(onSent);
+  const table = useRef(state);
   useEffect(() => {
     sent.current = onSent;
+    table.current = state;
   });
   useWakeLock(!problem);
 
@@ -372,7 +376,7 @@ function Sending({ round, draft, lock, demo, partner, onSent, onBack }: { round:
     window.addEventListener("beforeunload", stay);
     // A moment later, so React's double run in development sends one answer and not two
     const begin = setTimeout(() => {
-      sendAnswer(round, draft, lock, { onProgress: setPart, onWaiting: setWaiting, signal: stop.signal }).then(
+      sendLocked(table.current, round, draft, { onProgress: setPart, onWaiting: setWaiting, signal: stop.signal }).then(
         () => sent.current(),
         (error) => !stop.signal.aborted && setProblem(error instanceof CallFailed ? error.reason : "server-error")
       );
@@ -382,7 +386,7 @@ function Sending({ round, draft, lock, demo, partner, onSent, onBack }: { round:
       stop.abort();
       window.removeEventListener("beforeunload", stay);
     };
-  }, [round, draft, lock, attempt]);
+  }, [round, draft, attempt]);
 
   const percent = Math.floor(part * 100);
   return (

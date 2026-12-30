@@ -38,7 +38,7 @@ describe("nobody else's code and no statistics where the secret links are", () =
 
   it("follows the page to its parts", () => {
     expect(routes).toHaveLength(3);
-    expect(files).toEqual(expect.arrayContaining(["src/svar/client/recorder.ts", "src/svar/screens/AnswerScreen.tsx", "src/svar/vault.ts"]));
+    expect(files).toEqual(expect.arrayContaining(["src/svar/client/recorder.ts", "src/svar/screens/AnswerScreen.tsx", "src/svar/client/age.ts"]));
   });
 
   it("reaches no statistics and no error reports", () => {
@@ -48,14 +48,19 @@ describe("nobody else's code and no statistics where the secret links are", () =
     expect(FORBIDDEN.test(code("src/app/layout.tsx"))).toBe(true);
   });
 
-  it("uses React and Next and no other package in the browser", () => {
-    expect(packages.filter((name) => !/^(react|next)(\/|$)|^tailwindcss$/.test(name))).toEqual([]);
+  it("uses React, Next and the age library, and no other package in the browser", () => {
+    expect(packages.filter((name) => !/^(react|next)(\/|$)|^(tailwindcss|age-encryption)$/.test(name))).toEqual([]);
   });
 
   it("writes nothing to the console and calls no other address", () => {
     for (const file of files.filter((f) => f.startsWith("src/svar") || f.includes(".svar."))) {
-      expect(read(file), file).not.toMatch(/console\.|https?:\/\/|localStorage|sessionStorage|indexedDB|location\.search/);
+      expect(read(file), file).not.toMatch(/console\.|https?:\/\/|sessionStorage|indexedDB|location\.search/);
     }
+  });
+
+  it("has the keys in one file, and the cryptography in one file", () => {
+    expect(files.filter((f) => f.startsWith("src/svar") && read(f).includes("localStorage"))).toEqual(["src/svar/client/keyring.ts"]);
+    expect(files.filter((f) => /from "(age-encryption|@noble|@scure)/.test(read(f)))).toEqual(["src/svar/client/age.ts"]);
   });
 });
 

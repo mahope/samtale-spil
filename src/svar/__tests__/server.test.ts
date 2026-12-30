@@ -1,9 +1,20 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from "vitest";
-import { TIMES } from "@/svar/core/limits";
+import { LOCK_ROOM, TIMES } from "@/svar/core/limits";
 import { API, createHandler } from "@/svar/server/handler";
 import { SvarService } from "@/svar/server/service";
-import { demoLock, MemoryStore } from "@/svar/vault";
+import { AGE_HEADER, AGE_TEXT_BEGIN, MemoryStore } from "@/svar/vault";
+
+/** Looks like a locked thing, which is all the server can see. The real lock is tried in keys.test.ts */
+const note = (what: string) => `${AGE_TEXT_BEGIN}\n${what}`;
+/** What our own page always sends along */
+const ALONG: Record<string, object> = {
+  invite: { card: note("Livas kort") },
+  join: { card: note("Emils kort") },
+  finish: { grants: { host: note("til Liva"), guest: note("til Emil") } },
+  confirm: { grant: note("til Emil") },
+  "return-link": { bundle: note("bundt") },
+};
 
 const ORIGIN = "https://svar.example.test";
 const LIVA = "Livas hemmelige svar om naboens trompet";
@@ -38,7 +49,7 @@ class Browser {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async call(name: string, body: object = {}): Promise<any> {
-    const { status, text } = await this.raw(name, JSON.stringify(body));
+    const { status, text } = await this.raw(name, JSON.stringify({ ...ALONG[name], ...body }));
     return { status, ...JSON.parse(text) };
   }
 
@@ -47,8 +58,8 @@ class Browser {
   }
 
   async begin(text: string, n = 0) {
-    const bytes = new TextEncoder().encode(text);
-    const about = { kind: "text", mime: "text/plain", bytes: bytes.byteLength, seconds: 0, scheme: "demo-unlocked" };
+    const bytes = new TextEncoder().encode(AGE_HEADER + text);
+    const about = { kind: "text", bytes: bytes.byteLength, seconds: 0 };
     return { bytes, ...(await this.call("begin", { round: (await this.round(n)).id, about })) };
   }
 
@@ -63,7 +74,8 @@ class Browser {
   }
 
   async read(whose: "mine" | "theirs", n = 0) {
-    return this.raw("answer", JSON.stringify({ round: (await this.round(n)).id, whose }));
+    const reply = await this.raw("answer", JSON.stringify({ round: (await this.round(n)).id, whose }));
+    return { ...reply, text: reply.text.replace(AGE_HEADER, "") };
   }
 }
 
@@ -77,7 +89,7 @@ beforeEach(async () => {
   log = [];
   addresses = [];
   store = new MemoryStore();
-  service = new SvarService({ store, lock: demoLock, demo: true, questions: QUESTIONS, now: () => now });
+  service = new SvarService({ store, questions: QUESTIONS, now: () => now });
   handle = createHandler(service, { origin: ORIGIN, log: (line) => log.push(JSON.stringify(line)) });
   liva = new Browser();
   emil = new Browser();
@@ -97,11 +109,11 @@ describe("the server keeps the rule, not the screen", () => {
     expect(await emil.read("theirs")).toMatchObject({ status: 403, text: '{"reason":"answer-first"}' });
 
     const { ref, bytes } = await emil.begin(EMIL);
-    await emil.send(ref, bytes.slice(0, 10));
+    await emil.send(ref, bytes.slice(0, 30));
     expect(await emil.call("finish", { ref })).toMatchObject({ reason: "not-ready" });
     expect((await emil.read("theirs")).status).toBe(403);
 
-    await emil.send(ref, bytes.slice(10), 10);
+    await emil.send(ref, bytes.slice(30), 30);
     await emil.call("finish", { ref });
     expect(await emil.read("theirs")).toMatchObject({ text: '{"reason":"not-confirmed"}' });
     expect(await liva.read("theirs")).toMatchObject({ text: '{"reason":"not-confirmed"}' });
@@ -139,14 +151,11 @@ describe("the server keeps the rule, not the screen", () => {
     expect((await liva.raw("state", "{}", { origin: "https://evil.example" })).status).toBe(403);
   });
 
-  it("will not run unlocked outside the demo", () => {
-    expect(() => new SvarService({ store, lock: demoLock, demo: false, questions: QUESTIONS })).toThrow();
-  });
 });
 
 describe("the link", () => {
   it("shows a name first, then the question, and is not used up by looking", async () => {
-    expect(await emil.call("peek", { invitation })).toEqual({ status: 200, host: "Liva", expired: false, own: false });
+    expect(await emil.call("peek", { invitation })).toEqual({ status: 200, host: "Liva", expired: false, own: false, card: note("Livas kort") });
     expect(await emil.call("question", { invitation })).toMatchObject({ text: QUESTIONS[0].text });
     expect(await emil.call("peek", { invitation })).toMatchObject({ status: 200 });
   });
@@ -235,10 +244,10 @@ describe("the link", () => {
 describe("sending", () => {
   it("goes on where it stopped, and a piece sent twice is stored once", async () => {
     const { ref, bytes } = await liva.begin("Første del af svaret og så resten af svaret");
-    await liva.send(ref, bytes.slice(0, 12));
-    expect(JSON.parse((await liva.send(ref, bytes.slice(0, 12))).text)).toEqual({ size: 12 });
-    expect(await liva.send(ref, bytes.slice(20), 20)).toMatchObject({ status: 409, text: '{"reason":"wrong-offset","size":12}' });
-    await liva.send(ref, bytes.slice(12), 12);
+    await liva.send(ref, bytes.slice(0, 32));
+    expect(JSON.parse((await liva.send(ref, bytes.slice(0, 32))).text)).toEqual({ size: 32 });
+    expect(await liva.send(ref, bytes.slice(40), 40)).toMatchObject({ status: 409, text: '{"reason":"wrong-offset","size":32}' });
+    await liva.send(ref, bytes.slice(32), 32);
     expect((await liva.call("finish", { ref })).status).toBe(200);
     // the reply was lost
     expect((await liva.call("finish", { ref })).status).toBe(200);
@@ -247,8 +256,12 @@ describe("sending", () => {
   });
 
   it("answers a second finish while the first is at work, instead of calling it lost", async () => {
-    const slow = { ...demoLock, seal: (blob: Blob) => new Promise<Blob>((done) => setTimeout(() => done(blob), 20)) };
-    service = new SvarService({ store, lock: slow, demo: true, questions: QUESTIONS, now: () => now });
+    const size = store.size.bind(store);
+    store.size = async (ref) => {
+      await new Promise((done) => setTimeout(done, 20));
+      return size(ref);
+    };
+    service = new SvarService({ store, questions: QUESTIONS, now: () => now });
     handle = createHandler(service, { origin: ORIGIN });
     liva = new Browser();
     await liva.call("start", { person: person("Liva") });
@@ -258,21 +271,25 @@ describe("sending", () => {
     expect(both.map((r) => r.status)).toEqual([200, 200]);
   });
 
-  it("takes only media types that belong to the kind, and no text larger than a text can be", async () => {
+  it("takes only the three kinds, and no text larger than a text can be", async () => {
     const round = (await liva.round()).id;
-    const begin = (about: object) => liva.call("begin", { round, about: { kind: "video", mime: "video/mp4", bytes: 5000, seconds: 20, scheme: "demo-unlocked", ...about } });
-    for (const mime of ["video/mp4\nx-a: b", "video/mp4x", "text/plain", "audio/mp4", "x video/mp4"]) expect(await begin({ mime }), mime).toMatchObject({ status: 400 });
-    expect(await begin({ mime: "video/mp4;codecs=avc1.42E01F,opus" })).toMatchObject({ status: 200 });
-    expect(await begin({ kind: "text", mime: "text/plain", bytes: 1024 * 1024 })).toMatchObject({ status: 413 });
+    const begin = (about: object) => liva.call("begin", { round, about: { kind: "video", bytes: 5000, seconds: 20, ...about } });
+    for (const kind of ["image", "toString", "", null, "video/mp4"]) expect(await begin({ kind }), String(kind)).toMatchObject({ status: 400 });
+    expect(await begin({})).toMatchObject({ status: 200 });
+    expect(await begin({ kind: "text", bytes: 1024 * 1024 })).toMatchObject({ status: 413 });
   });
 
-  it("refuses more than was announced, more than 80 MB and a text over the limit", async () => {
+  it("refuses more than was announced, more than 80 MB and anything that is not locked", async () => {
     const { ref, bytes } = await liva.begin("Præcis så langt og ikke længere");
     expect((await liva.send(ref, new Uint8Array(bytes.byteLength + 1))).status).toBe(413);
     const round = (await liva.round()).id;
-    const about = { kind: "video", mime: "video/mp4", bytes: 80 * 1024 * 1024 + 1, seconds: 20, scheme: "demo-unlocked" };
+    const about = { kind: "video", bytes: 80 * 1024 * 1024 + LOCK_ROOM + 1, seconds: 20 };
     expect(await liva.call("begin", { round, about })).toMatchObject({ status: 413 });
-    expect(await liva.answer("x".repeat(2001))).toMatchObject({ reason: "too-long" });
+    expect(await liva.send((await liva.begin(LIVA)).ref, new TextEncoder().encode(LIVA))).toMatchObject({ text: '{"reason":"not-locked"}' });
+    const open = await liva.begin("Låst, men nøglen er med");
+    await liva.send(open.ref, open.bytes);
+    expect(await liva.call("finish", { ref: open.ref, grants: { host: "AGE-SECRET-KEY-PQ-1" } })).toMatchObject({ reason: "not-locked" });
+    expect(await liva.call("return-link", { bundle: '{"me":"nøglen"}' })).toMatchObject({ reason: "not-locked" });
     // the answer from before still counts
     expect((await liva.read("mine")).text).toBe(LIVA);
   });
@@ -373,7 +390,7 @@ describe("what is over is deleted, not hidden", () => {
 
   it("clears an upload nobody finished", async () => {
     const { ref, bytes } = await liva.begin("Et svar, der aldrig bliver sendt færdigt");
-    await liva.send(ref, bytes.slice(0, 5));
+    await liva.send(ref, bytes.slice(0, 30));
     expect(store.count).toBe(2);
     now += TIMES.sendGrace;
     await service.sweep();

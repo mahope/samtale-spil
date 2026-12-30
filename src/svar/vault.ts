@@ -1,31 +1,12 @@
 /**
- * The one place that knows how an answer is locked and where its bytes lie. The key model is not chosen
- * yet, so everything else goes through these two interfaces and never looks inside an answer.
- *
- * An AnswerLock can run in the browser (keys with the two people), on the server (key with us) or both:
- * the bytes pass the browser's lock, travel, pass the server's lock and are stored. Every stored answer
- * carries its lock's scheme, so answers locked in different ways can live side by side.
+ * Where the locked answers lie. They are locked in the browser (client/age.ts), and the server has no key:
+ * it can only see that something looks like a locked file, and refuses everything else.
  */
-import type { AnswerKind } from "./core/limits.ts";
 
-export interface AnswerInfo {
-  ref: string;
-  kind: AnswerKind;
-  /** Media type of the open answer, e.g. "video/mp4" */
-  mime: string;
-}
-
-export interface AnswerLock {
-  /** Stored with every answer and never reused for another way of locking */
-  readonly scheme: string;
-  /**
-   * What the lock keeps out. Texts on the screen may promise no more than this:
-   * "nothing", "stolen-storage" (somebody with a copy of the files) or "us" (whoever runs the server).
-   */
-  readonly protectsAgainst: "nothing" | "stolen-storage" | "us";
-  seal(open: Blob, info: AnswerInfo): Promise<Blob>;
-  unseal(sealed: Blob, info: AnswerInfo): Promise<Blob>;
-}
+/** Every file in the age format begins with this line (age-encryption.org/v1) */
+export const AGE_HEADER = "age-encryption.org/v1\n";
+/** Small locked things travel in JSON as text, in the same format's text form */
+export const AGE_TEXT_BEGIN = "-----BEGIN AGE ENCRYPTED FILE-----";
 
 export interface AnswerStore {
   create(ref: string): Promise<void>;
@@ -35,17 +16,6 @@ export interface AnswerStore {
   read(ref: string): Promise<Blob>;
   remove(ref: string): Promise<void>;
 }
-
-/**
- * No lock at all, for the test version with made-up people and made-up answers. The server refuses it
- * outside demo mode (service.ts), and the page shows a banner that says so.
- */
-export const demoLock: AnswerLock = {
-  scheme: "demo-unlocked",
-  protectsAgainst: "nothing",
-  seal: async (blob) => blob,
-  unseal: async (blob) => blob,
-};
 
 export class WrongOffset extends Error {
   constructor(readonly size: number) {

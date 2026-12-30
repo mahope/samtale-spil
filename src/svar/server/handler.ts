@@ -7,7 +7,9 @@
 import { Refused, type Reason, type SvarService } from "./service.ts";
 
 export const API = "/api/svar/";
-const JSON_LIMIT = 16 * 1024;
+const JSON_LIMIT = 64 * 1024;
+/** "let-in" brings a new locked key for every answer the two have: at most ninety rounds */
+const LET_IN_LIMIT = 1024 * 1024;
 /** One piece of an answer. nginx in front needs client_max_body_size above this */
 export const PIECE_BYTES = 1024 * 1024;
 
@@ -29,21 +31,29 @@ interface Call {
 
 const CALLS: Record<string, (call: Call) => Promise<object | void>> = {
   start: ({ service, session, body }) => service.start(session, body.person as never, { replace: body.replace, questionId: body.questionId as string | undefined }),
-  invite: ({ service, session }) => service.invite(session),
+  invite: ({ service, session, body }) => service.invite(session, body.card),
   peek: ({ service, session, body }) => service.peek(session, body.invitation),
   question: ({ service, body }) => service.question(body.invitation),
-  join: ({ service, session, body }) => service.join(session, body.invitation, body.person as never, body.replace),
+  join: ({ service, session, body }) => service.join(session, body.invitation, body.person as never, body.card, body.replace),
+  card: ({ service, session }) => service.card(session),
   begin: ({ service, session, body }) => service.begin(session, body.round, body.about as never),
-  finish: ({ service, session, body }) => service.finish(session, body.ref),
+  finish: ({ service, session, body }) => service.finish(session, body.ref, body.grants),
   cancel: ({ service, session, body }) => service.cancel(session, body.ref),
   state: ({ service, session }) => service.state(session),
-  confirm: ({ service, session, body }) => service.confirm(session, body.round),
+  key: ({ service, session, body }) => service.key(session, body.round, body.whose),
+  confirm: ({ service, session, body }) => service.confirm(session, body.round, body.grant),
   reject: ({ service, session, body }) => service.reject(session, body.round),
   remove: ({ service, session, body }) => service.remove(session, body.round),
   stop: ({ service, session }) => service.stop(session),
   daily: ({ service, session }) => service.daily(session),
-  "return-link": ({ service, session }) => service.makeReturnLink(session),
+  "return-link": ({ service, session, body }) => service.makeReturnLink(session, body.bundle),
+  "keep-bundle": ({ service, session, body }) => service.keepBundle(session, body.bundle),
   "use-return-link": ({ service, session, body }) => service.useReturnLink(session, body.returnLink, body.replace),
+  "reopen-link": ({ service, session, body }) => service.makeReopenLink(session, body.card),
+  "peek-reopen": ({ service, body }) => service.peekReopen(body.reopenLink),
+  "ask-reopen": ({ service, session, body }) => service.askReopen(session, body.reopenLink, body.card, body.replace),
+  "let-in": ({ service, session, body }) => service.letIn(session, body.grants),
+  "refuse-reopen": ({ service, session }) => service.refuseReopen(session),
 };
 
 export interface HandlerOptions {
@@ -109,15 +119,14 @@ export function createHandler(service: SvarService, { origin, log = () => {} }: 
       }
       let body: unknown;
       try {
-        body = JSON.parse(new TextDecoder().decode(await readBody(request, JSON_LIMIT)) || "{}");
+        body = JSON.parse(new TextDecoder().decode(await readBody(request, name === "let-in" ? LET_IN_LIMIT : JSON_LIMIT)) || "{}");
       } catch (error) {
         throw error instanceof Refused ? error : new Refused("bad-request");
       }
       if (!body || typeof body !== "object") throw new Refused("bad-request");
       if (name === "answer") {
         const { round, whose } = body as Body;
-        const answer = await service.read(session, round, whose);
-        return reply(200, answer.bytes, { "content-type": answer.mime, "x-svar-scheme": answer.scheme });
+        return reply(200, await service.read(session, round, whose), { "content-type": "application/octet-stream" });
       }
       const result = (await CALLS[name]({ service, session, body: body as Body })) ?? {};
       if ("session" in result) {

@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { SvarApp } from "@/svar/screens/SvarApp";
-import { demoLock } from "@/svar/vault";
 
 type Reply = object | { refuse: string };
 /** What the made-up server answers, by the name of the call. Everything else is refused */
@@ -43,7 +42,7 @@ afterEach(() => {
 
 const open = (hash = "") => {
   history.replaceState(null, "", `/${hash}`);
-  render(<SvarApp lock={demoLock} demo />);
+  render(<SvarApp demo />);
 };
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 const count = (name: string) => calls.filter((c) => c.name === name).length;

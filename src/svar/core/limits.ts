@@ -5,14 +5,18 @@ export const MEDIA_LIMITS = {
 } as const;
 export const MAX_BYTES = 80 * 1024 * 1024;
 export const TEXT_LIMITS = { min: 20, max: 2000 } as const;
-/** 2,000 of the longest emoji, with room for what a lock adds */
+/** 2,000 of the longest emoji, with room for what the lock adds. The server cannot count the characters */
 export const MAX_TEXT_BYTES = 96 * 1024;
+/** The most a lock adds to an answer: a header of a few thousand bytes and 16 for each 64 kB */
+export const LOCK_ROOM = 64 * 1024;
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 export const TIMES = {
   /** An invitation link works this long */
   invitation: 72 * HOUR,
+  /** The link that lets somebody back in works this long, and so does their question to be let in */
+  reopen: 72 * HOUR,
   /** A round takes answers this long */
   answerWindow: 7 * DAY,
   /** The host has this long to say yes. Then the guest's answer is deleted */
