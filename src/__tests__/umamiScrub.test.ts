@@ -53,16 +53,16 @@ describe("umamiBeforeSend", () => {
 });
 
 /** Made up. An invitation to answer apart looks like this, and stands after # */
-const SECRET = "sv_i_bWFkZS11cC1pbi1hLXRlc3Qtb25seQ";
+const INVITATION = "sv_i_bWFkZS11cC1pbi1hLXRlc3Qtb25seQ";
 
 describe("invitation links", () => {
   it("never reach the statistics, whichever field they are in", () => {
     const p = load(web)("event", {
-      url: `https://snakkespil.dk/i/${SECRET}/?ref=${SECRET}#${SECRET}`,
-      referrer: `https://svar.snakkespil.dk/${SECRET}?x=${SECRET}`,
-      title: `Svar ${SECRET}`,
+      url: `https://snakkespil.dk/i/${INVITATION}/?ref=${INVITATION}#${INVITATION}`,
+      referrer: `https://svar.snakkespil.dk/${INVITATION}?x=${INVITATION}`,
+      title: `Svar ${INVITATION}`,
       name: "Outbound Link: Click",
-      data: { url: `https://svar.snakkespil.dk/#${SECRET}`, kort: "nytaar-3", antal: 4, encoded: encodeURIComponent(`https://svar.snakkespil.dk/#${SECRET}`) },
+      data: { url: `https://svar.snakkespil.dk/#${INVITATION}`, kort: "nytaar-3", antal: 4, encoded: encodeURIComponent(`https://svar.snakkespil.dk/#${INVITATION}`) },
     }) as Payload;
     expect(JSON.stringify(p)).not.toContain("sv_");
     expect(p.data).toMatchObject({ kort: "nytaar-3", antal: 4 });
@@ -93,8 +93,8 @@ describe("invitation links", () => {
   }
 
   it("are cut from a click on a link to another address", () => {
-    expect(click(`https://svar.snakkespil.dk/?kode=hemmelig#${SECRET}`)).toEqual([["Outbound Link: Click", { url: "https://svar.snakkespil.dk/" }]]);
-    expect(click(`https://svar.snakkespil.dk/${SECRET}/`)[0][1].url).not.toContain("sv_");
+    expect(click(`https://svar.snakkespil.dk/?kode=hemmelig#${INVITATION}`)).toEqual([["Outbound Link: Click", { url: "https://svar.snakkespil.dk/" }]]);
+    expect(click(`https://svar.snakkespil.dk/${INVITATION}/`)[0][1].url).not.toContain("sv_");
   });
 
   it("are cut from a click on a file, also on our own address", () => {
