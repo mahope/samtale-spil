@@ -26,9 +26,15 @@ class Device {
   cookie = "";
   shelf = new Map<string, string>();
   async at<T>(work: () => Promise<T>): Promise<T> {
-    page = this;
-    vi.stubGlobal("localStorage", { getItem: (key: string) => this.shelf.get(key) ?? null, setItem: (key: string, value: string) => void this.shelf.set(key, value) });
-    return work();
+    use(this);
+    localStorage.clear();
+    for (const [key, value] of this.shelf) localStorage.setItem(key, value);
+    try {
+      return await work();
+    } finally {
+      const saved = localStorage.getItem("svar-noegler");
+      if (saved) this.shelf.set("svar-noegler", saved);
+    }
   }
   state = () => this.at(() => api.state());
   read = (whose: "mine" | "theirs", n = 0) => this.at(async () => {
@@ -45,6 +51,8 @@ class Device {
     await talk.confirm(state, state.rounds[0].id);
   });
 }
+
+const use = (device: Device) => (page = device);
 
 let liva: Device;
 let emil: Device;

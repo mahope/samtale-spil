@@ -25,7 +25,8 @@ let held: string | null = null;
 export function readKeys(talk: string): Keys | null {
   let saved = held;
   try {
-    saved = localStorage.getItem(SHELF) ?? held;
+    // What was cleared from the storage is gone, also when the page remembers it
+    saved ??= localStorage.getItem(SHELF);
   } catch {
     // Storage is closed
   }
@@ -34,10 +35,11 @@ export function readKeys(talk: string): Keys | null {
 }
 
 export function storeKeys(keys: Keys) {
-  held = JSON.stringify(keys);
+  const saved = JSON.stringify(keys);
   try {
-    localStorage.setItem(SHELF, held);
+    localStorage.setItem(SHELF, saved);
+    held = null;
   } catch {
-    // Storage is closed or full
+    held = saved;
   }
 }
