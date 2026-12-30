@@ -88,8 +88,17 @@ describe("a return link", () => {
   const LINK = "#sv_r_made-up-for-a-test";
 
   it("that is already used leads to the table for the person who is in", async () => {
+    server["use-return-link"] = () => ({ refuse: "already-in" });
+    open(LINK);
+    await screen.findByRole("heading", { name: "Det første spørgsmål?" });
+    expect(location.hash).toBe("");
+  });
+
+  it("that is somebody else's or too old says so, and does not show another conversation as if it were the one", async () => {
     server["use-return-link"] = () => ({ refuse: "bad-link" });
     open(LINK);
+    await screen.findByRole("heading", { name: "Linket kan ikke bruges" });
+    press("Gå til forsiden");
     await screen.findByRole("heading", { name: "Det første spørgsmål?" });
     expect(location.hash).toBe("");
   });
@@ -113,7 +122,7 @@ describe("an invitation in a browser that is already in use", () => {
 
   it("tells the host that the link is their own, and offers no form", async () => {
     server.state = () => state({ seat: "host", me: "Liva", partner: null });
-    server.peek = () => ({ host: "Liva", expired: false, own: true });
+    server.peek = () => ({ host: "Liva", expired: false, place: "host" });
     open(LINK);
     await screen.findByRole("heading", { name: "Det er dit eget link" });
     expect(screen.queryByRole("button", { name: "Se spørgsmålet" })).toBeNull();
@@ -122,7 +131,7 @@ describe("an invitation in a browser that is already in use", () => {
   });
 
   it("warns before another conversation is lost, and only then goes on", async () => {
-    server.peek = () => ({ host: "Bo", expired: false, own: false });
+    server.peek = () => ({ host: "Bo", expired: false, place: null });
     server.question = () => ({ text: "Hvad ser du lige nu?" });
     server.join = (body) => (body.replace ? {} : { refuse: "would-replace" });
     open(LINK);
@@ -139,5 +148,63 @@ describe("an invitation in a browser that is already in use", () => {
     await screen.findByRole("button", { name: "Svar med video" });
     expect(calls.find((c) => c.name === "join")!.body.replace).toBe(true);
     expect(count("join")).toBe(1);
+  });
+});
+
+describe("two links in one browser", () => {
+  const LINK = "#sv_i_made-up-for-a-test";
+  /** Emil pressed his way in with Bo's link and has not answered */
+  const withBo = () => state({ seat: "answering", partner: "Bo", words: null, rounds: [round("r7", "Bos spørgsmål?", { mine: null, canAnswer: true, theirs: null, locked: "answer-first" })] });
+
+  it("shows the one whose link is open, not the one that was begun", async () => {
+    server.state = withBo;
+    server.peek = () => ({ host: "Liva", expired: false, place: null });
+    open(LINK);
+    await screen.findByRole("heading", { name: /Liva har svaret/ });
+    expect(screen.queryByText("Bos spørgsmål?")).toBeNull();
+  });
+
+  it("goes on with the one that was begun when it is the same link, says who gets the answer and sends the link along", async () => {
+    server.state = withBo;
+    server.peek = () => ({ host: "Bo", expired: false, place: "answering" });
+    server.begin = () => ({ refuse: "wrong-link" });
+    open(LINK);
+    await screen.findByText("Hvordan vil du svare Bo?");
+    press("Skriv dit svar");
+    fireEvent.change(await screen.findByLabelText("Dit svar"), { target: { value: "Et svar, der er langt nok til Bo" } });
+    press("Send til Bo");
+    await screen.findByText(/hører ikke til/);
+    expect(calls.find((c) => c.name === "begin")!.body.invitation).toBe(LINK.slice(1));
+  });
+
+  it("asks for the link when the page is opened without it, so nobody answers the wrong person", async () => {
+    server.state = withBo;
+    open();
+    await screen.findByRole("heading", { name: "Åbn linket fra Bo igen" });
+    expect(screen.queryByRole("button", { name: "Skriv dit svar" })).toBeNull();
+    press("Begynd selv en snak");
+    await screen.findByRole("heading", { name: /Svar på det samme/ });
+  });
+
+  it("does not show another conversation when the link was used by somebody else", async () => {
+    server.peek = () => ({ refuse: "link-used" });
+    open(LINK);
+    await screen.findByRole("heading", { name: "Linket kan ikke bruges" });
+  });
+
+  it("does not guess when it cannot see whether there is a conversation here already", async () => {
+    server.state = () => ({ refuse: "server-error" });
+    server.peek = () => ({ host: "Bo", expired: false, place: null });
+    open(LINK);
+    await screen.findByRole("heading", { name: "Linket kan ikke bruges" });
+  });
+});
+
+describe("a login that leads nowhere", () => {
+  it.each(["bad-link", "link-used"])("%s: opens the first page and says why", async (reason) => {
+    server.state = () => ({ refuse: reason });
+    open();
+    await screen.findByRole("heading", { name: /Svar på det samme/ });
+    expect(screen.getByRole("alert").textContent).toMatch(/^Linket/);
   });
 });
