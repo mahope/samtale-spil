@@ -99,7 +99,8 @@ export async function send(state: StateView, round: string, draft: Draft, option
     [seat]: await sealNote(grant, { publicKey: await publicKey(keys.me) }),
     ...(keys.partner && { [other(seat)]: await sealNote(grant, { publicKey: keys.partner }) }),
   };
-  await sendAnswer(round, draft, sealed, grants, options);
+  // The server gets its part of the link and not the code
+  await sendAnswer(round, draft, sealed, grants, { ...options, invitation: options.invitation && split(options.invitation)[0] });
 }
 
 async function grantFor(state: StateView, keys: Keys, round: string, whose: "mine" | "theirs"): Promise<Grant> {

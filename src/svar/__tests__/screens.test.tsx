@@ -2,6 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { SvarApp } from "@/svar/screens/SvarApp";
 
+/** The lock itself is tried in keys.test.ts. Here a locked note is only its own text */
+vi.mock("@/svar/client/age", () => ({
+  newCode: () => "c".repeat(43),
+  newKey: async () => "nøgle",
+  publicKey: async () => "offentlig",
+  sealNote: async (note: object) => JSON.stringify(note),
+  openNote: async (sealed: string) => JSON.parse(sealed),
+  sealAnswer: async () => ({ key: "k", size: 1, stream: new Blob(["x"]).stream?.() ?? { getReader: () => ({ cancel: async () => {} }) } }),
+  openAnswer: async (stream: unknown) => stream,
+}));
+const CARD = JSON.stringify({ seat: "host", publicKey: "offentlig" });
+const code = "x".repeat(86);
+
 type Reply = object | { refuse: string };
 /** What the made-up server answers, by the name of the call. Everything else is refused */
 let server: Record<string, (body: Record<string, unknown>) => Reply>;
@@ -20,10 +33,11 @@ const round = (id: string, text: string, more: object = {}) => ({
   waitingForYes: false,
   ...more,
 });
-const state = (more: object = {}) => ({ seat: "guest", me: "Emil", partner: "Liva", words: "blå gynge", rounds: [round("r1", "Det første spørgsmål?")], ...more });
+const state = (more: object = {}) => ({ talk: "t1", reopening: null, seat: "guest", me: "Emil", partner: "Liva", words: "blå gynge", rounds: [round("r1", "Det første spørgsmål?")], ...more });
 
 beforeEach(() => {
   calls = [];
+  localStorage.setItem("svar-noegler", JSON.stringify({ talk: "t1", me: "nøgle", partner: "offentlig" }));
   server = { state: () => state() };
   vi.stubGlobal("fetch", async (path: string, init: { body: string }) => {
     const name = path.split("/").pop()!;
@@ -115,11 +129,20 @@ describe("a browser that cannot make a format everyone can play", () => {
 });
 
 describe("a return link", () => {
-  const LINK = "#sv_r_made-up-for-a-test";
+  const LINK = `#sv_r_${code}`;
 
   it("that is already used leads to the table for the person who is in", async () => {
+    server["use-return-link"] = () => ({ refuse: "already-in" });
+    open(LINK);
+    await screen.findByRole("heading", { name: "Det første spørgsmål?" });
+    expect(location.hash).toBe("");
+  });
+
+  it("that is somebody else's or too old says so, and does not show another conversation as if it were the one", async () => {
     server["use-return-link"] = () => ({ refuse: "bad-link" });
     open(LINK);
+    await screen.findByRole("heading", { name: "Linket kan ikke bruges" });
+    press("Gå til forsiden");
     await screen.findByRole("heading", { name: "Det første spørgsmål?" });
     expect(location.hash).toBe("");
   });
@@ -128,7 +151,7 @@ describe("a return link", () => {
     server["use-return-link"] = (body) => {
       if (!body.replace) return { refuse: "would-replace" };
       server.state = () => state({ partner: "Bo", rounds: [round("r9", "Bos spørgsmål?")] });
-      return {};
+      return { bundle: JSON.stringify({ talk: "t1", me: "nøgle", partner: "offentlig" }) };
     };
     open(LINK);
     await screen.findByRole("heading", { name: /allerede en snak/ });
@@ -139,11 +162,11 @@ describe("a return link", () => {
 });
 
 describe("an invitation in a browser that is already in use", () => {
-  const LINK = "#sv_i_made-up-for-a-test";
+  const LINK = `#sv_i_${code}`;
 
   it("tells the host that the link is their own, and offers no form", async () => {
     server.state = () => state({ seat: "host", me: "Liva", partner: null });
-    server.peek = () => ({ host: "Liva", expired: false, own: true });
+    server.peek = () => ({ host: "Liva", expired: false, place: "host" });
     open(LINK);
     await screen.findByRole("heading", { name: "Det er dit eget link" });
     expect(screen.queryByRole("button", { name: "Se spørgsmålet" })).toBeNull();
@@ -152,7 +175,7 @@ describe("an invitation in a browser that is already in use", () => {
   });
 
   it("warns before another conversation is lost, and only then goes on", async () => {
-    server.peek = () => ({ host: "Bo", expired: false, own: false });
+    server.peek = () => ({ host: "Bo", expired: false, place: null, card: CARD });
     server.question = () => ({ text: "Hvad ser du lige nu?" });
     server.join = (body) => (body.replace ? {} : { refuse: "would-replace" });
     open(LINK);
@@ -169,5 +192,117 @@ describe("an invitation in a browser that is already in use", () => {
     await screen.findByRole("button", { name: "Svar med video" });
     expect(calls.find((c) => c.name === "join")!.body.replace).toBe(true);
     expect(count("join")).toBe(1);
+  });
+});
+
+describe("two links in one browser", () => {
+  const LINK = `#sv_i_${code}`;
+  /** Emil pressed his way in with Bo's link and has not answered */
+  const withBo = () => state({ seat: "answering", partner: "Bo", words: null, rounds: [round("r7", "Bos spørgsmål?", { mine: null, canAnswer: true, theirs: null, locked: "answer-first" })] });
+
+  it("shows the one whose link is open, not the one that was begun", async () => {
+    server.state = withBo;
+    server.peek = () => ({ host: "Liva", expired: false, place: null });
+    open(LINK);
+    await screen.findByRole("heading", { name: /Liva har svaret/ });
+    expect(screen.queryByText("Bos spørgsmål?")).toBeNull();
+  });
+
+  it("goes on with the one that was begun when it is the same link, says who gets the answer and sends the link along", async () => {
+    server.state = withBo;
+    server.peek = () => ({ host: "Bo", expired: false, place: "answering" });
+    server.begin = () => ({ refuse: "wrong-link" });
+    open(LINK);
+    await screen.findByText("Hvordan vil du svare Bo?");
+    press("Skriv dit svar");
+    fireEvent.change(await screen.findByLabelText("Dit svar"), { target: { value: "Et svar, der er langt nok til Bo" } });
+    press("Send til Bo");
+    await screen.findByText(/hører ikke til/);
+    expect(calls.find((c) => c.name === "begin")!.body.invitation).toBe(LINK.slice(1, 49));
+  });
+
+  it("asks for the link when the page is opened without it, so nobody answers the wrong person", async () => {
+    server.state = withBo;
+    open();
+    await screen.findByRole("heading", { name: "Åbn linket fra Bo igen" });
+    expect(screen.queryByRole("button", { name: "Skriv dit svar" })).toBeNull();
+    press("Begynd selv en snak");
+    await screen.findByRole("heading", { name: /Svar på det samme/ });
+  });
+
+  it("asks for the link again when a guest has deleted their answer", async () => {
+    server.state = () => state({ rounds: [round("r7", "Bos spørgsmål?", { theirs: null, locked: "not-confirmed" })], partner: "Bo" });
+    server.remove = () => {
+      server.state = withBo;
+      return {};
+    };
+    open();
+    await screen.findByRole("heading", { name: "Bos spørgsmål?" });
+    press("Slet mit svar");
+    press("Slet svaret");
+    await screen.findByRole("heading", { name: "Åbn linket fra Bo igen" });
+  });
+
+  it("does not show another conversation when the link was used by somebody else", async () => {
+    server.peek = () => ({ refuse: "link-used" });
+    open(LINK);
+    await screen.findByRole("heading", { name: "Linket kan ikke bruges" });
+  });
+
+  it("does not guess when it cannot see whether there is a conversation here already", async () => {
+    server.state = () => ({ refuse: "server-error" });
+    server.peek = () => ({ host: "Bo", expired: false, place: null, card: CARD });
+    open(LINK);
+    await screen.findByRole("heading", { name: "Linket kan ikke bruges" });
+  });
+});
+
+describe("a login that leads nowhere", () => {
+  it.each(["bad-link", "link-used"])("%s: opens the first page and says why", async (reason) => {
+    server.state = () => ({ refuse: reason });
+    open();
+    await screen.findByRole("heading", { name: /Svar på det samme/ });
+    expect(screen.getByRole("alert").textContent).toMatch(/^Linket/);
+  });
+});
+
+describe("keys that are gone", () => {
+  it("says so before anybody presses a card, and offers no answers", async () => {
+    localStorage.clear();
+    server.state = () => state({ talk: "t-other" });
+    open();
+    await screen.findByRole("heading", { name: "Nøglen til jeres svar er ikke her længere" });
+    expect(screen.getByText(/Luk Emil ind igen/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Vend/ })).toBeNull();
+  });
+
+  it("lets the other person ask, and asks this one with the two words", async () => {
+    server.state = () => state({ reopening: { asker: { words: "rød kande", card: CARD } } });
+    server.key = (body) => ({ grant: JSON.stringify({ round: "r1", from: body.whose === "mine" ? "guest" : "host", mime: "text/plain", key: "k" }) });
+    server["let-in"] = () => {
+      server.state = () => state();
+      return {};
+    };
+    open();
+    await screen.findByRole("heading", { name: "Liva beder om at komme ind igen" });
+    expect(screen.getByText("rød kande")).toBeTruthy();
+    press("Ja, luk Liva ind");
+    await screen.findByRole("button", { name: "Luk Liva ind igen" });
+    expect((calls.find((c) => c.name === "let-in")!.body.grants as object[]).length).toBe(2);
+  });
+
+  it("tells the one who waits what the other person will ask", async () => {
+    const LINK = `#sv_g_${code}`;
+    server["peek-reopen"] = () => ({ partner: "Liva", me: "Emil", card: CARD });
+    server["ask-reopen"] = () => {
+      server.state = () => state({ seat: "asking", words: "gul trappe", rounds: [] });
+      return {};
+    };
+    open(LINK);
+    await screen.findByRole("heading", { name: "Liva vil lukke dig ind igen, Emil" });
+    press("Bed om at komme ind");
+    await screen.findByRole("heading", { name: "Vent på, at Liva siger ja" });
+    expect(screen.getByText("gul trappe")).toBeTruthy();
+    expect(location.hash).toBe("");
   });
 });

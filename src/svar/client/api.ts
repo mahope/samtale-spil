@@ -48,7 +48,7 @@ export const api = {
   state: () => call<StateView>("state"),
   start: (person: Person, replace = false) => call("start", { person, replace }),
   invite: (card: string) => call<{ invitation: string; expiresAt: number }>("invite", { card }),
-  peek: (invitation: string) => call<{ host: string; expired: boolean; own: boolean; card: string }>("peek", { invitation }),
+  peek: (invitation: string) => call<{ host: string; expired: boolean; place: "host" | "guest" | "answering" | null; card: string }>("peek", { invitation }),
   question: (invitation: string) => call<{ text: string }>("question", { invitation }),
   join: (invitation: string, person: Person, card: string, replace: boolean) => call("join", { invitation, person, card, replace }),
   card: () => call<{ card: string }>("card"),
@@ -86,6 +86,8 @@ export interface SendOptions {
   onWaiting?: (waiting: boolean) => void;
   signal?: AbortSignal;
   patience?: number;
+  /** The link in front of a guest. The server refuses when the login belongs to another */
+  invitation?: string;
 }
 
 /** The next half megabyte or so of the locked answer, or null at the end */
@@ -112,7 +114,7 @@ async function nextPiece(reader: ReadableStreamDefaultReader<Uint8Array>): Promi
  * Sends one locked answer in pieces. Goes on by itself when the net comes back; "sent" means the server has it all.
  * Only the piece on its way is held, so a long video does not fill the phone's memory.
  */
-export async function sendAnswer(round: string, draft: Pick<Draft, "kind" | "seconds">, sealed: Sealed, grants: Grants, { onProgress, onWaiting = () => {}, signal, patience = 10 }: SendOptions) {
+export async function sendAnswer(round: string, draft: Pick<Draft, "kind" | "seconds">, sealed: Sealed, grants: Grants, { onProgress, onWaiting = () => {}, signal, patience = 10, invitation }: SendOptions) {
   /** Tries again after a lost connection, with longer and longer waits. A refusal is final */
   const steady = async <T>(attempt: () => Promise<T>): Promise<T> => {
     for (let n = 0; ; n++) {
@@ -129,7 +131,7 @@ export async function sendAnswer(round: string, draft: Pick<Draft, "kind" | "sec
   };
 
   const about = { kind: draft.kind, seconds: draft.seconds, bytes: sealed.size };
-  const { ref } = await steady(() => call<{ ref: string }>("begin", { round, about }));
+  const { ref } = await steady(() => call<{ ref: string }>("begin", { round, about, invitation }));
   const reader = sealed.stream.getReader();
   let at = 0;
   try {

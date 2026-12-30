@@ -76,8 +76,8 @@ export const closesAt = (round: Round) => round.startedAt + TIMES.answerWindow;
 export const expiresAt = (round: Round) => round.startedAt + TIMES.keep;
 export const isExpired = (round: Round, now: number) => now >= expiresAt(round);
 const hasAnswered = (round: Round, seat: Seat) => round.answers[seat]?.state === "arrived";
-/** The guest answered and the host never said yes: the answer goes (server/service.ts, sweep) */
-export const waitedTooLong = (round: Round, now: number) => !round.confirmed && hasAnswered(round, "guest") && now >= round.answers.guest!.arrivedAt! + TIMES.sayYes;
+/** The guest answered and the host never said yes: the answer goes (server/service.ts, sweep). After a stop each keeps their own */
+export const waitedTooLong = (round: Round, now: number) => !round.confirmed && !round.stopped && hasAnswered(round, "guest") && now >= round.answers.guest!.arrivedAt! + TIMES.sayYes;
 const anyoneLooked = (round: Round) => Boolean(round.answers.host?.opened || round.answers.guest?.opened);
 
 /** Why this person may not have the other's answer, or null when they may. The only place that decides it */

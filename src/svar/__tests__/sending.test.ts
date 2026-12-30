@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api, readAnswer, sendAnswer, type Draft } from "@/svar/client/api";
+import { api, type Draft, type SendOptions } from "@/svar/client/api";
+import * as talk from "@/svar/client/talk";
 import { createHandler } from "@/svar/server/handler";
 import { SvarService } from "@/svar/server/service";
-import { demoLock, MemoryStore, type AnswerLock } from "@/svar/vault";
+import { MemoryStore } from "@/svar/vault";
 
 const ORIGIN = "https://svar.example.test";
 let store: MemoryStore;
@@ -13,7 +14,7 @@ let calls: string[];
 
 beforeEach(async () => {
   store = new MemoryStore();
-  const service = new SvarService({ store, lock: demoLock, demo: true, questions: [{ id: "q", text: "Hvad hører du nu?" }] });
+  const service = new SvarService({ store, questions: [{ id: "q", text: "Hvad hører du nu?" }] });
   const handle = createHandler(service, { origin: ORIGIN });
   let cookie = "";
   net = () => {};
@@ -40,6 +41,7 @@ afterEach(() => {
 
 const bytes = crypto.getRandomValues(new Uint8Array(65_536));
 const video = (size: number): Draft => ({ kind: "video", mime: "video/mp4", seconds: 20, blob: new Blob([...Array(Math.ceil(size / bytes.length)).fill(bytes)]).slice(0, size, "video/mp4") });
+const sendAnswer = async (round: string, draft: Draft, options: SendOptions) => talk.send(await api.state(), round, draft, options);
 const round = async () => (await api.state()).rounds[0];
 
 async function finish<T>(work: Promise<T>) {
@@ -56,16 +58,17 @@ describe("sending an answer", () => {
     const progress: number[] = [];
     const waited: boolean[] = [];
     const target = (await round()).id;
+    const here = await api.state();
     let n = 0;
     net = () => {
       n++;
       if (n % 3 === 0) throw new TypeError("Failed to fetch");
       return n % 4 === 0;
     };
-    await finish(sendAnswer(target, draft, demoLock, { onProgress: (p) => progress.push(p), onWaiting: (w) => waited.push(w) }));
+    await finish(talk.send(here, target, draft, { onProgress: (p) => progress.push(p), onWaiting: (w) => waited.push(w) }));
     net = () => {};
     expect((await round()).mine).toEqual({ kind: "video", canReplace: true });
-    const back = await readAnswer(target, "mine", "video", demoLock);
+    const back = await talk.read(await api.state(), target, "mine");
     expect(back.type).toBe("video/mp4");
     expect(Buffer.compare(Buffer.from(await back.arrayBuffer()), Buffer.from(await draft.blob.arrayBuffer()))).toBe(0);
     expect(progress.at(-1)).toBe(1);
@@ -78,7 +81,7 @@ describe("sending an answer", () => {
     net = (call) => {
       if (call === "send") throw new TypeError("Failed to fetch");
     };
-    await expect(finish(sendAnswer(target, video(100_000), demoLock, { onProgress: () => {}, patience: 3 }))).rejects.toMatchObject({ reason: "offline" });
+    await expect(finish(sendAnswer(target, video(100_000), { onProgress: () => {}, patience: 3 }))).rejects.toMatchObject({ reason: "offline" });
     net = () => {};
     expect((await round()).mine).toBeNull();
   });
@@ -97,18 +100,7 @@ describe("sending an answer", () => {
   it("does not try again after a refusal", async () => {
     const target = (await round()).id;
     calls = [];
-    await expect(finish(sendAnswer(target, { ...video(1000), seconds: 1 }, demoLock, { onProgress: () => {} }))).rejects.toMatchObject({ reason: "too-short" });
-    expect(calls).toEqual(["begin"]);
-  });
-
-  it("goes through the lock both ways, and the server only holds what the lock made", async () => {
-    // Not a cipher: it only shows that nothing gets past the interface
-    const flip = async (blob: Blob) => new Blob([new Uint8Array(await blob.arrayBuffer()).map((b) => b ^ 255)]);
-    const lock: AnswerLock = { scheme: "test-flip", protectsAgainst: "nothing", seal: flip, unseal: flip };
-    const target = (await round()).id;
-    const text = "Naboens trompet hver aften";
-    await sendAnswer(target, { kind: "text", mime: "text/plain", seconds: 0, blob: new Blob([text]) }, lock, { onProgress: () => {} });
-    expect(await (await readAnswer(target, "mine", "text", demoLock)).text()).not.toBe(text);
-    expect(await (await readAnswer(target, "mine", "text", lock)).text()).toBe(text);
+    await expect(finish(sendAnswer(target, { ...video(1000), seconds: 1 }, { onProgress: () => {} }))).rejects.toMatchObject({ reason: "too-short" });
+    expect(calls).toEqual(["state", "begin"]);
   });
 });

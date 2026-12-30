@@ -35,6 +35,8 @@ let addresses: string[];
 class Browser {
   cookie = "";
   seen: string[] = [];
+  /** The invitation in the address of the page */
+  link: string | undefined;
 
   async raw(call: string, body: BodyInit, headers: Record<string, string> = {}) {
     const url = `${ORIGIN}${API}${call}`;
@@ -48,7 +50,8 @@ class Browser {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async call(name: string, body: object = {}): Promise<any> {
+  async call(name: string, body: { invitation?: string; [key: string]: unknown } = {}): Promise<any> {
+    if (name === "join") this.link = body.invitation;
     const { status, text } = await this.raw(name, JSON.stringify({ ...ALONG[name], ...body }));
     return { status, ...JSON.parse(text) };
   }
@@ -60,7 +63,7 @@ class Browser {
   async begin(text: string, n = 0) {
     const bytes = new TextEncoder().encode(AGE_HEADER + text);
     const about = { kind: "text", bytes: bytes.byteLength, seconds: 0 };
-    return { bytes, ...(await this.call("begin", { round: (await this.round(n)).id, about })) };
+    return { bytes, ...(await this.call("begin", { round: (await this.round(n)).id, about, invitation: this.link })) };
   }
 
   send(ref: string, bytes: Uint8Array, offset = 0) {
@@ -155,9 +158,39 @@ describe("the server keeps the rule, not the screen", () => {
 
 describe("the link", () => {
   it("shows a name first, then the question, and is not used up by looking", async () => {
-    expect(await emil.call("peek", { invitation })).toEqual({ status: 200, host: "Liva", expired: false, own: false, card: note("Livas kort") });
+    expect(await emil.call("peek", { invitation })).toEqual({ status: 200, host: "Liva", expired: false, place: null, card: note("Livas kort") });
     expect(await emil.call("question", { invitation })).toMatchObject({ text: QUESTIONS[0].text });
     expect(await emil.call("peek", { invitation })).toMatchObject({ status: 200 });
+  });
+
+  it("takes the answer to the one whose link is open, and to nobody else", async () => {
+    const bo = new Browser();
+    await bo.call("start", { person: person("Bo") });
+    await bo.answer("Bos svar er også langt nok her");
+    const fromBo = (await bo.call("invite")).invitation;
+    // Emil presses his way in with Bo's link, answers nothing and opens Liva's
+    await emil.call("join", { invitation: fromBo, person: person("Emil") });
+    expect(await emil.call("peek", { invitation: fromBo })).toMatchObject({ host: "Bo", place: "answering" });
+    expect(await emil.call("peek", { invitation })).toMatchObject({ host: "Liva", place: null });
+    emil.link = invitation;
+    expect(await emil.begin(EMIL)).toMatchObject({ status: 409, reason: "wrong-link" });
+    emil.link = undefined;
+    expect(await emil.begin(EMIL)).toMatchObject({ status: 409, reason: "wrong-link" });
+    expect(store.count).toBe(2);
+    // Nothing is given up, so Liva's link takes him to Liva without a question
+    expect(await emil.call("join", { invitation, person: person("Emil") })).toMatchObject({ status: 200 });
+    expect(await emil.answer(EMIL)).toMatchObject({ status: 200 });
+    expect((await liva.call("state")).partner).toBe("Emil");
+    expect((await bo.call("state")).partner).toBeNull();
+  });
+
+  it("knows the people it belongs to when it is used, and only them", async () => {
+    await joinAndAnswer();
+    expect(await emil.call("peek", { invitation })).toMatchObject({ place: "guest" });
+    expect(await liva.call("peek", { invitation })).toMatchObject({ place: "host" });
+    const bo = new Browser();
+    await bo.call("start", { person: person("Bo") });
+    expect(await bo.call("peek", { invitation })).toMatchObject({ status: 410, reason: "link-used" });
   });
 
   it("belongs to the first whole answer, also when two finish at the same moment", async () => {
@@ -320,7 +353,7 @@ describe("finding back", () => {
 
   it("does not give up a place in one browser for another without being told to", async () => {
     // Liva tries her own link
-    expect(await liva.call("peek", { invitation })).toMatchObject({ own: true });
+    expect(await liva.call("peek", { invitation })).toMatchObject({ place: "host" });
     expect(await liva.call("join", { invitation, person: person("Liva") })).toMatchObject({ status: 409, reason: "own-link" });
     expect(await liva.call("join", { invitation, person: person("Liva"), replace: true })).toMatchObject({ reason: "own-link" });
     expect((await liva.call("state")).seat).toBe("host");
@@ -347,6 +380,11 @@ describe("finding back", () => {
     expect((await phone.read("mine")).text).toBe(LIVA);
     expect((await liva.call("state")).status).toBe(401);
     expect((await new Browser().call("use-return-link", { returnLink })).status).toBe(404);
+    // Pressed again where it was used, and in a browser that sits somewhere else
+    expect(await phone.call("use-return-link", { returnLink })).toMatchObject({ reason: "already-in" });
+    const bo = new Browser();
+    await bo.call("start", { person: person("Bo") });
+    expect(await bo.call("use-return-link", { returnLink })).toMatchObject({ reason: "bad-link" });
   });
 });
 
@@ -361,6 +399,16 @@ describe("what is over is deleted, not hidden", () => {
     expect(store.count).toBe(1);
     expect((await emil.call("state")).status).toBe(401);
     expect(await liva.call("state")).toMatchObject({ partner: null });
+  });
+
+  it("lets both keep their own answer when one of them stops before the yes", async () => {
+    await joinAndAnswer();
+    await emil.call("stop");
+    now += 8 * 86_400_000;
+    await service.sweep();
+    expect((await emil.read("mine")).text).toBe(EMIL);
+    expect((await liva.read("mine")).text).toBe(LIVA);
+    expect((await liva.read("theirs")).status).toBe(403);
   });
 
   it("deletes everything about a round after ninety days, on its own", async () => {
