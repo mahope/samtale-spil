@@ -6,6 +6,9 @@ import { configure } from '@testing-library/react';
 configure({ asyncUtilTimeout: 5000 });
 import { vi, beforeEach } from 'vitest';
 
+// Tests of server code run in the "node" environment, which has no window
+const window = globalThis.window ?? globalThis;
+
 // Mock localStorage
 const localStorageMock = (() => {
   let store: Record<string, string> = {};
