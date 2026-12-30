@@ -18,6 +18,9 @@ const FORMATS: Record<MediaKind, string[]> = {
   audio: ["audio/mp4;codecs=mp4a.40.2"],
 };
 
+/** What the browser says it really made. One that names nothing else than MP4 cannot be told apart, and passes */
+export const isPlayable = (type: string) => /^(video|audio)\/mp4\b/.test(type) && (/codecs="?([^"]*)/.exec(type)?.[1] ?? "").split(",").every((codec) => /^\s*(avc1\..*|mp4a\.40\..*|)$/i.test(codec));
+
 export const chooseFormat = (kind: MediaKind, supported: (type: string) => boolean) => FORMATS[kind].find(supported) ?? null;
 
 /** Can this browser record something the other person can play? Asked before the choice is offered */
@@ -214,6 +217,8 @@ export class Recorder {
       this.release();
       if (dropped) return;
       if (dead) return this.set({ phase: "blocked", why: "failed" });
+      // It said yes to one format and made another: better here than on the other person's phone
+      if (!isPlayable(media.mimeType || mimeType)) return this.set({ phase: "blocked", why: "format" });
       const mime = (media.mimeType || mimeType).split(";")[0];
       const take = { blob: new Blob(pieces, { type: mime }), mime, seconds: length };
       this.set(length < MEDIA_LIMITS[this.kind].minSeconds || !take.blob.size ? { phase: "too-short", stoppedBy } : { phase: "review", take, stoppedBy });

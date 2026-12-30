@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { AnswerKind } from "@/svar/core/limits";
 import { api, CallFailed, type CallProblem } from "@/svar/client/api";
 import * as talk from "@/svar/client/talk";
@@ -35,7 +35,7 @@ const address = (secret: string) => `${location.origin}${location.pathname}#${se
 /** A login that leads nowhere is the same as none. Everything else, like no net, is not an answer */
 const NOBODY: CallProblem[] = ["no-session", "bad-link", "link-used"];
 const whoIsHere = () =>
-  api.state().catch((error) => {
+  api.state().then((state) => (state.replaced ? null : state), (error) => {
     if (NOBODY.includes(reasonOf(error))) return null;
     throw error;
   });
@@ -196,6 +196,7 @@ export function SvarApp({ demo }: { demo: boolean }) {
         </Table>
       );
     case "table":
+      if (view.state.replaced) return <Replaced {...{ demo, problem, act }} state={view.state} again={() => setView({ name: "start" })} />;
       if (view.state.seat === "asking") return <Asking {...{ demo, problem, refresh }} state={view.state} />;
       return <TwoAtTheTable {...{ demo, problem, act, refresh }} state={view.state} invitation={view.invitation} />;
   }
@@ -282,7 +283,7 @@ function Invited({ demo, problem, host, invitation, onJoin }: { demo: boolean; p
       <div className="svar-over">
         <CardBack owner="host" className="svar-over-kort" />
         <p>
-          Svar, så åbner {host}s, når {host} har sagt ja til, at det er dig. Du behøver ingen app.
+          Svar, så åbner {host}s, når I har ringet sammen og sammenlignet tre tal. Du behøver ingen app.
         </p>
       </div>
       <Problem problem={problem ?? failed} />
@@ -317,7 +318,9 @@ function Reopen({ link, partner, me, demo, done }: { link: string; partner: stri
   const ask = (replace: boolean) => talk.askReopen(link, replace).then(done, (error) => setProblem(reasonOf(error)));
   return (
     <Table heading={`${partner} vil lukke dig ind igen, ${me}`} demo={demo}>
-      <p className="svar-tekst">Du får en ny nøgle i den her browser. {partner} skal sige ja, og så lukkes den gamle browser ude.</p>
+      <p className="svar-tekst">
+        Du får en ny nøgle i den her browser. Ring til {partner}, så I kan sammenligne tre tal. Der går mindst et døgn, før {partner} kan lukke dig ind, så ingen kan tage din plads, uden at du kan nå at sige nej fra den gamle browser.
+      </p>
       <p className="svar-tekst">Svar, du selv har sendt, og som {partner} ikke kan åbne endnu, kan du ikke se igen.</p>
       <Problem problem={problem === "would-replace" ? null : problem} />
       {problem === "would-replace" ? (
@@ -333,16 +336,96 @@ function Reopen({ link, partner, me, demo, done }: { link: string; partner: stri
 
 function Asking({ state, demo, problem, refresh }: { state: StateView; demo: boolean; problem: CallProblem | null; refresh: () => Promise<void> }) {
   useLookAgain(true, refresh);
+  const { code, problem: wrong } = useCode(state, true);
   return (
-    <Table heading={`Vent på, at ${state.partner} siger ja`} demo={demo}>
-      <Problem problem={problem} />
+    <Table heading={`Vent på, at ${state.partner} lukker dig ind`} demo={demo}>
+      <Problem problem={problem ?? wrong} />
       <div className="svar-kort svar-hvem">
-        <p>
-          Når {state.partner} spørger, står der de her to ord hos dig: <strong className="svar-ord">{state.words}</strong>
-        </p>
-        <p>Lad siden stå åben, eller kom tilbage til den i den samme browser.</p>
+        {code ? <Numbers code={code} partner={state.partner!} /> : !wrong && <p>Ring til {state.partner}, og bed {state.partner} åbne siden. Så kommer der tre tal her, som I skal sammenligne.</p>}
+        <p>{state.partner} kan lukke dig ind fra {when(state.taking!.from)}. Kom tilbage til siden i den samme browser.</p>
       </div>
     </Table>
+  );
+}
+
+/** Somebody was let in, in place of this browser. Perhaps it was not them */
+function Replaced({ state, demo, problem, act, again }: { state: StateView; demo: boolean; problem: CallProblem | null; act: TableProps["act"]; again: () => void }) {
+  return (
+    <Table heading="Din plads er flyttet til en anden browser" demo={demo}>
+      <p className="svar-tekst">{state.partner} har lukket dig ind igen et andet sted, så du kan ikke se svarene her mere.</p>
+      <p className="svar-tekst">Var det ikke dig, så ring til {state.partner}. Du kan stadig slette dine svar og stoppe forbindelsen herfra.</p>
+      <Problem problem={problem} />
+      <Sure label="Slet mine svar, og stop" question={`Dine svar slettes hos os, og du og ${state.partner} kan ikke se hinandens svar mere. Har nogen gemt en kopi, kan vi ikke slette den. Det kan ikke gøres om.`} yes="Slet og stop" onYes={() => act(() => api.leave())} />
+      <button type="button" className="svar-stille" onClick={again}>
+        Begynd en ny snak
+      </button>
+    </Table>
+  );
+}
+
+// ---- is it the right person? ----
+
+const when = (time: number) => new Date(time).toLocaleString("da-DK", { weekday: "long", hour: "2-digit", minute: "2-digit" });
+
+/** The three numbers of this browser. Null until the other person's browser has done its part */
+function useCode(state: StateView, on: boolean) {
+  const [found, setFound] = useState<{ code: string | null; problem: CallProblem | null }>({ code: null, problem: null });
+  useEffect(() => {
+    if (!on) return;
+    let current = true;
+    talk.compare(state).then(
+      (code) => current && setFound({ code, problem: null }),
+      (error) => current && setFound({ code: null, problem: reasonOf(error) })
+    );
+    return () => {
+      current = false;
+    };
+  }, [state, on]);
+  return found;
+}
+
+function Numbers({ code, partner }: { code: string; partner: string }) {
+  return (
+    <>
+      <p>
+        Ring til {partner}, eller mød {partner}. Skriv ikke, for en anden kan have overtaget kontoen. Læs tallene op for hinanden:
+      </p>
+      <strong className="svar-ord">{code}</strong>
+    </>
+  );
+}
+
+/** The question both answer before anything is locked to the other person. "from": the yes has to wait until then */
+function SameNumbers({ state, heading, yes, onYes, from, no, children }: { state: StateView; heading: string; yes: string; onYes: (code: string) => Promise<void>; from?: number | null; no: ReactNode; children?: ReactNode }) {
+  const [talked, setTalked] = useState(false);
+  const { code, problem } = useCode(state, true);
+  const partner = state.partner!;
+  return (
+    <div className="svar-kort svar-hvem">
+      <h2>{heading}</h2>
+      {children}
+      <Problem problem={problem} />
+      {code ? (
+        <>
+          <Numbers code={code} partner={partner} />
+          <label className="svar-radio">
+            <input type="checkbox" checked={talked} onChange={(event) => setTalked(event.target.checked)} />
+            Vi har talt sammen, og jeg er sikker på, at det var {partner}.
+          </label>
+          {from && <p>Du kan lukke {partner} ind fra {when(from)}. Indtil da kan {partner} sige nej fra sin gamle browser.</p>}
+        </>
+      ) : (
+        !problem && <p>Tallene kommer her, når {partner} har åbnet siden.</p>
+      )}
+      <div className="svar-valg">
+        {code && (
+          <button type="button" className="svar-knap" disabled={!talked || Boolean(from)} onClick={() => onYes(code)}>
+            {yes}
+          </button>
+        )}
+        {no}
+      </div>
+    </div>
   );
 }
 
@@ -381,7 +464,7 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
 
   // Only while waiting for the other person, and only when somebody is looking
   const waiting = !answering && round.locked !== null && round.locked !== "stopped" && round.locked !== "expired";
-  useLookAgain(waiting || (!answering && state.reopening?.asker === null), refresh);
+  useLookAgain(waiting || (!answering && Boolean(state.reopening || state.taking)), refresh);
 
   if (answering) {
     return (
@@ -404,9 +487,10 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
 
   const me: Owner = state.seat === "host" ? "host" : "guest";
   const them: Owner = me === "host" ? "guest" : "host";
-  const open = round.theirs !== null;
-  // A question to the host comes before the cards: nothing opens until it is answered
-  const asksForYes = state.seat === "host" && round.waitingForYes;
+  const mustCompare = talk.mustCompare(state);
+  const open = round.theirs !== null && !mustCompare;
+  // The question about who it is comes before the cards: nothing opens until it is answered
+  const asksForYes = round.waitingForYes || mustCompare;
   const next = <Next {...{ state, round, act }} showNewest={() => setPicked(null)} answerAgain={() => setAnswering(round.mine!.kind)} />;
   return (
     <Table
@@ -419,7 +503,7 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
           {round.mine && (
             <Sure label="Slet mit svar" question={open ? "Dit svar slettes hos os, og du kan ikke se det andet svar mere. Har den anden gemt en kopi, kan vi ikke slette den." : "Dit svar forsvinder."} yes="Slet svaret" onYes={() => act(() => api.remove(round.id))} />
           )}
-          {partner && state.rounds.some((r) => r.theirs) && !state.reopening?.asker && <ReopenLink state={state} />}
+          {partner && state.rounds.some((r) => r.theirs) && !state.reopening?.asker && !mustCompare && <ReopenLink state={state} />}
           {partner && state.seat !== "answering" && round.locked !== "stopped" && (
             <Sure label="Stop forbindelsen" question={`Du og ${partner} kan ikke se hinandens svar mere. Det kan ikke gøres om.`} yes="Stop forbindelsen" onYes={() => act(() => api.stop())} />
           )}
@@ -438,19 +522,33 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
       )}
       <Problem problem={problem} />
       {state.reopening?.asker && (
-        <div className="svar-kort svar-hvem">
-          <h2>{partner} beder om at komme ind igen</h2>
-          <p>
-            Ring til {partner}, eller mød {partner}. Skriv ikke, for en anden kan have overtaget kontoen. Spørg, om der står de samme to ord på den anden skærm: <strong className="svar-ord">{state.reopening.asker.words}</strong>
-          </p>
-          <div className="svar-valg">
-            <button type="button" className="svar-knap" onClick={() => act(() => talk.letIn(state))}>
-              Ja, luk {partner} ind
-            </button>
+        <SameNumbers
+          state={state}
+          heading={`Nogen beder om at komme ind som ${partner}`}
+          yes={`Ja, luk ${partner} ind`}
+          onYes={(code) => act(() => talk.letIn(state, code))}
+          from={state.reopening.asker.ready ? null : state.reopening.asker.from}
+          no={
             <button type="button" className="svar-knap svar-knap-hvid" onClick={() => act(() => api.refuseReopen())}>
               Nej, luk linket
             </button>
-          </div>
+          }
+        />
+      )}
+      {state.taking && (
+        <div className="svar-kort svar-hvem" role="alert">
+          <h2>Er det dig, der vil ind et andet sted?</h2>
+          <p>
+            Nogen beder {partner} om at overtage din plads i en anden browser. Det kan ske fra {when(state.taking.from)}. Er det ikke dig, så sig nej nu, og ring til {partner}.
+          </p>
+          <button type="button" className="svar-knap" onClick={() => act(() => api.refuseReopen())}>
+            Nej, det er ikke mig
+          </button>
+        </div>
+      )}
+      {state.refused && (
+        <div className="svar-kort svar-hvem" role="alert">
+          <p>Der er sagt nej fra {partner}s egen browser: Det var ikke {partner}, der bad om at komme ind. Ring til {partner}. Du kan lave et nyt link om en uge.</p>
         </div>
       )}
       {asksForYes && next}
@@ -460,7 +558,7 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
             <OpenCard key={`${round.id}-theirs`} round={round.id} whose="theirs" kind={round.theirs!.kind} name={partner!} owner={them} state={state} />
           ) : (
             <CardBack owner={them} className={round.otherHasAnswered ? "" : "svar-tom"}>
-              <p className="svar-ryg-tekst">{theirStatus(round, state)}</p>
+              <p className="svar-ryg-tekst">{mustCompare ? "Åbner, når I har sammenlignet tallene" : theirStatus(round, state)}</p>
             </CardBack>
           )}
         </section>
@@ -469,7 +567,7 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
             <OpenCard key={`${round.id}-mine-${round.mine.kind}`} round={round.id} whose="mine" kind={round.mine.kind} name="Dig" owner={me} state={state} />
           ) : (
             <div className="svar-plads">
-              {round.canAnswer ? (
+              {round.canAnswer && !mustCompare ? (
                 <>
                   <p>{partner ? `Hvordan vil du svare ${partner}?` : "Du svarer først. Hvordan vil du gøre det?"}</p>
                   <Ways pick={setAnswering} />
@@ -526,8 +624,8 @@ function theirStatus(round: RoundState, { partner, seat }: StateView): string {
   if (round.locked === "expired") return "Udløbet";
   if (!partner) return "Her ligger den andens svar";
   if (!round.otherHasAnswered) return `${partner} har ikke svaret endnu`;
-  if (seat === "host" && round.waitingForYes) return `${partner} har svaret`;
-  if (round.locked === "not-confirmed") return `Åbner, når ${partner} har sagt ja`;
+  if (round.waitingForYes && seat === "host") return `${partner} har svaret`;
+  if (round.locked === "not-confirmed") return "Åbner, når I begge har sagt ja";
   return `${partner} har svaret. Svar selv, så åbner det`;
 }
 
@@ -540,6 +638,29 @@ const NO_NEXT: Record<string, string> = {
 /** The one thing to do now, if there is one */
 function Next({ state, round, act, answerAgain, showNewest }: { state: StateView; round: RoundState; act: TableProps["act"]; answerAgain: () => void; showNewest: () => void }) {
   const [note, setNote] = useState("");
+  if (round.waitingForYes || talk.mustCompare(state)) {
+    const host = state.seat === "host";
+    return (
+      <SameNumbers
+        state={state}
+        heading={round.waitingForYes ? (host ? `Er det ${state.partner}, du sendte linket til?` : `Dit svar er sendt. Er det ${state.partner}, der får det?`) : `Er det ${state.partner}, der har lukket dig ind?`}
+        yes="Ja, tallene er ens"
+        onYes={(code) => act(() => talk.confirm(state, round.id, code))}
+        no={
+          !round.waitingForYes ? (
+            <Sure label="Nej, stop forbindelsen" question="I kan ikke se hinandens svar mere. Det kan ikke gøres om." yes="Stop forbindelsen" onYes={() => act(() => api.stop())} />
+          ) : host ? (
+            <Sure label="Nej, slet svaret" question="Svaret slettes, og den, der sendte det, kan ikke komme ind mere. Du kan lave et nyt link." yes="Slet det" onYes={() => act(() => talk.reject(state, round.id))} />
+          ) : (
+            <Sure label="Nej, slet mit svar" question="Dit svar slettes, og ingen har kunnet åbne det." yes="Slet det" onYes={() => act(() => api.remove(round.id))} />
+          )
+        }
+      >
+        {round.waitingForYes && <p>Ingen af jer kan åbne noget, før I begge har sagt ja. Er det ikke sket inden syv dage, slettes {host ? "det andet svar" : "dit svar"}.</p>}
+        {!host && round.waitingForYes && <p>Du kan kun finde dit svar igen i den her browser eller med dit returlink. Gem det nederst på siden.</p>}
+      </SameNumbers>
+    );
+  }
   if (!round.mine || round.locked === "stopped" || round.locked === "expired") return null;
   const again = round.mine.canReplace && (
     <button type="button" className="svar-knap svar-knap-hvid" onClick={answerAgain}>
@@ -547,35 +668,8 @@ function Next({ state, round, act, answerAgain, showNewest }: { state: StateView
     </button>
   );
 
-  if (state.seat === "host" && round.waitingForYes) {
-    return (
-      <div className="svar-kort svar-hvem">
-        <h2>Er det {state.partner}, du sendte linket til?</h2>
-        <p>
-          Ring, skriv ikke, for en anden kan have overtaget kontoen. Spørg, om der står de samme to ord på den anden skærm: <strong className="svar-ord">{state.words}</strong>
-        </p>
-        <div className="svar-valg">
-          <button type="button" className="svar-knap" onClick={() => act(() => talk.confirm(state, round.id))}>
-            Ja, åbn svarene
-          </button>
-          <Sure label="Nej, slet svaret" question="Svaret slettes, og den, der sendte det, kan ikke komme ind mere. Du kan lave et nyt link." yes="Slet det" onYes={() => act(() => api.reject(round.id))} />
-        </div>
-      </div>
-    );
-  }
   if (state.seat === "host" && !state.partner) return <><Invite state={state} />{again}</>;
-  if (round.locked === "not-confirmed") {
-    return (
-      <div className="svar-kort svar-hvem">
-        <h2>Dit svar er sendt</h2>
-        <p>
-          Hvis {state.partner} spørger, står der de her to ord hos dig: <strong className="svar-ord">{state.words}</strong>
-        </p>
-        <p>Siger {state.partner} ikke ja inden syv dage, bliver dit svar slettet.</p>
-        <p>Du kan kun finde dit svar igen i den her browser eller med dit returlink. Gem det nederst på siden.</p>
-      </div>
-    );
-  }
+  if (round.locked === "not-confirmed") return <WaitForYes state={state} />;
   if (round.locked) return <>{again}</>;
   return (
     <div className="svar-valg">
@@ -602,6 +696,23 @@ function Next({ state, round, act, answerAgain, showNewest }: { state: StateView
   );
 }
 
+/** This person has said yes. The other one may still be reading the numbers aloud */
+function WaitForYes({ state }: { state: StateView }) {
+  const { code, problem } = useCode(state, true);
+  return (
+    <div className="svar-kort svar-hvem">
+      <h2>{state.partner} skal også sige ja</h2>
+      <Problem problem={problem} />
+      {code && (
+        <p>
+          De her tal skal stå på begge skærme: <strong className="svar-ord">{code}</strong>
+        </p>
+      )}
+      <p>Så snart {state.partner} har sagt ja, åbner svarene.</p>
+    </div>
+  );
+}
+
 function Invite({ state }: { state: StateView }) {
   const [link, setLink] = useState("");
   const [note, setNote] = useState("");
@@ -617,7 +728,7 @@ function Invite({ state }: { state: StateView }) {
   return (
     <div className="svar-kort svar-hvem">
       <h2>Send et link til én person</h2>
-      <p>Linket virker i 72 timer. Den første, der svarer, får pladsen, og du skal sige ja, før noget åbner.</p>
+      <p>Linket virker i 72 timer. Den første, der svarer, får pladsen. Bagefter ringer I sammen og sammenligner tre tal, før noget åbner.</p>
       <Problem problem={problem} />
       {link ? <CopyLink link={link} label="Link til den anden" note={note} setNote={setNote} /> : (
         <button type="button" className="svar-knap" onClick={make}>
@@ -673,7 +784,7 @@ function ReopenLink({ state }: { state: StateView }) {
     return (
       <div className="svar-kort svar-hvem">
         <CopyLink link={link} label={`Link til ${state.partner}`} note={note} setNote={setNote} />
-        <p>Send det kun til {state.partner}. Det virker i 72 timer og til én person, og du skal sige ja, før noget åbner.</p>
+        <p>Send det kun til {state.partner}. Det virker i 72 timer og til én person. Ring sammen bagefter: I skal sammenligne tre tal, og der går mindst et døgn, før du kan sige ja.</p>
       </div>
     );
   }

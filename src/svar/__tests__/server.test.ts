@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { LOCK_ROOM, TIMES } from "@/svar/core/limits";
 import { API, createHandler } from "@/svar/server/handler";
+import { nameOf } from "@/svar/core/name";
 import { SvarService } from "@/svar/server/service";
 import { AGE_HEADER, AGE_TEXT_BEGIN, MemoryStore } from "@/svar/vault";
 
@@ -82,6 +83,18 @@ class Browser {
   }
 }
 
+/** One person's yes, about the card the other came with. The code itself is tried in keys.test.ts */
+const sayYes = async (who: Browser, about: string) => {
+  const round = (await who.round()).id;
+  const { answer } = await who.call("key", { round, whose: "mine" });
+  return who.call("confirm", { round, card: await nameOf(note(about)), answer });
+};
+const show = async () => liva.call("reveal", { card: await nameOf(note("Emils kort")), nonce: note("Livas tal") });
+const agree = async () => {
+  await show();
+  expect(await sayYes(liva, "Emils kort")).toMatchObject({ status: 200 });
+  expect(await sayYes(emil, "Livas kort")).toMatchObject({ status: 200 });
+};
 const person = (name: string) => ({ name, age: "18+" });
 let liva: Browser;
 let emil: Browser;
@@ -107,7 +120,7 @@ const joinAndAnswer = async () => {
 };
 
 describe("the server keeps the rule, not the screen", () => {
-  it("refuses the host's answer at every step until both have answered and the host has said yes", async () => {
+  it("refuses the host's answer at every step until both have answered and both have said yes", async () => {
     await emil.call("join", { invitation, person: person("Emil") });
     expect(await emil.read("theirs")).toMatchObject({ status: 403, text: '{"reason":"answer-first"}' });
 
@@ -120,20 +133,29 @@ describe("the server keeps the rule, not the screen", () => {
     await emil.call("finish", { ref });
     expect(await emil.read("theirs")).toMatchObject({ text: '{"reason":"not-confirmed"}' });
     expect(await liva.read("theirs")).toMatchObject({ text: '{"reason":"not-confirmed"}' });
-    expect(await emil.call("confirm", { round: (await emil.round()).id })).toMatchObject({ status: 403, reason: "not-host" });
+    // Nobody can say yes before there is a code to compare, or about somebody else
+    expect(await sayYes(emil, "Livas kort")).toMatchObject({ status: 403, reason: "compare-first" });
+    expect(await liva.call("reveal", { card: await nameOf(note("Bos kort")), nonce: note("Livas tal") })).toMatchObject({ reason: "someone-else" });
+    await show();
+    expect(await sayYes(liva, "Bos kort")).toMatchObject({ reason: "someone-else" });
+    expect(await emil.call("confirm", { round: (await emil.round()).id, card: await nameOf(note("Livas kort")), answer: "et ældre svar" })).toMatchObject({ reason: "answer-changed" });
+    // One yes opens nothing, for either of them
+    await sayYes(liva, "Emils kort");
+    expect(await emil.read("theirs")).toMatchObject({ text: '{"reason":"not-confirmed"}' });
+    expect(await liva.read("theirs")).toMatchObject({ text: '{"reason":"not-confirmed"}' });
 
     // Nothing the guest was sent so far contains the answer
     expect(emil.seen.join()).not.toContain(LIVA);
     expect(liva.seen.join()).not.toContain(EMIL);
 
-    await liva.call("confirm", { round: (await liva.round()).id });
+    await agree();
     expect((await emil.read("theirs")).text).toBe(LIVA);
     expect((await liva.read("theirs")).text).toBe(EMIL);
   });
 
   it("keeps a second question locked too, for two who know each other", async () => {
     await joinAndAnswer();
-    await liva.call("confirm", { round: (await liva.round()).id });
+    await agree();
     now += 86_400_000;
     expect(await emil.call("daily")).toMatchObject({ started: true });
     expect(await liva.call("daily")).toMatchObject({ started: false, reason: "already-today" });
@@ -258,7 +280,7 @@ describe("the link", () => {
   it("is open again when the guest deletes before the yes", async () => {
     await joinAndAnswer();
     await emil.call("remove", { round: (await emil.round()).id });
-    expect(await liva.call("state")).toMatchObject({ partner: null, words: null });
+    expect(await liva.call("state")).toMatchObject({ partner: null, card: null });
     expect((await liva.call("invite")).status).toBe(200);
   });
 
@@ -266,7 +288,7 @@ describe("the link", () => {
     await joinAndAnswer();
     const state = await liva.call("state");
     expect(state).toMatchObject({ partner: "Emil" });
-    expect(state.words).toMatch(/^\S+ \S+$/);
+    expect(state.card).toBe(note("Emils kort"));
     await liva.call("reject", { round: state.rounds[0].id });
     expect(store.count).toBe(1);
     expect((await emil.call("state")).status).toBe(401);
@@ -329,7 +351,7 @@ describe("sending", () => {
 
   it("deletes the bytes, for both", async () => {
     await joinAndAnswer();
-    await liva.call("confirm", { round: (await liva.round()).id });
+    await agree();
     await liva.call("remove", { round: (await liva.round()).id });
     expect(store.count).toBe(1);
     expect((await emil.read("theirs")).status).toBe(403);
@@ -393,6 +415,80 @@ describe("finding back", () => {
   });
 });
 
+describe("letting somebody in again", () => {
+  /** Liva makes a link, and "who" asks with it */
+  const ask = async (who: Browser) => {
+    const { reopenLink, reason } = await liva.call("reopen-link", { card: note("Livas nye kort") });
+    if (reason) return { reason };
+    await who.call("ask-reopen", { reopenLink, card: note("Nyt kort") });
+    await liva.call("reveal", { card: await nameOf(note("Nyt kort")), nonce: note("Livas tal") });
+    return {};
+  };
+  const letIn = async (card = "Nyt kort") => {
+    const { rounds } = await liva.call("state");
+    const grants = [];
+    for (const { id } of rounds) for (const whose of ["mine", "theirs"]) {
+      const { answer } = await liva.call("key", { round: id, whose });
+      grants.push({ round: id, from: whose === "mine" ? "host" : "guest", answer, grant: note("ny nøgle") });
+    }
+    return liva.call("let-in", { card: await nameOf(note(card)), grants });
+  };
+  const DAY = 86_400_000;
+  let stranger: Browser;
+  beforeEach(async () => {
+    await joinAndAnswer();
+    await agree();
+    stranger = new Browser();
+  });
+
+  it("takes a day, warns the person whose place it is, and is over when they say no", async () => {
+    await ask(stranger);
+    expect(await letIn()).toMatchObject({ reason: "wait" });
+    now += DAY - 1;
+    expect(await letIn()).toMatchObject({ reason: "wait" });
+    expect(await emil.call("state")).toMatchObject({ taking: { from: now + 1 }, reopening: null });
+    expect(await liva.call("state")).toMatchObject({ reopening: { asker: { ready: false } }, taking: null });
+    await emil.call("refuse-reopen");
+    now += 1;
+    expect((await letIn()).status).toBe(400);
+    expect((await stranger.call("state")).status).toBe(401);
+    expect(await emil.call("state")).toMatchObject({ seat: "guest", taking: null });
+    // Liva is told, and cannot just try again
+    expect(await liva.call("state")).toMatchObject({ refused: true });
+    expect(await ask(stranger)).toMatchObject({ reason: "owner-said-no" });
+    now += 7 * DAY;
+    expect(await liva.call("state")).not.toHaveProperty("refused");
+    expect(await ask(stranger)).toEqual({});
+  });
+
+  it("is about the card that was compared, and needs the code", async () => {
+    const { reopenLink } = await liva.call("reopen-link", { card: note("Livas nye kort") });
+    await stranger.call("ask-reopen", { reopenLink, card: note("Nyt kort") });
+    now += DAY;
+    expect(await letIn()).toMatchObject({ reason: "compare-first" });
+    expect(await letIn("Et andet kort")).toMatchObject({ reason: "someone-else" });
+  });
+
+  it("leaves the old browser able to delete and stop, and nothing else, also after a return link", async () => {
+    await ask(stranger);
+    now += DAY;
+    expect(await letIn()).toMatchObject({ status: 200 });
+    expect((await stranger.read("theirs")).text).toBe(LIVA);
+    const { returnLink } = await stranger.call("return-link");
+    const second = new Browser();
+    await second.call("use-return-link", { returnLink });
+    await second.call("arrived");
+    expect(await emil.call("state")).toMatchObject({ replaced: true, rounds: [], card: null });
+    const round = (await liva.round()).id;
+    for (const call of ["key", "begin", "return-link", "reopen-link", "refuse-reopen"]) expect(await emil.call(call, { round, whose: "mine" }), call).toMatchObject({ reason: "replaced" });
+    expect((await emil.raw("answer", JSON.stringify({ round, whose: "theirs" }))).text).toBe('{"reason":"replaced"}');
+    expect((await emil.call("leave")).status).toBe(200);
+    expect(store.count).toBe(1);
+    expect((await second.read("theirs")).text).toBe('{"reason":"stopped"}');
+    expect((await liva.read("mine")).text).toBe(LIVA);
+  });
+});
+
 describe("what is over is deleted, not hidden", () => {
   it("throws a guest's answer and access away after seven days without a yes", async () => {
     await joinAndAnswer();
@@ -418,7 +514,7 @@ describe("what is over is deleted, not hidden", () => {
 
   it("deletes everything about a round after ninety days, on its own", async () => {
     await joinAndAnswer();
-    await liva.call("confirm", { round: (await liva.round()).id });
+    await agree();
     now += 90 * 86_400_000 - 1;
     await service.sweep();
     expect(store.count).toBe(2);
@@ -431,7 +527,7 @@ describe("what is over is deleted, not hidden", () => {
 
   it("keeps a newer round when an old one runs out", async () => {
     await joinAndAnswer();
-    await liva.call("confirm", { round: (await liva.round()).id });
+    await agree();
     now += 86_400_000;
     await liva.call("daily");
     await liva.answer(LIVA, 1);
@@ -463,7 +559,7 @@ describe("nothing private in addresses or logs", () => {
     await emil.call("peek", { invitation });
     await emil.call("question", { invitation });
     await joinAndAnswer();
-    await liva.call("confirm", { round: (await liva.round()).id });
+    await agree();
     await emil.read("theirs");
     const { returnLink } = await emil.call("return-link");
     await new Browser().call("use-return-link", { returnLink });

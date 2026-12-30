@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { newKey, openAnswer, openNote, publicKey, sealAnswer, sealNote } from "@/svar/client/age";
 import { api, sendAnswer } from "@/svar/client/api";
 import { readKeys } from "@/svar/client/keyring";
+import { commitment, compareCode, newSigner, signature } from "@/svar/client/proof";
 import * as talk from "@/svar/client/talk";
 import { createHandler } from "@/svar/server/handler";
 import { SvarService, type StateView } from "@/svar/server/service";
@@ -46,9 +47,15 @@ class Device {
     const blob = new Blob([text], { type: "text/plain" });
     await talk.send(state, state.rounds[n].id, { kind: "text", mime: "text/plain", seconds: 0, blob }, { onProgress: () => {}, invitation });
   });
-  confirm = () => this.at(async () => {
+  /** The numbers on this person's screen */
+  code = () => this.at(async () => talk.compare(await api.state()));
+  confirm = (shown?: string) => this.at(async () => {
     const state = await api.state();
-    await talk.confirm(state, state.rounds[0].id);
+    await talk.confirm(state, state.rounds[0].id, shown ?? (await talk.compare(state))!);
+  });
+  letIn = () => this.at(async () => {
+    const state = await api.state();
+    await talk.letIn(state, (await talk.compare(state))!);
   });
 }
 
@@ -63,7 +70,7 @@ beforeEach(async () => {
   received = [];
   meddle = (_call, response) => response;
   store = new MemoryStore();
-  const service = new SvarService({ store, questions: [{ id: "q1", text: "Hvad hører du nu?" }, { id: "q2", text: "Hvad ser du nu?" }], now: () => now });
+  const service = new SvarService({ store, questions: [{ id: "q1", text: "Hvad hører du nu?" }, { id: "q2", text: "Hvad ser du nu?" }, { id: "q3", text: "Hvad smager du nu?" }], now: () => now });
   const handle = createHandler(service, { origin: ORIGIN });
   vi.stubGlobal("fetch", async (path: string, init: RequestInit) => {
     const headers = new Headers(init.headers);
@@ -83,11 +90,19 @@ beforeEach(async () => {
 });
 afterEach(() => void vi.unstubAllGlobals());
 
-const together = async () => {
+const answered = async () => {
   await emil.at(() => talk.join(link, { name: "Emil", age: "18+" }, false));
   await emil.answer(EMIL, 0, link);
-  await liva.confirm();
 };
+const together = async () => {
+  await answered();
+  // Liva's browser shows its part first, and then Emil's can work the numbers out
+  expect(await liva.code()).toMatch(/^\d{4} \d{4} \d{4}$/);
+  expect(await emil.code()).toBe(await liva.code());
+  await liva.confirm();
+  await emil.confirm();
+};
+const DAY = 86_400_000;
 const nextDay = async () => {
   now += 86_400_000;
   await liva.at(() => api.daily());
@@ -95,7 +110,7 @@ const nextDay = async () => {
 const keysOf = (device: Device) => device.at(async () => readKeys((await api.state()).talk)!);
 
 describe("the two can open the answers, and the server cannot", () => {
-  it("opens for both when both have answered and the host has said yes, also the day after", async () => {
+  it("opens for both when both have answered and said yes, also the day after", async () => {
     await together();
     expect(await liva.read("theirs")).toBe(EMIL);
     expect(await emil.read("theirs")).toBe(LIVA);
@@ -116,7 +131,7 @@ describe("the two can open the answers, and the server cannot", () => {
     const all = received.join("\n");
     const secrets = [LIVA, EMIL, link.slice(48), back.slice(48), again.slice(48), "AGE-SECRET-KEY", ...keys.map((k) => k.me)];
     // The public keys too: the server could lock an answer of its own with one
-    secrets.push("age1pq1", keys[0].partner!, keys[1].partner!);
+    secrets.push("age1pq1", ...keys.flatMap((k) => [k.signs, k.sign, k.partner!.publicKey, k.partner!.code]));
     expect(secrets.filter((s) => s.length < 7 || all.includes(s))).toEqual([]);
     // The check can fail: names are something the server does see
     expect(all).toContain("Emil");
@@ -127,17 +142,16 @@ describe("the two can open the answers, and the server cannot", () => {
   });
 
   it("does not take a public key from anybody who does not have the link", async () => {
-    await emil.at(() => talk.join(link, { name: "Emil", age: "18+" }, false));
-    await emil.answer(EMIL, 0, link);
+    await answered();
     // The server puts a card of its own in between
-    const own = await newKey();
-    const forged = await sealNote({ seat: "guest", publicKey: await publicKey(own) }, { code: "gættet" });
-    meddle = (call, response) => (call === "card" ? Response.json({ card: forged }) : response);
-    await expect(liva.confirm()).rejects.toMatchObject({ reason: "wrong-key" });
+    const card = { seat: "guest", publicKey: await publicKey(await newKey()), signs: (await newSigner()).signs, nonce: "n" };
+    const forged = await sealNote(card, { code: "gættet" });
+    const own = (await liva.at(() => api.peek(link.slice(0, 48)))).card;
     // or sends the host's own card back
-    const { card } = await liva.at(() => api.peek(link.slice(0, 48)));
-    meddle = (call, response) => (call === "card" ? Response.json({ card }) : response);
-    await expect(liva.confirm()).rejects.toMatchObject({ reason: "wrong-key" });
+    for (const instead of [forged, own]) {
+      meddle = async (call, response) => (call === "state" ? Response.json({ ...(await response.json()), card: instead }) : response);
+      await expect(liva.code()).rejects.toMatchObject({ reason: "wrong-key" });
+    }
     meddle = (_call, response) => response;
     expect((await liva.state()).rounds[0].waitingForYes).toBe(true);
   });
@@ -147,6 +161,237 @@ describe("the two can open the answers, and the server cannot", () => {
     const other = link.slice(0, 48) + "A".repeat(43);
     await expect(emil.at(() => talk.join(other, { name: "Emil", age: "18+" }, false))).rejects.toMatchObject({ reason: "wrong-key" });
     expect(emil.cookie).toBe("");
+  });
+});
+
+describe("the numbers the two read aloud", () => {
+  const person = (name: string) => ({ name, age: "18+" as const });
+  /** Somebody who has the link, and a conversation of their own to show Emil */
+  let mallory: Device;
+  beforeEach(() => void (mallory = new Device()));
+
+  it("are made of both people's keys and nonces, the conversation and nothing the server chose", async () => {
+    const hand = async (seat: "host" | "guest") => ({ seat, publicKey: await publicKey(await newKey()), signs: (await newSigner()).signs, nonce: "n" });
+    const [a, b, c] = [await hand("host"), await hand("guest"), await hand("guest")];
+    const code = await compareCode("t", a, b);
+    expect(code).toBe(await compareCode("t", { ...a }, { ...b }));
+    for (const n of code.split(" ").map(Number)) expect(n >= 1000 && n <= 9191).toBe(true);
+    const others = [await compareCode("u", a, b), await compareCode("t", a, c), await compareCode("t", { ...a, nonce: "m" }, b), await compareCode("t", a, { ...b, nonce: "m" }), await compareCode("t", { ...a, signs: c.signs }, b), await compareCode("t", { ...a, publicKey: c.publicKey }, b)];
+    expect(new Set([code, ...others]).size).toBe(7);
+    const bound = await commitment("t", a, "n");
+    expect(new Set([bound, await commitment("t", a, "m"), await commitment("u", a, "n"), await commitment("t", { ...a, publicKey: b.publicKey }, "n"), await commitment("t", { ...a, signs: b.signs }, "n")]).size).toBe(5);
+  });
+
+  it("are not the same when somebody changed the link on its way, and then neither answer can be opened", async () => {
+    // Mallory opens Liva's link as "Emil" and gives Emil a link of her own from "Liva"
+    await mallory.at(() => talk.join(link, person("Emil"), false));
+    await mallory.answer("Et opdigtet svar fra Mallory", 0, link);
+    const evil = new Device();
+    await evil.at(() => api.start(person("Liva")));
+    await evil.answer("Et opdigtet svar som Liva");
+    const swapped = await evil.at(async () => talk.invite(await api.state()));
+    await emil.at(() => talk.join(swapped, person("Emil"), false));
+    await emil.answer(EMIL, 0, swapped);
+
+    const [livas, theirs] = [await liva.code(), await mallory.code()];
+    const [evils, emils] = [await evil.code(), await emil.code()];
+    expect(livas).toBe(theirs);
+    expect(evils).toBe(emils);
+    expect(livas).not.toBe(emils);
+    // Mallory says yes in both, and still has no key: Liva and Emil have not said it
+    await mallory.confirm();
+    await evil.confirm();
+    await expect(mallory.read("theirs")).rejects.toMatchObject({ reason: "not-confirmed" });
+    await expect(evil.read("theirs")).rejects.toMatchObject({ reason: "not-confirmed" });
+    const files = received.join("\n");
+    expect(files).not.toContain(EMIL);
+  });
+
+  it("are shown to one person for each link, so trying again and again does not help", async () => {
+    await mallory.at(() => talk.join(link, person("Emil"), false));
+    await mallory.answer("Et opdigtet svar fra Mallory", 0, link);
+    const first = await liva.code();
+    expect(await mallory.code()).toBe(first);
+    // Not the numbers she hoped for: away with the answer, and in again with new keys
+    await mallory.at(async () => api.remove((await api.state()).rounds[0].id));
+    const again = new Device();
+    await again.at(() => talk.join(link, person("Emil"), false));
+    await again.answer("Et opdigtet svar fra Mallory", 0, link);
+    const before = received.length;
+    await expect(liva.code()).rejects.toMatchObject({ reason: "someone-else" });
+    await expect(liva.confirm(first!)).rejects.toMatchObject({ reason: "someone-else" });
+    expect(received).toHaveLength(before + 2);
+    expect(await again.code()).toBeNull();
+    // Liva says no and makes a new link, with a new nonce
+    await liva.at(async () => {
+      const state = await api.state();
+      await talk.reject(state, state.rounds[0].id);
+      link = await talk.invite(await api.state());
+    });
+    await together();
+    expect(await liva.read("theirs")).toBe(EMIL);
+    expect(await liva.code()).not.toBe(first);
+  });
+
+  it("stay the same for a guest who only takes the answer back and sends another", async () => {
+    await answered();
+    const code = await liva.code();
+    await liva.confirm();
+    await emil.at(async () => api.remove((await api.state()).rounds[0].id));
+    await emil.answer(NEXT, 0, link);
+    expect(await liva.code()).toBe(code);
+    expect(await emil.code()).toBe(code);
+    await liva.confirm();
+    await emil.confirm();
+    expect(await liva.read("theirs")).toBe(NEXT);
+    expect(await emil.read("theirs")).toBe(LIVA);
+  });
+
+  it("are not worked out when the nonce is another than the one that was promised", async () => {
+    await answered();
+    await liva.code();
+    const other = await sealNote({ nonce: "et tal, der passer bedre" }, { code: link.slice(48) });
+    meddle = async (call, response) => (call === "state" ? Response.json({ ...(await response.json()), opening: other }) : response);
+    await expect(emil.code()).rejects.toMatchObject({ reason: "wrong-key" });
+  });
+
+  it("count for the person whose numbers were on the screen, also when the server says somebody else is there", async () => {
+    await answered();
+    const shown = (await liva.code())!;
+    await expect(liva.confirm("1234 5678 9012")).rejects.toMatchObject({ reason: "someone-else" });
+    const card = { seat: "guest", publicKey: await publicKey(await newKey()), signs: (await newSigner()).signs, nonce: "n" };
+    const theirs = await sealNote(card, { code: link.slice(48) });
+    meddle = async (call, response) => (call === "state" ? Response.json({ ...(await response.json()), card: theirs }) : response);
+    await expect(liva.confirm(shown)).rejects.toMatchObject({ reason: "someone-else" });
+    meddle = (_call, response) => response;
+    await emil.code();
+    await liva.confirm(shown);
+    await emil.confirm();
+    // The code in the link is gone, and nobody can be put in Emil's place with it
+    expect((await keysOf(liva)).link).toBeUndefined();
+    meddle = async (call, response) => {
+      if (call !== "state") return response;
+      const state = await response.json();
+      return Response.json({ ...state, card: theirs, rounds: [{ ...state.rounds[0], waitingForYes: true }] });
+    };
+    await expect(liva.code()).rejects.toMatchObject({ reason: "someone-else" });
+    await expect(liva.confirm(shown)).rejects.toMatchObject({ reason: "someone-else" });
+  });
+
+  it("need a new link when the maker comes back in another browser, because an old copy of the keys could be used twice", async () => {
+    const back = await liva.at(() => talk.makeReturnLink());
+    const old = await liva.at(() => api.peekReturn(back.slice(0, 48)));
+    await answered();
+    await liva.code();
+    meddle = (call, response) => (call === "use-return-link" ? new Response(JSON.stringify(old), { headers: response.headers }) : response);
+    const phone = new Device();
+    await phone.at(() => talk.comeBack(back, false));
+    await expect(phone.code()).rejects.toMatchObject({ reason: "compare-lost" });
+  });
+
+  it("are not needed twice when the reply to a yes is lost", async () => {
+    await answered();
+    await liva.code();
+    await emil.code();
+    for (const who of [liva, emil]) {
+      meddle = (call, response) => {
+        if (call === "confirm") throw new Error("the net went away");
+        return response;
+      };
+      await expect(who.confirm()).rejects.toMatchObject({ reason: "offline" });
+      meddle = (_call, response) => response;
+      await who.at(async () => expect(talk.hasKeys(await api.state())).toBe(true));
+    }
+    expect(await liva.read("theirs")).toBe(EMIL);
+    expect(await emil.read("theirs")).toBe(LIVA);
+    await nextDay();
+    await liva.answer(NEXT, 1);
+    await emil.answer(EMIL, 1);
+    expect(await emil.read("theirs", 1)).toBe(NEXT);
+  });
+
+  it("leave no key behind when the yes never reached the server and became a no", async () => {
+    await answered();
+    const state = await liva.state();
+    const shown = (await liva.code())!;
+    // The request is lost, not the reply
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", async (path: string, init: RequestInit) => {
+      if (path.endsWith("confirm")) throw new TypeError("Failed to fetch");
+      return real(path, init);
+    });
+    await expect(liva.confirm(shown)).rejects.toMatchObject({ reason: "offline" });
+    vi.stubGlobal("fetch", real);
+    expect((await keysOf(liva)).partner).toBeUndefined();
+    await liva.at(() => talk.reject(state, state.rounds[0].id));
+    expect(await keysOf(liva)).not.toMatchObject({ link: expect.anything() });
+    link = await liva.at(async () => talk.invite(await api.state()));
+    await together();
+    expect(await emil.read("theirs")).toBe(LIVA);
+  });
+
+  it("run out: nobody can be asked for a new link for ever", async () => {
+    await liva.at(async () => {
+      for (let n = 1; n < 20; n++) await talk.invite(await api.state());
+      await expect(talk.invite(await api.state())).rejects.toMatchObject({ reason: "too-many-links" });
+    });
+  });
+
+  it("go with the answer they were said about, not with one that came in the meantime", async () => {
+    await answered();
+    await liva.code();
+    const key = await liva.at(async () => api.key((await api.state()).rounds[0].id, "mine"));
+    await liva.answer(NEXT);
+    meddle = (call, response) => (call === "key" ? Response.json(key) : response);
+    await expect(liva.confirm()).rejects.toMatchObject({ reason: "answer-changed" });
+  });
+});
+
+describe("who an answer is from, and what it says about itself", () => {
+  it("does not take an answer from somebody who knows the public key and has the server's help", async () => {
+    await together();
+    const state = await liva.state();
+    const { me } = await keysOf(liva);
+    const signer = await newSigner();
+    const grant = { talk: state.talk, round: state.rounds[0].id, question: state.rounds[0].question.text, from: "guest", kind: "text", size: 5, key: await newKey() };
+    const text = JSON.stringify(grant);
+    const forged = await sealNote({ text, by: await signature(text, signer.sign) }, { publicKey: await publicKey(me) });
+    meddle = (call, response) => (call === "key" ? Response.json({ grant: forged, answer: "a" }) : response);
+    await expect(liva.read("theirs")).rejects.toMatchObject({ reason: "wrong-key" });
+    // The same with Emil's own word on it is taken, so it was the signature that stopped it
+    const by = await signature(text, (await keysOf(emil)).sign);
+    const right = await sealNote({ text, by }, { publicKey: await publicKey(me) });
+    meddle = (call, response) => (call === "key" ? Response.json({ grant: right, answer: "a" }) : response);
+    await expect(liva.read("theirs")).rejects.toMatchObject({ reason: "changed" });
+  });
+
+  it("does not open as the answer to another question", async () => {
+    await together();
+    meddle = async (call, response) => {
+      if (call !== "state") return response;
+      const state = await response.json();
+      return Response.json({ ...state, rounds: state.rounds.map((r: object) => ({ ...r, question: { id: "q1", text: "Hvem holder du mest af?" } })) });
+    };
+    await expect(emil.read("theirs")).rejects.toMatchObject({ reason: "wrong-key" });
+  });
+
+  it("does not tell the server how long a text is, and gives it back as it was", async () => {
+    const sizes = [];
+    for (const text of ["Et kort svar, tyve tegn", "Et langt svar. ".repeat(130)]) {
+      await liva.answer(text);
+      sizes.push(JSON.parse(received.findLast((body) => body.includes('"about"'))!).about.bytes);
+      expect(await liva.read("mine")).toBe(text);
+    }
+    expect(sizes[0]).toBe(sizes[1]);
+  });
+
+  it("decides the type itself, so an answer cannot come as a page or a script", async () => {
+    await together();
+    const blob = await liva.at(async () => {
+      const state = await api.state();
+      return talk.read(state, state.rounds[0].id, "theirs");
+    });
+    expect(blob.type).toBe("text/plain");
   });
 });
 
@@ -266,7 +511,7 @@ describe("coming back with the code in the return link", () => {
 
   it("sees when the browser has lost its keys and kept its login", async () => {
     await together();
-    expect(talk.hasKeys(await emil.state())).toBe(true);
+    await emil.at(async () => expect(talk.hasKeys(await api.state())).toBe(true));
     emil.shelf.clear();
     await emil.at(async () => expect(talk.hasKeys(await api.state())).toBe(false));
     await expect(emil.read("theirs")).rejects.toMatchObject({ reason: "keys-missing" });
@@ -287,17 +532,28 @@ describe("coming back through the other person", () => {
     const { secret, waiting } = await ask(phone, liva);
     expect(waiting).toMatchObject({ seat: "asking", me: "Emil", partner: "Liva", rounds: [] });
     const seen: StateView = await liva.state();
-    expect(seen.reopening!.asker!.words).toBe(waiting.words);
+    expect(await phone.code()).toBeNull();
+    const code = await liva.code();
+    expect(await phone.code()).toBe(code);
+    await expect(liva.letIn()).rejects.toMatchObject({ reason: "wait" });
+    now += DAY;
     await expect(phone.at(() => api.key(seen.rounds[0].id, "mine"))).rejects.toMatchObject({ reason: "answer-first" });
     await expect(new Device().at(() => talk.askReopen(secret, false))).rejects.toMatchObject({ reason: "link-used" });
 
-    await liva.at(async () => talk.letIn(await api.state()));
+    await expect(liva.at(async () => talk.letIn(await api.state(), "1234 5678 9012"))).rejects.toMatchObject({ reason: "someone-else" });
+    await liva.letIn();
+    // Emil has to know that it was Liva: the link could have been anybody's
+    await phone.at(async () => expect(talk.mustCompare(await api.state())).toBe(true));
+    await expect(phone.read("theirs")).rejects.toMatchObject({ reason: "wrong-key" });
+    expect(await phone.code()).toBe(code);
+    await phone.confirm();
     expect(await phone.read("theirs")).toBe(LIVA);
     expect(await phone.read("mine")).toBe(EMIL);
     // The old browser and its return link are out
-    await expect(old.state()).rejects.toMatchObject({ reason: "no-session" });
+    expect(await old.state()).toMatchObject({ replaced: true, rounds: [] });
+    await expect(old.at(() => api.key(seen.rounds[0].id, "theirs"))).rejects.toMatchObject({ reason: "replaced" });
     // and what comes next is for the new keys
-    await nextDay();
+    await liva.at(() => api.daily());
     await liva.answer(NEXT, 1);
     await phone.answer(EMIL, 1);
     expect(await phone.read("theirs", 1)).toBe(NEXT);
@@ -310,7 +566,10 @@ describe("coming back through the other person", () => {
     await liva.answer(NEXT, 1);
     const phone = new Device();
     await ask(phone, emil);
-    await emil.at(async () => talk.letIn(await api.state()));
+    await emil.code();
+    now += DAY;
+    await emil.letIn();
+    await phone.confirm();
     expect(await phone.read("mine", 0)).toBe(LIVA);
     await expect(phone.read("mine", 1)).rejects.toMatchObject({ reason: "no-key" });
     // Emil still gets it when he has answered
@@ -320,8 +579,23 @@ describe("coming back through the other person", () => {
     // And Liva can help Emil afterwards, though one key is gone
     const second = new Device();
     await ask(second, phone);
-    await phone.at(async () => talk.letIn(await api.state()));
+    await phone.code();
+    now += DAY;
+    // The reply is lost on the way, and it is still Emil's new key that counts
+    meddle = (call, response) => {
+      if (call === "let-in") throw new Error("the net went away");
+      return response;
+    };
+    await expect(phone.letIn()).rejects.toMatchObject({ reason: "offline" });
+    meddle = (_call, response) => response;
+    await second.confirm();
     expect(await second.read("theirs", 0)).toBe(LIVA);
+    expect(await phone.read("theirs", 0)).toBe(EMIL);
+    await phone.at(() => api.daily());
+    await phone.answer(NEXT, 2);
+    await second.answer(EMIL, 2);
+    expect(await second.read("theirs", 2)).toBe(NEXT);
+    expect(await phone.read("theirs", 2)).toBe(EMIL);
   });
 
   it("closes the link on a no, on a stop and after 72 hours", async () => {
@@ -344,11 +618,12 @@ describe("coming back through the other person", () => {
   it("does not let in somebody the server made up", async () => {
     await together();
     await ask(new Device(), liva);
-    const forged = await sealNote({ seat: "guest", publicKey: await publicKey(await newKey()) }, { code: "gættet" });
+    const card = { seat: "guest", publicKey: await publicKey(await newKey()), signs: (await newSigner()).signs, nonce: "n" };
+    const forged = await sealNote(card, { code: "gættet" });
     await expect(liva.at(async () => {
       const state = await api.state();
       state.reopening!.asker!.card = forged;
-      await talk.letIn(state);
+      await talk.compare(state);
     })).rejects.toMatchObject({ reason: "wrong-key" });
   });
 });

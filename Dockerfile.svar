@@ -2,7 +2,7 @@
 # answers in memory only. No image or workflow uses this file by itself, and it never holds the game.
 # The server needs no packages: answers are locked in the browser, so the age library is only in the page (/app/out-svar).
 # Needs SVAR_PASSWORD (16 characters or more) and ORIGIN (https://...); without a password it does not start.
-FROM node:24-alpine AS builder
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS builder
 COPY --from=oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 COPY package.json bun.lock ./

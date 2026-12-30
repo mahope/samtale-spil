@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_BYTES } from "@/svar/core/limits";
-import { Recorder, chooseFormat, whyBlocked, type RecorderEnv } from "@/svar/client/recorder";
+import { Recorder, chooseFormat, isPlayable, whyBlocked, type RecorderEnv } from "@/svar/client/recorder";
 
 class FakeTrack {
   stopped = false;
@@ -298,5 +298,27 @@ describe("recording", () => {
     expect(recorder.getState()).toEqual({ phase: "idle" });
     expect(tracks.every((t) => t.stopped)).toBe(true);
     expect(watching).toBe(0);
+  });
+});
+
+describe("what the browser really made", () => {
+  it.each([
+    ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", true],
+    ['video/mp4; codecs="avc1.42000a, mp4a.40.2"', true],
+    ["audio/mp4", true],
+    ["video/mp4;codecs=avc1.42E01F,opus", false],
+    ["video/mp4;codecs=vp09.00.10.08,mp4a.40.2", false],
+    ["video/webm", false],
+  ])("%s: %s", (type, playable) => expect(isPlayable(type)).toBe(playable));
+
+  it("says so when it promised AAC and made Opus, instead of sending it", async () => {
+    const recorder = new Recorder("audio", env());
+    await recorder.ask();
+    recorder.start();
+    media.mimeType = "audio/mp4;codecs=opus";
+    await vi.advanceTimersByTimeAsync(5000);
+    recorder.stop();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(recorder.getState()).toEqual({ phase: "blocked", why: "format" });
   });
 });

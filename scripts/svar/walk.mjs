@@ -40,6 +40,9 @@ async function person(name, viewport, { camera = true, mobile = true, aac = true
         constructor(stream, options) {
           super(stream, { ...options, mimeType: real(options.mimeType) });
         }
+        get mimeType() {
+          return super.mimeType.replace("opus", "mp4a.40.2");
+        }
         static isTypeSupported = (type) => Real.isTypeSupported(real(type));
       };
     });
@@ -130,6 +133,7 @@ await emil.shot("10-text-too-short");
 await emil.page.getByLabel("Dit svar").fill(EMIL_TEXT);
 await emil.press("Send til Liva");
 await emil.see("Dit svar er sendt");
+await emil.see("Tallene kommer her, når Liva har åbnet siden");
 await emil.shot("11-waiting");
 check(!emil.page.url().includes("#"), "the link is still in the address after the answer");
 const early = await emil.page.evaluate(async () => {
@@ -141,8 +145,24 @@ check(early === 403, `the server gave the locked answer away: ${early}`);
 
 await liva.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 await liva.see("Er det Emil, du sendte linket til?");
+const numbers = (who) => who.page.locator(".svar-ord").first().textContent();
+const lookAgain = (who) => who.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+await liva.see("Læs tallene op for hinanden");
 await liva.shot("12-is-it-emil");
-await liva.press("Ja, åbn svarene");
+await lookAgain(emil);
+await emil.see("Læs tallene op for hinanden");
+await emil.shot("12b-is-it-liva");
+const [livas, emils] = [await numbers(liva), await numbers(emil)];
+check(/^\d{4} \d{4} \d{4}$/.test(livas) && livas === emils, `the numbers are not the same: ${livas} and ${emils}`);
+check(await liva.page.getByRole("button", { name: "Ja, tallene er ens" }).isDisabled(), "the host can say yes without having talked");
+await liva.page.getByRole("checkbox").check();
+await liva.press("Ja, tallene er ens");
+await liva.see("Emil skal også sige ja");
+await liva.shot("12c-host-has-said-yes");
+await emil.page.getByRole("checkbox").check();
+await emil.press("Ja, tallene er ens");
+await emil.press("Vend Livas kort");
+await lookAgain(liva);
 await liva.press("Vend Emils kort");
 await liva.see("Naboens trompet");
 await liva.shot("13-open-host");
@@ -174,14 +194,34 @@ await phone.page.goto(again);
 await phone.see("Du får en ny nøgle");
 await phone.shot("19-let-me-in");
 await phone.press("Bed om at komme ind");
-await phone.see("Vent på, at Liva siger ja");
+await phone.see("Vent på, at Liva lukker dig ind");
 await phone.shot("20-waiting-for-liva");
 await liva.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-await liva.see("Emil beder om at komme ind igen");
+await liva.see("Nogen beder om at komme ind som Emil");
+await liva.see("Du kan lukke Emil ind fra");
+await lookAgain(phone);
+await phone.see("Læs tallene op for hinanden");
+await phone.shot("20b-the-numbers");
+check((await numbers(liva)) === (await numbers(phone)), "the numbers are not the same when somebody is let in again");
+await liva.page.getByRole("checkbox").check();
 await liva.shot("21-is-it-emil-again");
+check(await liva.page.getByRole("button", { name: "Ja, luk Emil ind" }).isDisabled(), "nobody had time to say no");
+// The old browser is warned
+await emil.page.reload();
+await emil.see("Er det dig, der vil ind et andet sted?");
+await emil.shot("21b-warned-in-the-old-browser");
+if (!process.env.SERVER_PID) throw new Error("SERVER_PID is needed for the wait of a day");
+process.kill(Number(process.env.SERVER_PID), "SIGUSR2");
+await lookAgain(liva);
 await liva.press("Ja, luk Emil ind");
-await liva.page.getByText("Emil beder om at komme ind igen").waitFor({ state: "hidden" });
-await phone.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+await liva.page.getByText("Nogen beder om at komme ind som Emil").waitFor({ state: "hidden" });
+await emil.page.reload();
+await emil.see("Din plads er flyttet til en anden browser");
+await emil.shot("21c-the-old-browser-is-out");
+await lookAgain(phone);
+await phone.see("Er det Liva, der har lukket dig ind?");
+await phone.page.getByRole("checkbox").check();
+await phone.press("Ja, tallene er ens");
 if (process.env.SERVER_PID) await phone.page.getByRole("navigation").getByRole("button").first().click();
 await phone.press("Vend Livas kort");
 await phone.page.locator("video").waitFor();

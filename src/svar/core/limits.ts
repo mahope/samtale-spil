@@ -17,9 +17,13 @@ export const TIMES = {
   invitation: 72 * HOUR,
   /** The link that lets somebody back in works this long, and so does their question to be let in */
   reopen: 72 * HOUR,
+  /** The person whose place it is has this long to say that it is not them, before anybody is let in */
+  objection: DAY,
+  /** After their no, nobody can make a new link for their place this long */
+  afterNo: 7 * DAY,
   /** A round takes answers this long */
   answerWindow: 7 * DAY,
-  /** The host has this long to say yes. Then the guest's answer is deleted */
+  /** The two have this long to say yes to each other. Then the guest's answer is deleted */
   sayYes: 7 * DAY,
   /** Someone who began before the window or the link closed gets this long to finish sending */
   sendGrace: HOUR,

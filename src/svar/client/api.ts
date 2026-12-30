@@ -16,6 +16,9 @@ export type CallProblem =
   | "wrong-key"
   /** The answer was changed or cut short after it was locked */
   | "changed"
+  /** The code cannot be worked out here: the link was made in another browser */
+  | "compare-lost"
+  | "too-many-links"
   /** This browser no longer has the person's keys */
   | "keys-missing";
 
@@ -51,12 +54,13 @@ export const api = {
   peek: (invitation: string) => call<{ host: string; expired: boolean; place: "host" | "guest" | "answering" | null; card: string }>("peek", { invitation }),
   question: (invitation: string) => call<{ text: string }>("question", { invitation }),
   join: (invitation: string, person: Person, card: string, replace: boolean) => call("join", { invitation, person, card, replace }),
-  card: () => call<{ card: string }>("card"),
-  key: (round: string, whose: "mine" | "theirs") => call<{ grant: string }>("key", { round, whose }),
-  confirm: (round: string, grant?: string) => call("confirm", { round, grant }),
+  reveal: (card: string, nonce: string) => call("reveal", { card, nonce }),
+  key: (round: string, whose: "mine" | "theirs") => call<{ grant: string; answer: string }>("key", { round, whose }),
+  confirm: (round: string, yes: { card: string; answer?: string; grant?: string }) => call("confirm", { round, ...yes }),
   reject: (round: string) => call("reject", { round }),
   remove: (round: string) => call("remove", { round }),
   stop: () => call("stop"),
+  leave: () => call("leave"),
   daily: () => call<{ started: boolean; reason?: string }>("daily"),
   returnLink: (bundle: string) => call<{ returnLink: string }>("return-link", { bundle }),
   keepBundle: (bundle: string) => call("keep-bundle", { bundle }),
@@ -64,9 +68,9 @@ export const api = {
   arrived: () => call("arrived"),
   useReturnLink: (returnLink: string, replace = false) => call<{ bundle: string }>("use-return-link", { returnLink, replace }),
   reopenLink: (card: string) => call<{ reopenLink: string }>("reopen-link", { card }),
-  peekReopen: (reopenLink: string) => call<{ partner: string; me: string; card: string }>("peek-reopen", { reopenLink }),
+  peekReopen: (reopenLink: string) => call<{ partner: string; me: string; seat: "host" | "guest"; card: string }>("peek-reopen", { reopenLink }),
   askReopen: (reopenLink: string, card: string, replace: boolean) => call("ask-reopen", { reopenLink, card, replace }),
-  letIn: (grants: { round: string; from: "host" | "guest"; grant: string }[]) => call("let-in", { grants }),
+  letIn: (card: string, grants: { round: string; from: "host" | "guest"; answer: string; grant: string }[]) => call("let-in", { card, grants }),
   refuseReopen: () => call("refuse-reopen"),
 };
 

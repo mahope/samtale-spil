@@ -19,10 +19,10 @@ const why = (round: Round, seat: Seat, command: Command, now = T0 + MIN) => {
   return result.ok ? "ok" : result.reason;
 };
 const answer = (round: Round, seat: Seat, ref = `${seat}-1`, now = T0 + MIN) => must(must(round, seat, { type: "begin", ref, kind: "video" }, now), seat, { type: "arrive", ref }, now);
-const both = () => must(answer(answer(newRound(question, T0), "host"), "guest"), "host", { type: "confirm" });
+const both = () => must(must(answer(answer(newRound(question, T0), "host"), "guest"), "host", { type: "confirm" }), "guest", { type: "confirm" });
 
 describe("you see the other's answer when you have answered", () => {
-  it("keeps the host's answer locked until the guest has answered and the host has said yes", () => {
+  it("keeps the host's answer locked until the guest has answered and both have said yes", () => {
     let round = answer(newRound(question, T0), "host");
     expect(lockedBecause(round, "guest", T0 + MIN)).toBe("answer-first");
     expect(why(round, "guest", { type: "open" })).toBe("answer-first");
@@ -35,9 +35,15 @@ describe("you see the other's answer when you have answered", () => {
     round = must(round, "guest", { type: "arrive", ref: "g" });
     expect(why(round, "guest", { type: "open" })).toBe("not-confirmed");
     expect(why(round, "host", { type: "open" })).toBe("not-confirmed");
-    expect(why(round, "guest", { type: "confirm" })).toBe("not-host");
 
     round = must(round, "host", { type: "confirm" });
+    expect(viewFor(round, "host", T0 + MIN)).toMatchObject({ waitingForYes: false, locked: "not-confirmed" });
+    expect(viewFor(round, "guest", T0 + MIN).waitingForYes).toBe(true);
+    expect(why(round, "host", { type: "open" })).toBe("not-confirmed");
+    // The same person saying it twice is not two people
+    expect(why(must(round, "host", { type: "confirm" }), "host", { type: "open" })).toBe("not-confirmed");
+
+    round = must(round, "guest", { type: "confirm" });
     expect(why(round, "guest", { type: "open" })).toBe("ok");
     expect(why(round, "host", { type: "open" })).toBe("ok");
   });
@@ -56,7 +62,8 @@ describe("you see the other's answer when you have answered", () => {
       [seat, { type: "arrive", ref: `${seat}-x` }],
       [seat, { type: "open" }],
       [seat, { type: "delete" }],
-      ...(seat === "host" ? ([[seat, { type: "confirm" }], [seat, { type: "reject" }], [seat, { type: "stop" }]] as [Seat, Command][]) : []),
+      [seat, { type: "confirm" }],
+      ...(seat === "host" ? ([[seat, { type: "reject" }], [seat, { type: "stop" }]] as [Seat, Command][]) : []),
     ] as [Seat, Command][]);
     let opened = 0;
     const seen = new Set<string>();
@@ -109,6 +116,15 @@ describe("changing your mind", () => {
   it("can delete and answer again when nobody has looked", () => {
     const round = must(both(), "guest", { type: "delete" });
     expect(lockedBecause(answer(round, "guest", "guest-2"), "guest", T0 + MIN)).toBeNull();
+  });
+
+  it("forgets a yes when the person it was about has gone", () => {
+    const said = must(answer(answer(newRound(question, T0), "host"), "guest"), "host", { type: "confirm" });
+    for (const [seat, type] of [["guest", "delete"], ["host", "reject"]] as const) {
+      const next = answer(must(said, seat, { type }), "guest", "guest-2");
+      expect(viewFor(next, "host", T0 + MIN).waitingForYes).toBe(true);
+      expect(why(must(next, "guest", { type: "confirm" }), "guest", { type: "open" })).toBe("not-confirmed");
+    }
   });
 
   it("throws the stranger's answer away when the host says it is somebody else", () => {

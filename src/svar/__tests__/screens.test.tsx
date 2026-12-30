@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SvarApp } from "@/svar/screens/SvarApp";
 
 /** The lock itself is tried in keys.test.ts. Here a locked note is only its own text */
@@ -12,7 +12,16 @@ vi.mock("@/svar/client/age", () => ({
   sealAnswer: async () => ({ key: "k", size: 1, stream: new Blob(["x"]).stream?.() ?? { getReader: () => ({ cancel: async () => {} }) } }),
   openAnswer: async (stream: unknown) => stream,
 }));
-const CARD = JSON.stringify({ seat: "host", publicKey: "offentlig" });
+vi.mock("@/svar/client/proof", () => ({
+  newSigner: async () => ({ sign: "hemmelig", signs: "underskrift" }),
+  commitment: async () => "løfte",
+  compareCode: async () => "1234 5678 9012",
+  signature: async () => "s",
+  isFrom: async () => true,
+}));
+const CARD = JSON.stringify({ talk: "t1", seat: "host", publicKey: "offentlig", signs: "underskrift", commitment: "løfte" });
+/** Emil, who has compared the numbers with Liva */
+const KEYS = { talk: "t1", me: "nøgle", sign: "hemmelig", signs: "underskrift", signers: ["underskrift"], links: 0, partner: { seat: "host", publicKey: "offentlig", signs: "underskrift", card: "k", code: "1234 5678 9012" } };
 const code = "x".repeat(86);
 
 type Reply = object | { refuse: string };
@@ -33,11 +42,11 @@ const round = (id: string, text: string, more: object = {}) => ({
   waitingForYes: false,
   ...more,
 });
-const state = (more: object = {}) => ({ talk: "t1", reopening: null, seat: "guest", me: "Emil", partner: "Liva", words: "blå gynge", rounds: [round("r1", "Det første spørgsmål?")], ...more });
+const state = (more: object = {}) => ({ talk: "t1", reopening: null, seat: "guest", me: "Emil", partner: "Liva", card: null, opening: null, taking: null, rounds: [round("r1", "Det første spørgsmål?")], ...more });
 
 beforeEach(() => {
   calls = [];
-  localStorage.setItem("svar-noegler", JSON.stringify({ talk: "t1", me: "nøgle", partner: "offentlig" }));
+  localStorage.setItem("svar-noegler", JSON.stringify(KEYS));
   server = { state: () => state() };
   vi.stubGlobal("fetch", async (path: string, init: { body: string }) => {
     const name = path.split("/").pop()!;
@@ -148,7 +157,7 @@ describe("a return link", () => {
   });
 
   it("asks before it takes the place of another conversation in this browser", async () => {
-    const bundle = JSON.stringify({ talk: "t1", me: "nøgle", partner: "offentlig" });
+    const bundle = JSON.stringify(KEYS);
     server["peek-return"] = () => ({ bundle });
     server.arrived = () => ({});
     server["use-return-link"] = (body) => {
@@ -201,7 +210,7 @@ describe("an invitation in a browser that is already in use", () => {
 describe("two links in one browser", () => {
   const LINK = `#sv_i_${code}`;
   /** Emil pressed his way in with Bo's link and has not answered */
-  const withBo = () => state({ seat: "answering", partner: "Bo", words: null, rounds: [round("r7", "Bos spørgsmål?", { mine: null, canAnswer: true, theirs: null, locked: "answer-first" })] });
+  const withBo = () => state({ seat: "answering", partner: "Bo", rounds: [round("r7", "Bos spørgsmål?", { mine: null, canAnswer: true, theirs: null, locked: "answer-first" })] });
 
   it("shows the one whose link is open, not the one that was begun", async () => {
     server.state = withBo;
@@ -278,18 +287,59 @@ describe("the page promises no more than it keeps", () => {
     expect(screen.queryByText(/forsvinder for jer begge/)).toBeNull();
   });
 
-  it("tells the host to ring, not to write", async () => {
-    server.state = () => state({ seat: "host", me: "Liva", partner: "Emil", rounds: [round("r1", "Spørgsmålet?", { theirs: null, locked: "not-confirmed", waitingForYes: true })] });
+});
+
+describe("the numbers the two compare", () => {
+  const MADE = { ...KEYS, partner: undefined, link: { code: "c", nonce: "n" } };
+  const EMILS = JSON.stringify({ seat: "guest", publicKey: "p", signs: "u", nonce: "m" });
+  const waiting = (more: object = {}) => state({ seat: "host", me: "Liva", partner: "Emil", card: EMILS, rounds: [round("r1", "Spørgsmålet?", { theirs: null, locked: "not-confirmed", waitingForYes: true })], ...more });
+
+  it("are for a talk, not for a message: the yes waits for that, and carries the card it is about", async () => {
+    localStorage.setItem("svar-noegler", JSON.stringify(MADE));
+    server.state = () => waiting();
+    server.reveal = () => ({});
+    server.key = () => ({ answer: "a1", grant: JSON.stringify({ text: JSON.stringify({ talk: "t1", round: "r1", question: "Spørgsmålet?", from: "host", kind: "text", size: 1, key: "k" }), by: "s" }) });
+    server.confirm = () => {
+      server.state = () => waiting({ rounds: [round("r1", "Spørgsmålet?", { theirs: null, locked: "not-confirmed", waitingForYes: false })] });
+      return {};
+    };
     open();
     await screen.findByRole("heading", { name: "Er det Emil, du sendte linket til?" });
-    expect(screen.getByText(/Ring, skriv ikke/)).toBeTruthy();
+    expect(await screen.findByText("1234 5678 9012")).toBeTruthy();
+    expect(screen.getByText(/Ring til Emil, eller mød Emil\. Skriv ikke/)).toBeTruthy();
+    const yes = () => screen.getByRole("button", { name: "Ja, tallene er ens" }) as HTMLButtonElement;
+    expect(yes().disabled).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(yes());
+    await screen.findByRole("heading", { name: "Emil skal også sige ja" });
+    const { body } = calls.find((c) => c.name === "confirm")!;
+    expect(body).toMatchObject({ round: "r1", answer: "a1" });
+    expect(body.card).toBe(calls.find((c) => c.name === "reveal")!.body.card);
+  });
+
+  it("cannot be said yes to before the other person's browser has done its part", async () => {
+    localStorage.setItem("svar-noegler", JSON.stringify({ ...KEYS, partner: undefined, came: { code: "c", nonce: "n", maker: { seat: "host", publicKey: "p", signs: "u" }, card: "k", commitment: "løfte" } }));
+    server.state = () => state({ card: CARD, rounds: [round("r1", "Spørgsmålet?", { theirs: null, locked: "not-confirmed", waitingForYes: true })] });
+    open();
+    await screen.findByText("Tallene kommer her, når Liva har åbnet siden.");
+    expect(screen.queryByRole("button", { name: "Ja, tallene er ens" })).toBeNull();
+  });
+
+  it("warn when somebody else is there than the one the numbers were for", async () => {
+    localStorage.setItem("svar-noegler", JSON.stringify({ ...MADE, link: { code: "c", nonce: "n", met: { seat: "guest", publicKey: "p", signs: "u", card: "et andet kort", code: "1111 2222 3333" } } }));
+    server.state = () => waiting();
+    open();
+    await screen.findByText(/Der sidder en anden/);
+    expect(screen.queryByText(/\d{4} \d{4} \d{4}/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Nej, slet svaret" })).toBeTruthy();
+    expect(count("reveal")).toBe(0);
   });
 });
 
 describe("keys that are gone", () => {
   it("begins again with new ones when nothing has been sent yet", async () => {
     localStorage.clear();
-    server.state = () => state({ seat: "answering", partner: "Liva", words: null, rounds: [round("r1", "Spørgsmålet?", { mine: null, canAnswer: true, theirs: null, locked: "answer-first" })] });
+    server.state = () => state({ seat: "answering", partner: "Liva", rounds: [round("r1", "Spørgsmålet?", { mine: null, canAnswer: true, theirs: null, locked: "answer-first" })] });
     server.peek = () => ({ host: "Liva", expired: false, place: "answering", card: CARD });
     open(`#sv_i_${code}`);
     await screen.findByRole("heading", { name: /Liva har svaret/ });
@@ -307,34 +357,70 @@ describe("keys that are gone", () => {
     expect(screen.queryByRole("button", { name: /Vend/ })).toBeNull();
   });
 
-  it("lets the other person ask, and asks this one with the two words", async () => {
-    server.state = () => state({ reopening: { asker: { words: "rød kande", card: CARD } } });
-    server.key = (body) => ({ grant: JSON.stringify({ round: "r1", from: body.whose === "mine" ? "guest" : "host", mime: "text/plain", key: "k" }) });
+  const LIVAS = JSON.stringify({ seat: "host", publicKey: "p", signs: "u", nonce: "m" });
+  const asks = (ready: boolean) => state({ reopening: { asker: { card: LIVAS, opening: null, from: Date.parse("2027-01-02T10:00:00"), ready } } });
+
+  it("asks this one to compare the numbers, and lets nobody in before the wait is over", async () => {
+    localStorage.setItem("svar-noegler", JSON.stringify({ ...KEYS, again: { code: "c", nonce: "n" } }));
+    server.state = () => asks(false);
+    server.reveal = () => ({});
+    server.key = (body) => ({ answer: "a", grant: JSON.stringify({ text: JSON.stringify({ talk: "t1", round: "r1", question: "Det første spørgsmål?", from: body.whose === "mine" ? "guest" : "host", kind: "text", size: 1, key: "k" }), by: "s" }) });
     server["let-in"] = () => {
       server.state = () => state();
       return {};
     };
     open();
-    await screen.findByRole("heading", { name: "Liva beder om at komme ind igen" });
-    expect(screen.getByText("rød kande")).toBeTruthy();
+    await screen.findByRole("heading", { name: "Nogen beder om at komme ind som Liva" });
+    expect(await screen.findByText("1234 5678 9012")).toBeTruthy();
     expect(screen.getByText(/Ring til Liva, eller mød Liva\. Skriv ikke/)).toBeTruthy();
-    press("Ja, luk Liva ind");
+    expect(screen.getByText(/Du kan lukke Liva ind fra lørdag/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox"));
+    const yes = () => screen.getByRole("button", { name: "Ja, luk Liva ind" }) as HTMLButtonElement;
+    expect(yes().disabled).toBe(true);
+    server.state = () => asks(true);
+    fireEvent(document, new Event("visibilitychange"));
+    await waitFor(() => expect(yes().disabled).toBe(false));
+    fireEvent.click(yes());
     await screen.findByRole("button", { name: "Luk Liva ind igen" });
     expect((calls.find((c) => c.name === "let-in")!.body.grants as object[]).length).toBe(2);
   });
 
-  it("tells the one who waits what the other person will ask", async () => {
+  it("warns the one whose place it is, and takes a no", async () => {
+    server.state = () => state({ taking: { from: Date.parse("2027-01-02T10:00:00") } });
+    server["refuse-reopen"] = () => {
+      server.state = () => state();
+      return {};
+    };
+    open();
+    await screen.findByRole("heading", { name: "Er det dig, der vil ind et andet sted?" });
+    press("Nej, det er ikke mig");
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Er det dig, der vil ind et andet sted?" })).toBeNull());
+    expect(count("refuse-reopen")).toBe(1);
+  });
+
+  it("lets a browser that was replaced delete and stop", async () => {
+    server.state = () => state({ replaced: true, rounds: [] });
+    server.leave = () => ({});
+    open();
+    await screen.findByRole("heading", { name: "Din plads er flyttet til en anden browser" });
+    press("Slet mine svar, og stop");
+    press("Slet og stop");
+    await waitFor(() => expect(count("leave")).toBe(1));
+  });
+
+  it("tells the one who waits what to do, and when", async () => {
     const LINK = `#sv_g_${code}`;
-    server["peek-reopen"] = () => ({ partner: "Liva", me: "Emil", card: CARD });
+    server["peek-reopen"] = () => ({ partner: "Liva", me: "Emil", seat: "guest", card: CARD });
     server["ask-reopen"] = () => {
-      server.state = () => state({ seat: "asking", words: "gul trappe", rounds: [] });
+      server.state = () => state({ seat: "asking", rounds: [], opening: JSON.stringify({ nonce: "n" }), taking: { from: Date.parse("2027-01-02T10:00:00") } });
       return {};
     };
     open(LINK);
     await screen.findByRole("heading", { name: "Liva vil lukke dig ind igen, Emil" });
     press("Bed om at komme ind");
-    await screen.findByRole("heading", { name: "Vent på, at Liva siger ja" });
-    expect(screen.getByText("gul trappe")).toBeTruthy();
+    await screen.findByRole("heading", { name: "Vent på, at Liva lukker dig ind" });
+    expect(await screen.findByText("1234 5678 9012")).toBeTruthy();
+    expect(screen.getByText(/ind fra lørdag/)).toBeTruthy();
     expect(location.hash).toBe("");
   });
 });

@@ -25,8 +25,10 @@ export interface Answer {
 export interface Round {
   question: { id: string; text: string };
   startedAt: number;
-  /** The host has said yes to the person who answered */
+  /** Both have said yes to each other */
   confirmed: boolean;
+  /** Who has said that the other person is the right one */
+  yes: Partial<Record<Seat, true>>;
   stopped: boolean;
   answers: Partial<Record<Seat, Answer>>;
   /** On its way: an answer already here counts until the new one has arrived */
@@ -66,6 +68,7 @@ export const newRound = (question: Round["question"], now: number, confirmed = f
   question,
   startedAt: now,
   confirmed,
+  yes: {},
   stopped: false,
   answers: {},
   arriving: {},
@@ -76,7 +79,7 @@ export const closesAt = (round: Round) => round.startedAt + TIMES.answerWindow;
 export const expiresAt = (round: Round) => round.startedAt + TIMES.keep;
 export const isExpired = (round: Round, now: number) => now >= expiresAt(round);
 const hasAnswered = (round: Round, seat: Seat) => round.answers[seat]?.state === "arrived";
-/** The guest answered and the host never said yes: the answer goes (server/service.ts, sweep). After a stop each keeps their own */
+/** The guest answered and one of them never said yes: the answer goes (server/service.ts, sweep). After a stop each keeps their own */
 export const waitedTooLong = (round: Round, now: number) => !round.confirmed && !round.stopped && hasAnswered(round, "guest") && now >= round.answers.guest!.arrivedAt! + TIMES.sayYes;
 const anyoneLooked = (round: Round) => Boolean(round.answers.host?.opened || round.answers.guest?.opened);
 
@@ -147,6 +150,8 @@ export function apply(round: Round, seat: Seat, command: Command, now: number): 
       if (!mine.length) return no("no-answer");
       return yes(
         {
+          // Somebody else may answer next, and nobody has said yes to them
+          yes: seat === "guest" && !round.confirmed ? {} : round.yes,
           answers: without(round.answers, seat),
           arriving: without(round.arriving, seat),
           // Without this one could answer, look, delete and answer again
@@ -156,15 +161,15 @@ export function apply(round: Round, seat: Seat, command: Command, now: number): 
       );
     }
     case "confirm":
-      if (seat !== "host") return no("not-host");
       if (round.stopped) return no("stopped");
       if (waitedTooLong(round, now)) return no("expired");
-      return hasAnswered(round, "guest") ? yes({ confirmed: true }) : no("other-has-not-answered");
+      if (!hasAnswered(round, "guest")) return no("other-has-not-answered");
+      return yes({ yes: { ...round.yes, [seat]: true }, confirmed: round.confirmed || Boolean(round.yes[other(seat)]) });
     case "reject":
       if (seat !== "host") return no("not-host");
       // After the yes it is no longer about who it is: stop the connection instead
       if (round.confirmed) return no("already-opened");
-      return yes({ answers: without(round.answers, "guest"), arriving: without(round.arriving, "guest") }, refs(round.answers.guest, round.arriving.guest));
+      return yes({ yes: {}, answers: without(round.answers, "guest"), arriving: without(round.arriving, "guest") }, refs(round.answers.guest, round.arriving.guest));
     case "stop":
       return yes({ stopped: true, arriving: {} }, refs(round.arriving.host, round.arriving.guest));
   }
@@ -182,7 +187,7 @@ export interface RoundView {
   /** The kind is told when the answer is open, and not before */
   theirs: { kind: AnswerKind } | null;
   locked: Refusal | null;
-  /** The host has to say yes before anything opens */
+  /** This person has to say yes before anything opens */
   waitingForYes: boolean;
 }
 
@@ -201,6 +206,6 @@ export function viewFor(round: Round, seat: Seat, now: number): RoundView {
     otherHasAnswered: live && hasAnswered(round, other(seat)),
     theirs: locked ? null : { kind: round.answers[other(seat)]!.kind },
     locked,
-    waitingForYes: live && !round.confirmed && hasAnswered(round, "guest") && !waitedTooLong(round, now),
+    waitingForYes: live && !round.confirmed && !round.yes[seat] && hasAnswered(round, "guest") && !waitedTooLong(round, now),
   };
 }

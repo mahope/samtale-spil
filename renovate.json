@@ -25,6 +25,12 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "Locks the answers in \"Svar hver for sig\". Read the changes and walk through the lock before a new version goes in",
+      "matchPackageNames": ["age-encryption"],
+      "groupName": "age-encryption",
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "Written by cap sync and must match @capacitor/ios",
       "matchPackageNames": ["/capacitor-swift-pm/"],
       "enabled": false
