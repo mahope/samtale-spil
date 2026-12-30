@@ -17,12 +17,21 @@ type View =
   | { name: "own-link" }
   /** Another conversation has its place in this browser. "go" opens the link anyway */
   | { name: "taken"; partner: string | null; go: () => Promise<void> }
+  /** In the middle of answering somebody, but the page was opened without their link */
+  | { name: "without-link"; partner: string }
   | { name: "dead-link"; problem: CallProblem }
   | { name: "table"; state: StateView; /** Kept in memory for "Kopiér link", until the answer is in */ invitation?: string };
 
 const reasonOf = (error: unknown): CallProblem => (error instanceof CallFailed ? error.reason : "server-error");
 /** The part after # never reaches the server or its log. It is read here and sent in the body of one call */
 const secretInAddress = () => (location.hash.startsWith("#sv_") ? location.hash.slice(1) : "");
+/** A login that leads nowhere is the same as none. Everything else, like no net, is not an answer */
+const NOBODY: CallProblem[] = ["no-session", "bad-link", "link-used"];
+const whoIsHere = () =>
+  api.state().catch((error) => {
+    if (NOBODY.includes(reasonOf(error))) return null;
+    throw error;
+  });
 const cleanAddress = () => history.replaceState(null, "", location.pathname);
 
 export function SvarApp({ lock, demo }: { lock: AnswerLock; demo: boolean }) {
@@ -42,37 +51,36 @@ export function SvarApp({ lock, demo }: { lock: AnswerLock; demo: boolean }) {
         try {
           return await enter(false);
         } catch (error) {
-          const here = await api.state().catch(() => null);
           if (reasonOf(error) === "would-replace") {
+            const here = await whoIsHere();
             return setView({ name: "taken", partner: here?.partner ?? null, go: () => enter(true).catch((e) => setView({ name: "dead-link", problem: reasonOf(e) })) });
           }
-          // Used, and by the person sitting here: the saved link was pressed again
-          if (!here || reasonOf(error) !== "bad-link") throw error;
+          // The saved link was pressed again in the browser it let in
+          if (reasonOf(error) !== "already-in") throw error;
           cleanAddress();
         }
       } else if (secret) {
-        try {
-          const { host, expired, own } = await api.peek(secret);
-          if (own) return setView({ name: "own-link" });
-          // Somebody who began in this browser goes on where they were
-          const state = await api.state().catch(() => null);
-          if (state?.seat === "answering") return setView({ name: "table", state, invitation: secret });
+        const { host, expired, place } = await api.peek(secret);
+        const state = await whoIsHere();
+        // Begun in this browser with this very link: goes on where they were
+        if (place === "answering" && state) return setView({ name: "table", state, invitation: secret });
+        if (place === "host" && !state?.partner) return setView({ name: "own-link" });
+        if (!place) {
           if (expired) return setView({ name: "dead-link", problem: "link-expired" });
           const invited = (replace: boolean) => setView({ name: "invited", invitation: secret, host, replace });
-          return state ? setView({ name: "taken", partner: state.partner, go: async () => invited(true) }) : invited(false);
-        } catch (error) {
-          // Used, and perhaps by the person sitting here
-          if (reasonOf(error) !== "link-used") throw error;
-          await api.state().catch(() => {
-            throw error;
-          });
-          cleanAddress();
+          // Somebody who only began with another link has no place to lose
+          return state && state.seat !== "answering" ? setView({ name: "taken", partner: state.partner, go: async () => invited(true) }) : invited(false);
         }
+        // One of the two pressed their old link
+        cleanAddress();
       }
-      setView({ name: "table", state: await api.state() });
+      const state = await api.state();
+      setView(state.seat === "answering" ? { name: "without-link", partner: state.partner! } : { name: "table", state });
     } catch (error) {
       const reason = reasonOf(error);
-      setView(reason === "no-session" ? { name: "start" } : { name: "dead-link", problem: reason });
+      if (secretInAddress() || !NOBODY.includes(reason)) return setView({ name: "dead-link", problem: reason });
+      setProblem(reason === "no-session" ? null : reason);
+      setView({ name: "start" });
     }
   }, []);
 
@@ -90,7 +98,12 @@ export function SvarApp({ lock, demo }: { lock: AnswerLock; demo: boolean }) {
     try {
       const state = await api.state();
       setProblem(null);
-      setView((view) => ({ name: "table", state, invitation: state.seat === "answering" && view.name === "table" ? view.invitation : undefined }));
+      setView((view) => {
+        if (state.seat !== "answering") return { name: "table", state };
+        // A guest who deleted their answer is outside again, and the link has left the address
+        const invitation = view.name === "table" ? view.invitation : undefined;
+        return invitation ? { name: "table", state, invitation } : { name: "without-link", partner: state.partner! };
+      });
     } catch (error) {
       setProblem(reasonOf(error));
     }
@@ -139,13 +152,25 @@ export function SvarApp({ lock, demo }: { lock: AnswerLock; demo: boolean }) {
           </div>
         </Table>
       );
+    case "without-link":
+      return (
+        <Table heading={`Åbn linket fra ${view.partner} igen`} demo={demo}>
+          <p className="svar-tekst">Du var ved at svare {view.partner}. Åbn linket, du fik, så er du sikker på, at svaret går til den rigtige.</p>
+          <button type="button" className="svar-knap svar-knap-hvid" onClick={() => setView({ name: "start" })}>
+            Begynd selv en snak
+          </button>
+        </Table>
+      );
     case "dead-link":
       return (
         <Table heading="Linket kan ikke bruges" demo={demo}>
           <p className="svar-tekst">{problemText(view.problem)}</p>
-          <button type="button" className="svar-knap" onClick={load}>
-            Prøv igen
-          </button>
+          <div className="svar-valg">
+            <button type="button" className="svar-knap" onClick={load}>
+              Prøv igen
+            </button>
+            <BackToTable load={load} text="Gå til forsiden" />
+          </div>
         </Table>
       );
     case "table":
@@ -153,17 +178,17 @@ export function SvarApp({ lock, demo }: { lock: AnswerLock; demo: boolean }) {
   }
 }
 
-function BackToTable({ load }: { load: () => Promise<void> }) {
+function BackToTable({ load, text }: { load: () => Promise<void>; text?: string }) {
   return (
     <button
       type="button"
-      className="svar-knap"
+      className={`svar-knap ${text ? "svar-knap-hvid" : ""}`}
       onClick={() => {
         cleanAddress();
         void load();
       }}
     >
-      Tilbage til jeres spørgsmål
+      {text ?? "Tilbage til jeres spørgsmål"}
     </button>
   );
 }
@@ -291,6 +316,7 @@ function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }:
         first={answering}
         lock={lock}
         demo={demo}
+        invitation={invitation}
         link={invitation && `${location.origin}${location.pathname}#${invitation}`}
         onBack={() => setAnswering(null)}
         onSent={() => {
@@ -353,7 +379,7 @@ function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }:
             <div className="svar-plads">
               {round.canAnswer ? (
                 <>
-                  <p>{partner ? "Hvordan vil du svare?" : "Du svarer først. Hvordan vil du gøre det?"}</p>
+                  <p>{partner ? `Hvordan vil du svare ${partner}?` : "Du svarer først. Hvordan vil du gøre det?"}</p>
                   <button type="button" className="svar-knap" onClick={() => setAnswering("video")}>
                     Svar med video
                   </button>

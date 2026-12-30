@@ -186,6 +186,19 @@ describe("two links in one browser", () => {
     await screen.findByRole("heading", { name: /Svar på det samme/ });
   });
 
+  it("asks for the link again when a guest has deleted their answer", async () => {
+    server.state = () => state({ rounds: [round("r7", "Bos spørgsmål?", { theirs: null, locked: "not-confirmed" })], partner: "Bo" });
+    server.remove = () => {
+      server.state = withBo;
+      return {};
+    };
+    open();
+    await screen.findByRole("heading", { name: "Bos spørgsmål?" });
+    press("Slet mit svar");
+    press("Slet svaret");
+    await screen.findByRole("heading", { name: "Åbn linket fra Bo igen" });
+  });
+
   it("does not show another conversation when the link was used by somebody else", async () => {
     server.peek = () => ({ refuse: "link-used" });
     open(LINK);

@@ -14,6 +14,8 @@ interface Props {
   first: AnswerKind;
   lock: AnswerLock;
   demo: boolean;
+  /** The link a guest came with. The answer goes to the one who made it, or nowhere */
+  invitation?: string;
   /** For "Kopiér link", when the camera does not work inside a message app */
   link?: string;
   onSent: () => void;
@@ -21,20 +23,22 @@ interface Props {
 }
 
 /** One answer from beginning to "sent". Nothing leaves the phone before the person has seen it and pressed send */
-export function AnswerScreen({ round, question, partner, first, lock, demo, link, onSent, onBack }: Props) {
+export function AnswerScreen({ round, question, partner, first, lock, demo, invitation, link, onSent, onBack }: Props) {
   const [kind, setKind] = useState(first);
   const [text, setText] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
 
-  if (draft) return <Sending {...{ round, draft, lock, demo, partner, onSent }} onBack={() => setDraft(null)} />;
+  // Who gets it stands on the button, so nobody sends to one person and thinks of another
+  const sendText = partner ? `Send til ${partner}` : "Send svaret";
+  if (draft) return <Sending {...{ round, draft, lock, demo, partner, invitation, onSent }} onBack={() => setDraft(null)} />;
   if (kind === "text") {
     return (
       <Table split heading={question} headingClass="svar-spoergsmaal" demo={demo} footer={<Others now="text" pick={setKind} onBack={onBack} />}>
-        <WriteAnswer text={text} setText={setText} send={(blob) => setDraft({ kind: "text", mime: "text/plain", blob, seconds: 0 })} />
+        <WriteAnswer sendText={sendText} text={text} setText={setText} send={(blob) => setDraft({ kind: "text", mime: "text/plain", blob, seconds: 0 })} />
       </Table>
     );
   }
-  return <Record key={kind} {...{ kind, question, demo, link, onBack }} pick={setKind} send={setDraft} />;
+  return <Record key={kind} {...{ kind, question, demo, link, sendText, onBack }} pick={setKind} send={setDraft} />;
 }
 
 function Others({ now, not, pick, onBack }: { now: AnswerKind; /** Already offered as a button */ not?: AnswerKind; pick: (kind: AnswerKind) => void; onBack: () => void }) {
@@ -57,7 +61,7 @@ function Others({ now, not, pick, onBack }: { now: AnswerKind; /** Already offer
 
 // ---- text ----
 
-function WriteAnswer({ text, setText, send }: { text: string; setText: (text: string) => void; send: (blob: Blob) => void }) {
+function WriteAnswer({ sendText, text, setText, send }: { sendText: string; text: string; setText: (text: string) => void; send: (blob: Blob) => void }) {
   const [tried, setTried] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const problem = checkText(text);
@@ -89,7 +93,7 @@ function WriteAnswer({ text, setText, send }: { text: string; setText: (text: st
         {message || (left <= 200 ? `${left} tegn tilbage` : "Op til 2.000 tegn")}
       </p>
       <button type="submit" className="svar-knap">
-        Send svaret
+        {sendText}
       </button>
     </form>
   );
@@ -133,7 +137,7 @@ const STOPPED: Record<Exclude<StoppedBy, null>, string> = {
   interrupted: "Optagelsen blev afbrudt, og det her nåede vi at få med. Se det igennem, før du vælger.",
 };
 
-function Record({ kind, question, demo, link, pick, send, onBack }: { kind: MediaKind; question: string; demo: boolean; link?: string; pick: (kind: AnswerKind) => void; send: (draft: Draft) => void; onBack: () => void }) {
+function Record({ kind, question, demo, link, sendText, pick, send, onBack }: { kind: MediaKind; question: string; demo: boolean; link?: string; sendText: string; pick: (kind: AnswerKind) => void; send: (draft: Draft) => void; onBack: () => void }) {
   const recorder = useMemo(() => new Recorder(kind), [kind]);
   const state = useSyncExternalStore(recorder.subscribe, recorder.getState, recorder.getState);
   const [copied, setCopied] = useState(false);
@@ -260,7 +264,7 @@ function Record({ kind, question, demo, link, pick, send, onBack }: { kind: Medi
           </p>
           <div className="svar-valg">
             <button type="button" className="svar-knap" onClick={() => send({ kind, ...state.take })}>
-              Send svaret
+              {sendText}
             </button>
             <button type="button" className="svar-knap svar-knap-hvid" onClick={() => void recorder.ask()}>
               Optag igen
@@ -347,7 +351,7 @@ function useWakeLock(on: boolean) {
 
 // ---- on its way ----
 
-function Sending({ round, draft, lock, demo, partner, onSent, onBack }: { round: string; draft: Draft; lock: AnswerLock; demo: boolean; partner: string | null; onSent: () => void; onBack: () => void }) {
+function Sending({ round, draft, lock, demo, partner, invitation, onSent, onBack }: { round: string; draft: Draft; lock: AnswerLock; demo: boolean; partner: string | null; invitation?: string; onSent: () => void; onBack: () => void }) {
   const [part, setPart] = useState(0);
   const [waiting, setWaiting] = useState(false);
   const [problem, setProblem] = useState<CallProblem | null>(null);
@@ -364,7 +368,7 @@ function Sending({ round, draft, lock, demo, partner, onSent, onBack }: { round:
     window.addEventListener("beforeunload", stay);
     // A moment later, so React's double run in development sends one answer and not two
     const begin = setTimeout(() => {
-      sendAnswer(round, draft, lock, { onProgress: setPart, onWaiting: setWaiting, signal: stop.signal }).then(
+      sendAnswer(round, draft, lock, { onProgress: setPart, onWaiting: setWaiting, signal: stop.signal, invitation }).then(
         () => sent.current(),
         (error) => !stop.signal.aborted && setProblem(error instanceof CallFailed ? error.reason : "server-error")
       );
@@ -374,7 +378,7 @@ function Sending({ round, draft, lock, demo, partner, onSent, onBack }: { round:
       stop.abort();
       window.removeEventListener("beforeunload", stay);
     };
-  }, [round, draft, lock, attempt]);
+  }, [round, draft, lock, attempt, invitation]);
 
   const percent = Math.floor(part * 100);
   return (

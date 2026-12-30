@@ -37,7 +37,7 @@ export const api = {
   state: () => call<StateView>("state"),
   start: (person: Person) => call("start", { person }),
   invite: () => call<{ invitation: string; expiresAt: number }>("invite"),
-  peek: (invitation: string) => call<{ host: string; expired: boolean; own: boolean }>("peek", { invitation }),
+  peek: (invitation: string) => call<{ host: string; expired: boolean; place: "host" | "guest" | "answering" | null }>("peek", { invitation }),
   question: (invitation: string) => call<{ text: string }>("question", { invitation }),
   join: (invitation: string, person: Person, replace: boolean) => call("join", { invitation, person, replace }),
   confirm: (round: string) => call("confirm", { round }),
@@ -67,7 +67,7 @@ export async function sendAnswer(
   round: string,
   draft: Draft,
   lock: AnswerLock,
-  { onProgress, onWaiting = () => {}, signal, patience = 10 }: { onProgress: (part: number) => void; onWaiting?: (waiting: boolean) => void; signal?: AbortSignal; patience?: number }
+  { onProgress, onWaiting = () => {}, signal, patience = 10, invitation }: { onProgress: (part: number) => void; /** The link in front of a guest. The server refuses when the login belongs to another */ invitation?: string; onWaiting?: (waiting: boolean) => void; signal?: AbortSignal; patience?: number }
 ) {
   const info: AnswerInfo = { ref: "", kind: draft.kind, mime: draft.mime };
   const sealed = await lock.seal(draft.blob, info);
@@ -88,7 +88,7 @@ export async function sendAnswer(
   };
 
   const about = { kind: draft.kind, mime: draft.mime, seconds: draft.seconds, bytes: sealed.size, scheme: lock.scheme };
-  const { ref } = await steady(() => call<{ ref: string }>("begin", { round, about }));
+  const { ref } = await steady(() => call<{ ref: string }>("begin", { round, about, invitation }));
   let at = 0;
   while (at < sealed.size) {
     const piece = sealed.slice(at, at + PIECE);

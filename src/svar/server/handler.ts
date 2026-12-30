@@ -11,7 +11,7 @@ const JSON_LIMIT = 16 * 1024;
 /** One piece of an answer. nginx in front needs client_max_body_size above this */
 export const PIECE_BYTES = 1024 * 1024;
 
-const STATUS: Partial<Record<Reason, number>> = { "no-session": 401, "bad-link": 404, "link-expired": 410, "link-used": 410, "own-link": 409, "would-replace": 409, "wrong-offset": 409, "bad-request": 400, "too-big": 413 };
+const STATUS: Partial<Record<Reason, number>> = { "no-session": 401, "bad-link": 404, "link-expired": 410, "link-used": 410, "own-link": 409, "would-replace": 409, "wrong-link": 409, "already-in": 409, "wrong-offset": 409, "bad-request": 400, "too-big": 413 };
 
 const HEADERS = {
   "cache-control": "no-store",
@@ -33,7 +33,7 @@ const CALLS: Record<string, (call: Call) => Promise<object | void>> = {
   peek: ({ service, session, body }) => service.peek(session, body.invitation),
   question: ({ service, body }) => service.question(body.invitation),
   join: ({ service, session, body }) => service.join(session, body.invitation, body.person as never, body.replace),
-  begin: ({ service, session, body }) => service.begin(session, body.round, body.about as never),
+  begin: ({ service, session, body }) => service.begin(session, body.round, body.about as never, body.invitation),
   finish: ({ service, session, body }) => service.finish(session, body.ref),
   cancel: ({ service, session, body }) => service.cancel(session, body.ref),
   state: ({ service, session }) => service.state(session),

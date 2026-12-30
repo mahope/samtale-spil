@@ -20,6 +20,10 @@ export type Reason =
   | "own-link"
   /** This browser already has a place in another conversation, and there is room for one */
   | "would-replace"
+  /** The page shows one link, and this browser is in the middle of answering another */
+  | "wrong-link"
+  /** The return link was used, and it was here */
+  | "already-in"
   | "not-ready"
   | "wrong-offset";
 
@@ -73,6 +77,8 @@ interface Session {
   invitation: string | null;
   /** Hash of the return link that made this login, until the browser has shown that it got the login */
   returning?: string;
+  /** The return link this browser came in with */
+  enteredBy?: string;
 }
 
 /** The answers an upload of each kind can have */
@@ -197,9 +203,9 @@ export class SvarService {
     return { connections: this.connections.size, sessions: this.sessions.size, uploads: this.uploads.size };
   }
 
-  private async newSession(connection: Connection, seat: Seat | null, person: Person, returning?: string): Promise<string> {
+  private async newSession(connection: Connection, seat: Seat | null, person: Person, enteredBy?: string): Promise<string> {
     const secret = newSecret("s");
-    this.sessions.set(await hashSecret(secret), { id: crypto.randomUUID(), connectionId: connection.id, seat, person, invitation: connection.invitation?.hash ?? null, returning });
+    this.sessions.set(await hashSecret(secret), { id: crypto.randomUUID(), connectionId: connection.id, seat, person, invitation: connection.invitation?.hash ?? null, returning: enteredBy, enteredBy });
     return secret;
   }
 
@@ -259,11 +265,16 @@ export class SvarService {
     return { invitation, expiresAt: connection.invitation.expiresAt };
   }
 
-  private async byInvitation(invitation: unknown): Promise<Connection> {
-    await this.sweep();
+  private async madeWith(invitation: unknown): Promise<Connection> {
     const hash = typeof invitation === "string" ? await hashSecret(invitation) : "";
     const connection = [...this.connections.values()].find((c) => c.invitation?.hash === hash);
     if (!connection) throw new Refused("bad-link");
+    return connection;
+  }
+
+  private async byInvitation(invitation: unknown): Promise<Connection> {
+    await this.sweep();
+    const connection = await this.madeWith(invitation);
     if (connection.people.guest) throw new Refused("link-used");
     // The link promises that an answer is waiting
     if (connection.rounds[0].round.stopped || !canReadOwn(connection.rounds[0].round, "host", this.now())) throw new Refused("bad-link");
@@ -271,10 +282,13 @@ export class SvarService {
   }
 
   /** What a link shows before its reader has done anything: a name. Looking does not use the link up */
-  async peek(secret: string | null, invitation: unknown): Promise<{ host: string; expired: boolean; /** It was made in this browser */ own: boolean }> {
-    const connection = await this.byInvitation(invitation);
+  async peek(secret: string | null, invitation: unknown): Promise<{ host: string; expired: boolean; /** What this browser already is to that link */ place: Seat | "answering" | null }> {
     const here = await this.session(secret).catch(() => null);
-    return { host: connection.people.host!.name, expired: this.now() >= connection.invitation!.expiresAt, own: here?.connection === connection && here.session.seat === "host" };
+    const made = await this.madeWith(invitation);
+    const place = here?.connection === made ? (here.session.seat ?? "answering") : null;
+    // Somebody who has a seat may look at their old link; to everybody else it is used
+    const connection = place && place !== "answering" ? made : await this.byInvitation(invitation);
+    return { host: connection.people.host!.name, expired: this.now() >= connection.invitation!.expiresAt, place };
   }
 
   private async openInvitation(invitation: unknown) {
@@ -297,8 +311,10 @@ export class SvarService {
 
   // ---- an answer on its way ----
 
-  async begin(secret: string | null, roundId: unknown, about: { kind: AnswerKind; mime: string; bytes: number; seconds: number; scheme: string }): Promise<{ ref: string }> {
+  async begin(secret: string | null, roundId: unknown, about: { kind: AnswerKind; mime: string; bytes: number; seconds: number; scheme: string }, invitation?: unknown): Promise<{ ref: string }> {
     const { session, connection } = await this.session(secret);
+    // A guest answers the person whose link is open in front of them. The login alone could be from another link
+    if (!session.seat && (typeof invitation !== "string" || (await hashSecret(invitation)) !== session.invitation)) throw new Refused("wrong-link");
     const entry = this.entry(connection, roundId);
     if (!about || !Object.hasOwn(MIME, about.kind) || typeof about.mime !== "string" || !MIME[about.kind].test(about.mime)) throw new Refused("bad-request");
     if (!Number.isSafeInteger(about.bytes) || typeof about.seconds !== "number" || typeof about.scheme !== "string") throw new Refused("bad-request");
@@ -563,6 +579,8 @@ export class SvarService {
         return { session: await this.newSession(connection, seat, connection.people[seat]!, hash) };
       }
     }
+    const here = await this.session(secret).catch(() => null);
+    if (here?.session.enteredBy === hash) throw new Refused("already-in");
     throw new Refused("bad-link");
   }
 }
