@@ -144,9 +144,10 @@ export async function comeBack(secret: string, replace: boolean): Promise<StateV
   const [token, code] = split(secret);
   const { bundle } = await api.useReturnLink(token, replace);
   // Opened before the first call with the new login: that call is what uses the link up
-  const { code: _used, ...keys } = await openNote<Keys>(bundle, { code });
+  const keys = await openNote<Keys>(bundle, { code });
   const state = await api.state();
-  storeKeys(keys);
+  // The link is used, so there is nothing behind it to keep up with
+  storeKeys({ ...keys, code: undefined });
   return state;
 }
 
@@ -190,7 +191,6 @@ export async function letIn(state: StateView) {
       }
     }
   }
-  const { again: _used, ...rest } = keys;
-  await save({ ...rest, partner });
+  await save({ ...keys, again: undefined, partner });
   await api.letIn(grants);
 }

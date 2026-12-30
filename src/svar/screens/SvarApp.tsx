@@ -76,9 +76,11 @@ export function SvarApp({ demo }: { demo: boolean }) {
         const { host, expired, place } = await talk.peek(secret);
         const state = await whoIsHere();
         // Begun in this browser with this very link: goes on where they were
-        if (place === "answering" && state) return setView({ name: "table", state, invitation: secret });
+        const begun = place === "answering" && state !== null;
+        if (begun && talk.hasKeys(state)) return setView({ name: "table", state, invitation: secret });
         if (place === "host" && !state?.partner) return setView({ name: "own-link" });
-        if (!place) {
+        // Begun, but the keys are gone: nothing is sent yet, so they begin again with new ones
+        if (!place || begun) {
           if (expired) return setView({ name: "dead-link", problem: "link-expired" });
           const invited = (replace: boolean) => setView({ name: "invited", invitation: secret, host, replace });
           // Somebody who only began with another link has no place to lose

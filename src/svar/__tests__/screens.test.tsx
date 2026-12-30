@@ -267,6 +267,14 @@ describe("a login that leads nowhere", () => {
 });
 
 describe("keys that are gone", () => {
+  it("begins again with new ones when nothing has been sent yet", async () => {
+    localStorage.clear();
+    server.state = () => state({ seat: "answering", partner: "Liva", words: null, rounds: [round("r1", "Spørgsmålet?", { mine: null, canAnswer: true, theirs: null, locked: "answer-first" })] });
+    server.peek = () => ({ host: "Liva", expired: false, place: "answering", card: CARD });
+    open(`#sv_i_${code}`);
+    await screen.findByRole("heading", { name: /Liva har svaret/ });
+  });
+
   it("says so before anybody presses a card, and offers no answers", async () => {
     localStorage.clear();
     server.state = () => state({ talk: "t-other" });
