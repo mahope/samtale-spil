@@ -26,7 +26,7 @@ class Device {
   cookie = "";
   shelf = new Map<string, string>();
   async at<T>(work: () => Promise<T>): Promise<T> {
-    use(this);
+    turnTo(this);
     localStorage.clear();
     for (const [key, value] of this.shelf) localStorage.setItem(key, value);
     try {
@@ -52,7 +52,7 @@ class Device {
   });
 }
 
-const use = (device: Device) => (page = device);
+const turnTo = (device: Device) => (page = device);
 
 let liva: Device;
 let emil: Device;
