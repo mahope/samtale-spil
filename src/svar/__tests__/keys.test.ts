@@ -141,6 +141,19 @@ describe("the two can open the answers, and the server cannot", () => {
     for (const [first] of files) expect(new TextDecoder().decode(first)).toMatch(new RegExp(`^${AGE_HEADER}`));
   });
 
+  it("gives the key to an answer to nobody else before its owner has compared the numbers, not even to the server", async () => {
+    await answered();
+    const given = () => received.filter((body) => body.includes('"grants"')).map((body) => Object.keys(JSON.parse(body).grants));
+    expect(given()).toEqual([["host"], ["guest"]]);
+    await liva.code();
+    await liva.confirm();
+    await emil.code();
+    await emil.answer(NEXT);
+    expect(given().at(-1)).toEqual(["guest"]);
+    await emil.confirm();
+    expect(await liva.read("theirs")).toBe(NEXT);
+  });
+
   it("does not take a public key from anybody who does not have the link", async () => {
     await answered();
     // The server puts a card of its own in between
