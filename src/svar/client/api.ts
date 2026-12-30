@@ -60,6 +60,8 @@ export const api = {
   daily: () => call<{ started: boolean; reason?: string }>("daily"),
   returnLink: (bundle: string) => call<{ returnLink: string }>("return-link", { bundle }),
   keepBundle: (bundle: string) => call("keep-bundle", { bundle }),
+  peekReturn: (returnLink: string) => call<{ bundle: string }>("peek-return", { returnLink }),
+  arrived: () => call("arrived"),
   useReturnLink: (returnLink: string, replace = false) => call<{ bundle: string }>("use-return-link", { returnLink, replace }),
   reopenLink: (card: string) => call<{ reopenLink: string }>("reopen-link", { card }),
   peekReopen: (reopenLink: string) => call<{ partner: string; me: string; card: string }>("peek-reopen", { reopenLink }),

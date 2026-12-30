@@ -34,12 +34,15 @@ export function readKeys(talk: string): Keys | null {
   return keys?.talk === talk ? keys : null;
 }
 
-export function storeKeys(keys: Keys) {
+/** False when the browser will not store them, and they go with the page */
+export function storeKeys(keys: Keys): boolean {
   const saved = JSON.stringify(keys);
   try {
     localStorage.setItem(SHELF, saved);
     held = null;
+    return true;
   } catch {
     held = saved;
+    return false;
   }
 }

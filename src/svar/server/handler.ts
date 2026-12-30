@@ -48,6 +48,8 @@ const CALLS: Record<string, (call: Call) => Promise<object | void>> = {
   daily: ({ service, session }) => service.daily(session),
   "return-link": ({ service, session, body }) => service.makeReturnLink(session, body.bundle),
   "keep-bundle": ({ service, session, body }) => service.keepBundle(session, body.bundle),
+  "peek-return": ({ service, session, body }) => service.peekReturn(session, body.returnLink),
+  arrived: ({ service, session }) => service.arrived(session),
   "use-return-link": ({ service, session, body }) => service.useReturnLink(session, body.returnLink, body.replace),
   "reopen-link": ({ service, session, body }) => service.makeReopenLink(session, body.card),
   "peek-reopen": ({ service, session, body }) => service.peekReopen(session, body.reopenLink),

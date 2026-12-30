@@ -95,8 +95,8 @@ interface Session {
   asking?: true;
   /** Hash of the link a guest came with. When the host makes a new one, this one is worth nothing */
   invitation: string | null;
-  /** Hash of the return link that made this login, until the browser has shown that it got the login */
-  returning?: string;
+  /** Came in with a return link, and has not said yet that it has kept its keys */
+  returning?: true;
   /** The return link, or the link from the other person, this browser came in with */
   enteredBy?: string;
 }
@@ -110,6 +110,8 @@ export interface StateView {
   partner: string | null;
   words: string | null;
   rounds: (RoundView & { id: string })[];
+  /** Came in with a return link and still has to say that the keys are kept ("arrived") */
+  returning?: true;
   /** This person has made a link to let the other in again, and perhaps somebody asks */
   reopening: { asker: { words: string; card: string } | null } | null;
 }
@@ -161,13 +163,6 @@ export class SvarService {
     const session = secret ? this.sessions.get(await hashSecret(secret)) : undefined;
     const connection = session && this.connections.get(session.connectionId);
     if (!session || !connection) throw new Refused("no-session");
-    if (session.returning) {
-      // The browser has its new login: now the link is used, and the other browsers are signed out
-      delete connection.returnLinks[session.seat!];
-      delete connection.bundles[session.seat!];
-      session.returning = undefined;
-      this.closeSessions((s) => s !== session && s.connectionId === connection.id && s.seat === session.seat);
-    }
     if (!session.seat && !connection.people.guest && session.invitation !== connection.invitation?.hash) throw new Refused("bad-link");
     return { session, connection };
   }
@@ -491,6 +486,7 @@ export class SvarService {
       seat: session.seat,
       me: session.person.name,
       partner: partner?.name ?? null,
+      returning: session.returning,
       words: connection.words,
       rounds: connection.rounds.map(({ id, round }) => ({ id, ...viewFor(round, session.seat!, now) })),
     };
@@ -621,7 +617,9 @@ export class SvarService {
   async makeReturnLink(secret: string | null, bundle: unknown): Promise<{ returnLink: string }> {
     const { session, connection } = await this.session(secret);
     const seat = this.seat(session);
-    connection.bundles[seat] = checkLocked(bundle);
+    const locked = checkLocked(bundle);
+    this.keep(session, connection);
+    connection.bundles[seat] = locked;
     const returnLink = newSecret("r");
     connection.returnLinks[seat] = await hashSecret(returnLink);
     this.closeSessions((s) => s.connectionId === connection.id && s.seat === seat && Boolean(s.returning));
@@ -635,23 +633,44 @@ export class SvarService {
     if (connection.returnLinks[seat]) connection.bundles[seat] = checkLocked(bundle);
   }
 
-  /**
-   * Works once: every other browser for that person is signed out, and a new link has to be made. "Once" counts
-   * from the first call with the new login (session()), so a reply lost on the way locks nobody out.
-   */
-  async useReturnLink(secret: string | null, returnLink: unknown, replace?: unknown): Promise<{ session: string; bundle: string }> {
+  private async byReturnLink(secret: string | null, returnLink: unknown): Promise<{ hash: string; connection: Connection; seat: Seat }> {
     await this.sweep();
     const hash = typeof returnLink === "string" ? await hashSecret(returnLink) : "";
     for (const connection of this.connections.values()) {
-      for (const seat of ["host", "guest"] as const) {
-        if (connection.returnLinks[seat] !== hash) continue;
-        await this.mayLeave(secret, replace, connection, seat);
-        return { session: await this.newSession(connection, seat, connection.people[seat]!, { returning: hash, enteredBy: hash }), bundle: connection.bundles[seat]! };
-      }
+      for (const seat of ["host", "guest"] as const) if (connection.returnLinks[seat] === hash) return { hash, connection, seat };
     }
     const here = await this.session(secret).catch(() => null);
-    if (here?.session.enteredBy === hash) throw new Refused("already-in");
-    throw new Refused("bad-link");
+    throw new Refused(here?.session.enteredBy === hash ? "already-in" : "bad-link");
+  }
+
+  /** What is locked behind a return link, so the browser can try its code before anything changes */
+  async peekReturn(secret: string | null, returnLink: unknown): Promise<{ bundle: string }> {
+    const { connection, seat } = await this.byReturnLink(secret, returnLink);
+    return { bundle: connection.bundles[seat]! };
+  }
+
+  /**
+   * A new login. The link, the saved keys and the other browsers stay as they are until this browser says that
+   * it has kept the keys (arrived()), so a reply lost on the way, or a closed tab, costs nobody their answers.
+   */
+  async useReturnLink(secret: string | null, returnLink: unknown, replace?: unknown): Promise<{ session: string; bundle: string }> {
+    const { hash, connection, seat } = await this.byReturnLink(secret, returnLink);
+    await this.mayLeave(secret, replace, connection, seat);
+    return { session: await this.newSession(connection, seat, connection.people[seat]!, { returning: true, enteredBy: hash }), bundle: connection.bundles[seat]! };
+  }
+
+  /** The keys are kept in the new browser. From here the link is used, and the person's other browsers are signed out */
+  async arrived(secret: string | null): Promise<void> {
+    const { session, connection } = await this.session(secret);
+    this.keep(session, connection);
+  }
+
+  private keep(session: Session, connection: Connection) {
+    if (!session.returning) return;
+    delete connection.returnLinks[session.seat!];
+    delete connection.bundles[session.seat!];
+    session.returning = undefined;
+    this.closeSessions((s) => s !== session && s.connectionId === connection.id && s.seat === session.seat);
   }
 
   // ---- let in again by the other person, with new keys ----

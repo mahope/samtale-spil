@@ -225,14 +225,43 @@ describe("coming back with the code in the return link", () => {
     await emil.answer(EMIL, 1);
   };
 
-  it("does not open with a wrong code, and the right one still works afterwards", async () => {
+  it("does not open with a wrong code, and the right one still works afterwards in the same browser", async () => {
     const back = await liva.at(() => talk.makeReturnLink());
     const phone = new Device();
-    await expect(phone.at(() => talk.comeBack(back.slice(0, 48) + "B".repeat(43), false))).rejects.toMatchObject({ reason: "wrong-key" });
+    for (let n = 0; n < 2; n++) await expect(phone.at(() => talk.comeBack(back.slice(0, 48) + "B".repeat(43), false))).rejects.toMatchObject({ reason: "wrong-key" });
+    expect(phone.cookie).toBe("");
     expect(await liva.read("mine")).toBe(LIVA);
-    const again = await liva.at(() => talk.makeReturnLink());
-    await phone.at(() => talk.comeBack(again, false));
+    await phone.at(() => talk.comeBack(back, false));
     expect(await phone.read("mine")).toBe(LIVA);
+    await expect(liva.state()).rejects.toMatchObject({ reason: "no-session" });
+  });
+
+  it.each(["peek-return", "use-return-link", "arrived", "state"])("keeps the keys when the reply to %s is lost and the link is pressed again", async (lost) => {
+    const back = await liva.at(() => talk.makeReturnLink());
+    const phone = new Device();
+    let cut = true;
+    meddle = (call, response) => {
+      if (cut && call === lost) throw new Error("the net went away");
+      return response;
+    };
+    // The browser has its login by now, and perhaps no keys
+    await phone.at(() => talk.comeBack(back, false)).catch((error) => expect(error).toMatchObject({ reason: "offline" }));
+    cut = false;
+    await phone.at(() => talk.comeBack(back, false)).catch((error) => expect(error).toMatchObject({ reason: "already-in" }));
+    await phone.at(() => talk.here());
+    expect(await phone.read("mine")).toBe(LIVA);
+    await expect(liva.state()).rejects.toMatchObject({ reason: "no-session" });
+  });
+
+  it("uses nothing up in a browser that lost the reply and never tried again", async () => {
+    const back = await liva.at(() => talk.makeReturnLink());
+    const phone = new Device();
+    await phone.at(() => api.useReturnLink(back.slice(0, 48)));
+    await phone.state();
+    expect(await liva.read("mine")).toBe(LIVA);
+    const other = new Device();
+    await other.at(() => talk.comeBack(back, false));
+    expect(await other.read("mine")).toBe(LIVA);
   });
 
   it("sees when the browser has lost its keys and kept its login", async () => {

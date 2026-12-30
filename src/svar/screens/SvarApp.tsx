@@ -89,7 +89,7 @@ export function SvarApp({ demo }: { demo: boolean }) {
         // One of the two pressed their old link
         cleanAddress();
       }
-      const state = await api.state();
+      const state = await talk.here();
       if (state.seat === "answering") return setView({ name: "without-link", partner: state.partner! });
       setView(talk.hasKeys(state) ? { name: "table", state } : { name: "lost-keys", state });
     } catch (error) {
@@ -177,7 +177,7 @@ export function SvarApp({ demo }: { demo: boolean }) {
     case "without-link":
       return (
         <Table heading={`Åbn linket fra ${view.partner} igen`} demo={demo}>
-          <p className="svar-tekst">Du var ved at svare {view.partner}. Åbn linket, du fik, så er du sikker på, at svaret går til den rigtige.</p>
+          <p className="svar-tekst">Du var ved at svare {view.partner}. Åbn linket, du fik, så går svaret til den, der har lavet det.</p>
           <button type="button" className="svar-knap svar-knap-hvid" onClick={() => setView({ name: "start" })}>
             Begynd selv en snak
           </button>
@@ -302,7 +302,7 @@ function Invited({ demo, problem, host, invitation, onJoin }: { demo: boolean; p
 function LostKeys({ state, demo, again }: { state: StateView; demo: boolean; again: () => void }) {
   return (
     <Table heading="Nøglen til jeres svar er ikke her længere" demo={demo}>
-      <p className="svar-tekst">Den lå kun i din browser, og vi har ingen kopi. Nogle browsere rydder op efter en uge uden besøg.</p>
+      <p className="svar-tekst">Den lå kun i din browser, og vi har ikke nøglen. Nogle browsere rydder op efter en uge uden besøg.</p>
       <p className="svar-tekst">
         Har du gemt dit returlink, så åbn det her.
         {state.partner && ` Ellers kan ${state.partner} lukke dig ind igen: Bed ${state.partner} åbne siden og trykke på »Luk ${state.me} ind igen«.`}
@@ -417,7 +417,7 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
         <>
           {round.mine && <ReturnLink />}
           {round.mine && (
-            <Sure label="Slet mit svar" question={open ? "Dit svar forsvinder for jer begge, og du kan ikke se det andet svar mere." : "Dit svar forsvinder."} yes="Slet svaret" onYes={() => act(() => api.remove(round.id))} />
+            <Sure label="Slet mit svar" question={open ? "Dit svar slettes hos os, og du kan ikke se det andet svar mere. Har den anden gemt en kopi, kan vi ikke slette den." : "Dit svar forsvinder."} yes="Slet svaret" onYes={() => act(() => api.remove(round.id))} />
           )}
           {partner && state.rounds.some((r) => r.theirs) && !state.reopening?.asker && <ReopenLink state={state} />}
           {partner && state.seat !== "answering" && round.locked !== "stopped" && (
@@ -441,7 +441,7 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
         <div className="svar-kort svar-hvem">
           <h2>{partner} beder om at komme ind igen</h2>
           <p>
-            Ring eller skriv til {partner}, og spørg, om der står de samme to ord på den anden skærm: <strong className="svar-ord">{state.reopening.asker.words}</strong>
+            Ring til {partner}, eller mød {partner}. Skriv ikke, for en anden kan have overtaget kontoen. Spørg, om der står de samme to ord på den anden skærm: <strong className="svar-ord">{state.reopening.asker.words}</strong>
           </p>
           <div className="svar-valg">
             <button type="button" className="svar-knap" onClick={() => act(() => talk.letIn(state))}>
@@ -552,7 +552,7 @@ function Next({ state, round, act, answerAgain, showNewest }: { state: StateView
       <div className="svar-kort svar-hvem">
         <h2>Er det {state.partner}, du sendte linket til?</h2>
         <p>
-          Spørg, om der står de samme to ord på den anden skærm: <strong className="svar-ord">{state.words}</strong>
+          Ring, skriv ikke, for en anden kan have overtaget kontoen. Spørg, om der står de samme to ord på den anden skærm: <strong className="svar-ord">{state.words}</strong>
         </p>
         <div className="svar-valg">
           <button type="button" className="svar-knap" onClick={() => act(() => talk.confirm(state, round.id))}>

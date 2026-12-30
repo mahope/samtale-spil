@@ -140,14 +140,25 @@ export async function makeReturnLink(): Promise<string> {
   return returnLink + keys.code;
 }
 
+/**
+ * Nothing is used up before this browser has the keys: a wrong code, a lost reply or a closed tab only means
+ * pressing the link again.
+ */
 export async function comeBack(secret: string, replace: boolean): Promise<StateView> {
   const [token, code] = split(secret);
+  await openNote<Keys>((await api.peekReturn(token)).bundle, { code });
   const { bundle } = await api.useReturnLink(token, replace);
-  // Opened before the first call with the new login: that call is what uses the link up
-  const keys = await openNote<Keys>(bundle, { code });
+  // The link is used after this, so there is nothing behind it to keep up with
+  const kept = storeKeys({ ...(await openNote<Keys>(bundle, { code })), code: undefined });
+  // When this reply is lost, here() says it again. A browser that cannot store the keys leaves the link alive
+  if (kept) await api.arrived().catch(() => {});
+  return api.state();
+}
+
+/** Who this browser is. Finishes the way in through a return link, if it was cut off */
+export async function here(): Promise<StateView> {
   const state = await api.state();
-  // The link is used, so there is nothing behind it to keep up with
-  storeKeys({ ...keys, code: undefined });
+  if (state.returning && readKeys(state.talk)) await api.arrived();
   return state;
 }
 

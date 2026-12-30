@@ -56,7 +56,7 @@ const PROBLEMS: Partial<Record<CallProblem, string>> = {
   "link-used": "Linket er allerede brugt. Er det dig, der har svaret, så åbn siden i den samme browser eller med dit returlink.",
   "own-link": "Det er dit eget link. Send det til den, du vil svare sammen med.",
   "would-replace": "Browseren har allerede en snak med en anden. Genindlæs siden, så kan du vælge, hvad der skal ske med den.",
-  "wrong-link": "Linket i adressen hører ikke til det spørgsmål, du svarer på. Åbn linket igen, så svaret går til den rigtige.",
+  "wrong-link": "Linket i adressen hører ikke til det spørgsmål, du svarer på. Åbn linket igen.",
   "window-closed": "Der er gået mere end syv dage, så spørgsmålet er lukket.",
   "already-opened": "Et af svarene er åbnet, så dit kan ikke skiftes ud mere.",
   finished: "Du har slettet dit svar, efter at I havde åbnet dem. Spørgsmålet er slut for dig.",

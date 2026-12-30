@@ -346,6 +346,10 @@ describe("finding back", () => {
     const phone = new Browser();
     expect((await phone.call("use-return-link", { returnLink })).status).toBe(200);
     expect((await phone.read("mine")).text).toBe(LIVA);
+    // Being in is not enough: only the browser knows whether it has the keys
+    expect((await liva.call("state")).status).toBe(200);
+    expect(await phone.call("state")).toMatchObject({ returning: true });
+    await phone.call("arrived");
     // Now it is used
     expect((await liva.call("state")).status).toBe(401);
     expect((await new Browser().call("use-return-link", { returnLink })).status).toBe(404);
@@ -378,6 +382,7 @@ describe("finding back", () => {
     const phone = new Browser();
     expect((await phone.call("use-return-link", { returnLink })).status).toBe(200);
     expect((await phone.read("mine")).text).toBe(LIVA);
+    await phone.call("arrived");
     expect((await liva.call("state")).status).toBe(401);
     expect((await new Browser().call("use-return-link", { returnLink })).status).toBe(404);
     // Pressed again where it was used, and in a browser that sits somewhere else

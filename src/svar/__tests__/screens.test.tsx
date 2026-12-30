@@ -132,14 +132,14 @@ describe("a return link", () => {
   const LINK = `#sv_r_${code}`;
 
   it("that is already used leads to the table for the person who is in", async () => {
-    server["use-return-link"] = () => ({ refuse: "already-in" });
+    server["peek-return"] = () => ({ refuse: "already-in" });
     open(LINK);
     await screen.findByRole("heading", { name: "Det første spørgsmål?" });
     expect(location.hash).toBe("");
   });
 
   it("that is somebody else's or too old says so, and does not show another conversation as if it were the one", async () => {
-    server["use-return-link"] = () => ({ refuse: "bad-link" });
+    server["peek-return"] = () => ({ refuse: "bad-link" });
     open(LINK);
     await screen.findByRole("heading", { name: "Linket kan ikke bruges" });
     press("Gå til forsiden");
@@ -148,10 +148,13 @@ describe("a return link", () => {
   });
 
   it("asks before it takes the place of another conversation in this browser", async () => {
+    const bundle = JSON.stringify({ talk: "t1", me: "nøgle", partner: "offentlig" });
+    server["peek-return"] = () => ({ bundle });
+    server.arrived = () => ({});
     server["use-return-link"] = (body) => {
       if (!body.replace) return { refuse: "would-replace" };
       server.state = () => state({ partner: "Bo", rounds: [round("r9", "Bos spørgsmål?")] });
-      return { bundle: JSON.stringify({ talk: "t1", me: "nøgle", partner: "offentlig" }) };
+      return { bundle };
     };
     open(LINK);
     await screen.findByRole("heading", { name: /allerede en snak/ });
@@ -266,6 +269,23 @@ describe("a login that leads nowhere", () => {
   });
 });
 
+describe("the page promises no more than it keeps", () => {
+  it("does not say that a copy the other person kept can be deleted", async () => {
+    open();
+    await screen.findByRole("heading", { name: "Det første spørgsmål?" });
+    press("Slet mit svar");
+    expect(screen.getByText(/Har den anden gemt en kopi, kan vi ikke slette den/)).toBeTruthy();
+    expect(screen.queryByText(/forsvinder for jer begge/)).toBeNull();
+  });
+
+  it("tells the host to ring, not to write", async () => {
+    server.state = () => state({ seat: "host", me: "Liva", partner: "Emil", rounds: [round("r1", "Spørgsmålet?", { theirs: null, locked: "not-confirmed", waitingForYes: true })] });
+    open();
+    await screen.findByRole("heading", { name: "Er det Emil, du sendte linket til?" });
+    expect(screen.getByText(/Ring, skriv ikke/)).toBeTruthy();
+  });
+});
+
 describe("keys that are gone", () => {
   it("begins again with new ones when nothing has been sent yet", async () => {
     localStorage.clear();
@@ -281,6 +301,9 @@ describe("keys that are gone", () => {
     open();
     await screen.findByRole("heading", { name: "Nøglen til jeres svar er ikke her længere" });
     expect(screen.getByText(/Luk Emil ind igen/)).toBeTruthy();
+    // Behind a return link there is a locked copy
+    expect(screen.getByText(/vi har ikke nøglen/)).toBeTruthy();
+    expect(screen.queryByText(/ingen kopi/)).toBeNull();
     expect(screen.queryByRole("button", { name: /Vend/ })).toBeNull();
   });
 
@@ -294,6 +317,7 @@ describe("keys that are gone", () => {
     open();
     await screen.findByRole("heading", { name: "Liva beder om at komme ind igen" });
     expect(screen.getByText("rød kande")).toBeTruthy();
+    expect(screen.getByText(/Ring til Liva, eller mød Liva\. Skriv ikke/)).toBeTruthy();
     press("Ja, luk Liva ind");
     await screen.findByRole("button", { name: "Luk Liva ind igen" });
     expect((calls.find((c) => c.name === "let-in")!.body.grants as object[]).length).toBe(2);
