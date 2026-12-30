@@ -5,7 +5,8 @@ import type { AnswerKind } from "@/svar/core/limits";
 import { api, CallFailed, readAnswer, type CallProblem } from "@/svar/client/api";
 import type { Person, StateView } from "@/svar/server/service";
 import type { AnswerLock } from "@/svar/vault";
-import { AnswerScreen, Player } from "./AnswerScreen";
+import { canRecord } from "@/svar/client/recorder";
+import { AnswerScreen, NO_FORMAT, Player } from "./AnswerScreen";
 import { CardBack, KIND_NAME, Problem, problemText, Table, type Owner } from "./parts";
 
 type RoundState = StateView["rounds"][number];
@@ -354,18 +355,7 @@ function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }:
               {round.canAnswer ? (
                 <>
                   <p>{partner ? "Hvordan vil du svare?" : "Du svarer først. Hvordan vil du gøre det?"}</p>
-                  <button type="button" className="svar-knap" onClick={() => setAnswering("video")}>
-                    Svar med video
-                  </button>
-                  <div className="svar-par">
-                    <button type="button" className="svar-knap svar-knap-hvid" onClick={() => setAnswering("audio")}>
-                      Svar med lyd
-                    </button>
-                    <button type="button" className="svar-knap svar-knap-hvid" onClick={() => setAnswering("text")}>
-                      Skriv dit svar
-                    </button>
-                  </div>
-                  <p className="svar-lille">Video op til 2 minutter, lyd op til 5.</p>
+                  <Ways pick={setAnswering} />
                 </>
               ) : (
                 <p>{round.locked ? closedText(round) : ""}</p>
@@ -376,6 +366,39 @@ function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }:
       </div>
       {!asksForYes && next}
     </Table>
+  );
+}
+
+/** Only what this browser can make in a format the other person can play. "unsupported" is kept: that screen can copy the link to a real browser */
+function Ways({ pick }: { pick: (kind: AnswerKind) => void }) {
+  const video = canRecord("video") !== "format";
+  const audio = canRecord("audio") !== "format";
+  return (
+    <>
+      {video && (
+        <button type="button" className="svar-knap" onClick={() => pick("video")}>
+          Svar med video
+        </button>
+      )}
+      <div className={audio ? "svar-par" : "svar-valg"}>
+        {audio && (
+          <button type="button" className={`svar-knap ${video ? "svar-knap-hvid" : ""}`} onClick={() => pick("audio")}>
+            Svar med lyd
+          </button>
+        )}
+        <button type="button" className={`svar-knap ${video || audio ? "svar-knap-hvid" : ""}`} onClick={() => pick("text")}>
+          Skriv dit svar
+        </button>
+      </div>
+      {video ? (
+        <p className="svar-lille">Video op til 2 minutter, lyd op til 5.</p>
+      ) : (
+        <p className="svar-lille">
+          {audio ? "Browseren kan ikke lave en video, alle kan se. " : "Browseren kan ikke lave video eller lyd, alle kan afspille. "}
+          {NO_FORMAT}
+        </p>
+      )}
+    </>
   );
 }
 

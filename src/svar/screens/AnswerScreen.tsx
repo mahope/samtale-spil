@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { MEDIA_LIMITS, TEXT_LIMITS, checkText, countCharacters, type AnswerKind, type MediaKind } from "@/svar/core/limits";
 import { CallFailed, sendAnswer, type CallProblem, type Draft } from "@/svar/client/api";
-import { Recorder, type Blocked, type StoppedBy } from "@/svar/client/recorder";
+import { canRecord, Recorder, type Blocked, type StoppedBy } from "@/svar/client/recorder";
 import type { AnswerLock } from "@/svar/vault";
 import { clock, Problem, Table } from "./parts";
 
@@ -42,7 +42,7 @@ function Others({ now, not, pick, onBack }: { now: AnswerKind; /** Already offer
   return (
     <>
       {(["video", "audio", "text"] as const)
-        .filter((kind) => kind !== now && kind !== not)
+        .filter((kind) => kind !== now && kind !== not && (kind === "text" || canRecord(kind) !== "format"))
         .map((kind) => (
           <button key={kind} type="button" className="svar-stille" onClick={() => pick(kind)}>
             {names[kind]}
@@ -97,6 +97,9 @@ function WriteAnswer({ text, setText, send }: { text: string; setText: (text: st
 
 // ---- video and sound ----
 
+/** Said before anybody has recorded in vain */
+export const NO_FORMAT = "Den gemmer i et format, som nogle telefoner ikke kan afspille, og vi kan ikke lave svaret om bagefter. Åbn siden på din telefon eller i Safari, eller skriv dit svar.";
+
 const BLOCKED: Record<Blocked, (kind: MediaKind) => { title: string; text: string }> = {
   denied: (kind) => ({
     title: kind === "video" ? "Kameraet er slået fra" : "Mikrofonen er slået fra",
@@ -116,7 +119,7 @@ const BLOCKED: Record<Blocked, (kind: MediaKind) => { title: string; text: strin
   }),
   format: (kind) => ({
     title: kind === "video" ? "Browseren kan ikke lave en video, alle kan se" : "Browseren kan ikke lave en lydfil, alle kan høre",
-    text: "Den gemmer i et format, som ældre telefoner ikke kan åbne. Brug Safari eller Chrome, eller skriv dit svar.",
+    text: NO_FORMAT,
   }),
   failed: () => ({ title: "Optagelsen gik ikke i gang", text: "Der er ikke optaget noget. Prøv igen. Hjælper det ikke, så svar på en anden måde." }),
 };
@@ -205,6 +208,11 @@ function Record({ kind, question, demo, link, pick, send, onBack }: { kind: Medi
                 Prøv igen
               </button>
             )
+          )}
+          {state.why === "format" && kind === "video" && canRecord("audio") === "yes" && (
+            <button type="button" className="svar-knap" onClick={() => pick("audio")}>
+              Svar med lyd
+            </button>
           )}
           <button type="button" className="svar-knap svar-knap-hvid" onClick={() => pick("text")}>
             Skriv dit svar

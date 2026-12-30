@@ -5,21 +5,26 @@
 import { MAX_BYTES, MEDIA_LIMITS, type MediaKind } from "../core/limits.ts";
 
 /**
- * Formats both kinds of phone can play: H.264 in MP4. Plain "video/mp4" is left out on purpose, because
- * Chrome may then choose VP9 or AV1, which older iPhones cannot show. Without any of these the screen
- * offers sound or text instead of sending something the other person cannot open.
+ * The one format every phone can play: MP4 with H.264 and AAC. The answer is locked on the way, so nobody
+ * can convert it for the other person afterwards. Opus sound is left out because iPhones before 18.4 cannot
+ * be counted on to play it, and plain "video/mp4" because Chrome may then choose VP9 or AV1. Without any of
+ * these the screen offers sound or text before anything is recorded.
  */
 const FORMATS: Record<MediaKind, string[]> = {
   video: [
     "video/mp4;codecs=avc1.42E01F,mp4a.40.2",
     "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-    "video/mp4;codecs=avc1.42E01F,opus",
-    "video/mp4;codecs=avc1.42E01E,opus",
   ],
-  audio: ["audio/mp4;codecs=mp4a.40.2", "audio/mp4;codecs=opus"],
+  audio: ["audio/mp4;codecs=mp4a.40.2"],
 };
 
 export const chooseFormat = (kind: MediaKind, supported: (type: string) => boolean) => FORMATS[kind].find(supported) ?? null;
+
+/** Can this browser record something the other person can play? Asked before the choice is offered */
+export function canRecord(kind: MediaKind): "yes" | "format" | "unsupported" {
+  if (!navigator.mediaDevices?.getUserMedia || !globalThis.MediaRecorder) return "unsupported";
+  return chooseFormat(kind, (type) => MediaRecorder.isTypeSupported(type)) ? "yes" : "format";
+}
 
 export type Blocked =
   /** The person or the phone said no */

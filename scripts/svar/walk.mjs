@@ -23,9 +23,23 @@ const browser = await chromium.launch({
   args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
 });
 
-async function person(name, viewport, { camera = true, mobile = true } = {}) {
+async function person(name, viewport, { camera = true, mobile = true, aac = true } = {}) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 2, isMobile: mobile, hasTouch: mobile, locale: "da-DK", reducedMotion: "reduce" });
   if (!camera) await context.addInitScript(() => (navigator.mediaDevices.getUserMedia = async () => Promise.reject(new DOMException("no", "NotAllowedError"))));
+  // Chrome on Linux has no AAC encoder. This person's Chrome says that it has one and records Opus instead, so the
+  // rest of the way can be walked here; real AAC is recorded on Android, Windows, Mac and iPhone
+  if (aac) {
+    await context.addInitScript(() => {
+      const Real = window.MediaRecorder;
+      const real = (type) => type?.replace("mp4a.40.2", "opus");
+      window.MediaRecorder = class extends Real {
+        constructor(stream, options) {
+          super(stream, { ...options, mimeType: real(options.mimeType) });
+        }
+        static isTypeSupported = (type) => Real.isTypeSupported(real(type));
+      };
+    });
+  }
   const page = await context.newPage();
   page.on("request", (r) => seen.push(`${r.method()} ${r.url()} ${r.headers().referer ?? ""}`));
   page.on("console", (m) => {
@@ -142,6 +156,14 @@ if (process.env.SERVER_PID) {
   await emil.see("Hvad har du grinet af siden i går?");
   await emil.shot("14b-next-question");
 }
+
+// The Chrome we really have here: no AAC, so it says so before anybody records in vain
+const eva = await person("Eva", { width: 390, height: 844 }, { aac: false });
+await eva.page.goto(base);
+await eva.about("Vis dagens spørgsmål");
+await eva.see("nogle telefoner ikke kan afspille");
+check((await eva.page.getByRole("button", { name: "Svar med video" }).count()) === 0, "video is offered in a format not everyone can play");
+await eva.shot("18-no-safe-format");
 
 // A call, a locked screen: the page is hidden in the middle of a recording
 const bo = await person("Bo", { width: 1440, height: 900 }, { mobile: false });

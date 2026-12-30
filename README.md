@@ -167,7 +167,7 @@ bun scripts/svar/demo-server.ts                              # http://localhost:
 PLAYWRIGHT=<folder with playwright-core> node scripts/svar/walk.mjs svar-screens
 ```
 
-This is a test version for made-up people. Answers are in memory and **not locked**; the page says so at the top. What is over is deleted: a round after 90 days, a guest's answer after seven days without a yes, an unfinished upload after an hour. `kill -USR2 <pid of the demo server>` makes it tomorrow. Before real people can use it, it needs the chosen key model (`src/svar/vault.ts`), a database and storage in the EU, a limit on how often somebody may ask, reporting and blocking, terms, and tests on real phones. Chrome on a computer records H.264 with Opus sound; whether iPhones play that is not tested yet.
+This is a test version for made-up people. Answers are in memory and **not locked**; the page says so at the top. What is over is deleted: a round after 90 days, a guest's answer after seven days without a yes, an unfinished upload after an hour. `kill -USR2 <pid of the demo server>` makes it tomorrow. Before real people can use it, it needs the chosen key model (`src/svar/vault.ts`), a database and storage in the EU, a limit on how often somebody may ask, reporting and blocking, terms, and tests on real phones. Video and sound are only recorded as MP4 with H.264 and AAC, because a locked answer cannot be converted for the other person. Browsers without it (Firefox, Chrome on Linux) are offered text. Not tested on real phones yet.
 
 ## Licence
 

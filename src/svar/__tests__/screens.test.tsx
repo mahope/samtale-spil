@@ -84,6 +84,37 @@ describe("the next question", () => {
   });
 });
 
+describe("a browser that cannot make a format everyone can play", () => {
+  const recording = (types: string[]) => {
+    vi.stubGlobal("MediaRecorder", { isTypeSupported: (type: string) => types.includes(type) });
+    Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: vi.fn() }, configurable: true });
+    server.state = () => state({ rounds: [round("r1", "Det første spørgsmål?", { mine: null, canAnswer: true, theirs: null, locked: "answer-first" })] });
+    open();
+    return screen.findByRole("button", { name: "Skriv dit svar" });
+  };
+  const has = (name: string) => screen.queryByRole("button", { name }) !== null;
+  const VIDEO = "video/mp4;codecs=avc1.42E01F,mp4a.40.2";
+  const AUDIO = "audio/mp4;codecs=mp4a.40.2";
+
+  it("offers everything when it can", async () => {
+    await recording([VIDEO, AUDIO]);
+    expect([has("Svar med video"), has("Svar med lyd")]).toEqual([true, true]);
+  });
+
+  it("offers sound when only the video is the problem, and says why", async () => {
+    await recording([AUDIO, "video/webm"]);
+    expect([has("Svar med video"), has("Svar med lyd")]).toEqual([false, true]);
+    expect(screen.getByText(/kan ikke lave en video, alle kan se/)).toBeTruthy();
+  });
+
+  it("offers text when it only has WebM or Opus, and says why before anything is recorded", async () => {
+    await recording(["video/webm", "audio/webm", "video/mp4", "video/mp4;codecs=avc1.42E01F,opus", "audio/mp4;codecs=opus"]);
+    expect([has("Svar med video"), has("Svar med lyd")]).toEqual([false, false]);
+    expect(screen.getByText(/nogle telefoner ikke kan afspille/)).toBeTruthy();
+    expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled();
+  });
+});
+
 describe("a return link", () => {
   const LINK = "#sv_r_made-up-for-a-test";
 

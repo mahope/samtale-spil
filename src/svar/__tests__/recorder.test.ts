@@ -111,7 +111,9 @@ const settle = () => vi.advanceTimersByTimeAsync(10);
 describe("format", () => {
   it("takes H.264 in MP4 from Safari and Chrome, and never a format old iPhones cannot show", () => {
     expect(chooseFormat("video", SAFARI)).toBe("video/mp4;codecs=avc1.42E01F,mp4a.40.2");
-    expect(chooseFormat("video", (t) => t.includes("opus"))).toBe("video/mp4;codecs=avc1.42E01F,opus");
+    // Chrome on Linux: H.264, but only Opus sound, which older iPhones may not play
+    expect(chooseFormat("video", (t) => t.includes("opus"))).toBeNull();
+    expect(chooseFormat("audio", (t) => t.includes("opus"))).toBeNull();
     // Firefox records WebM only; "video/mp4" alone could be AV1
     expect(chooseFormat("video", (t) => t === "video/mp4" || t.includes("webm"))).toBeNull();
     expect(chooseFormat("audio", SAFARI)).toBe("audio/mp4;codecs=mp4a.40.2");
