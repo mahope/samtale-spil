@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createGate } from "@/svar/server/gate";
 
-const PASSWORD = "gul-lygte-og-rund-kande";
+const PASSWORD = "test-lygte-og-rund-kande";
 const gate = createGate(PASSWORD);
 const ask = (authorization?: string) => gate(new Request("https://svar.example.test/", { headers: authorization ? { authorization } : {} }));
 const basic = (text: string) => `Basic ${Buffer.from(text).toString("base64")}`;
