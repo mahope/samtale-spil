@@ -395,7 +395,7 @@ function Numbers({ code, partner }: { code: string; partner: string }) {
   );
 }
 
-/** The question both answer before anything is locked to the other person. "from": the yes has to wait until then */
+/** The question both answer before anything is locked to the other person. With a time for it, the yes has to wait */
 function SameNumbers({ state, heading, yes, onYes, from, no, children }: { state: StateView; heading: string; yes: string; onYes: (code: string) => Promise<void>; from?: number | null; no: ReactNode; children?: ReactNode }) {
   const [talked, setTalked] = useState(false);
   const { code, problem } = useCode(state, true);
@@ -429,18 +429,18 @@ function SameNumbers({ state, heading, yes, onYes, from, no, children }: { state
   );
 }
 
-/** Looks for news every ten seconds, and only when somebody is looking at the page */
-function useLookAgain(waiting: boolean, refresh: () => Promise<void>) {
+/** Looks for news when somebody comes back to the page, and every ten seconds while they wait for something */
+function useLookAgain(on: boolean, refresh: () => Promise<void>, waiting = on) {
   useEffect(() => {
-    if (!waiting) return;
+    if (!on) return;
     const look = () => document.visibilityState === "visible" && void refresh();
-    const timer = setInterval(look, 10_000);
+    const timer = waiting ? setInterval(look, 10_000) : undefined;
     document.addEventListener("visibilitychange", look);
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", look);
     };
-  }, [waiting, refresh]);
+  }, [on, waiting, refresh]);
 }
 
 // ---- two at the table ----
@@ -462,9 +462,9 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
   const round = state.rounds.find((r) => r.id === picked) ?? newest;
   const partner = state.partner;
 
-  // Only while waiting for the other person, and only when somebody is looking
-  const waiting = !answering && round.locked !== null && round.locked !== "stopped" && round.locked !== "expired";
-  useLookAgain(waiting || (!answering && Boolean(state.reopening || state.taking)), refresh);
+  // Coming back to the page is enough to be warned that somebody asks for this place
+  const waiting = round.locked !== null && round.locked !== "stopped" && round.locked !== "expired";
+  useLookAgain(!answering, refresh, waiting || Boolean(state.reopening || state.taking));
 
   if (answering) {
     return (

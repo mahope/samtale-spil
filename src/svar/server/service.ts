@@ -141,7 +141,7 @@ export interface StateView {
   returning?: true;
   /** This person has made a link to let the other in again, and perhaps somebody asks */
   reopening: { asker: { card: string; opening: string | null; from: number; /** The wait is over */ ready: boolean } | null } | null;
-  /** Somebody asks for this person's place, or this person asks and has to wait. Nothing happens before "from" */
+  /** Somebody asks for this person's place, or this person asks and has to wait. Nothing happens before that time */
   taking: { from: number } | null;
   /** The other person said from their own browser that it was not them who asked */
   refused?: true;
@@ -375,8 +375,8 @@ export class SvarService {
     const note = checkLocked(nonce);
     const { reopening, cards } = connection;
     const asker = reopening && reopening.seat !== seat ? reopening.asker : undefined;
-    if (asker?.card.name === card) asker.opening ??= note;
-    else if (seat === "host" && connection.people.guest && cards.guest?.name === card) {
+    if (asker && asker.card.name === card) asker.opening ??= note;
+    else if (seat === "host" && connection.people.guest && cards.guest && cards.guest.name === card) {
       if (connection.opening?.card !== card) connection.opening = { card: cards.guest.name, note };
     } else throw new Refused("someone-else");
   }
