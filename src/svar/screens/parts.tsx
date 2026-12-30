@@ -19,7 +19,7 @@ export function CardBack({ owner, className = "", children }: { owner: Owner; cl
 }
 
 /** The green table. Moves focus to the heading when the screen changes, so a screen reader follows along */
-export function Table({ heading, headingClass = "", children, footer, demo }: { heading: ReactNode; headingClass?: string; children: ReactNode; footer?: ReactNode; demo: boolean }) {
+export function Table({ heading, headingClass = "", split = false, children, footer, demo }: { heading: ReactNode; headingClass?: string; /** On a wide screen: words to the left, the card to the right */ split?: boolean; children: ReactNode; footer?: ReactNode; demo: boolean }) {
   const title = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   useEffect(() => {
@@ -37,7 +37,7 @@ export function Table({ heading, headingClass = "", children, footer, demo }: { 
         <LogoMark size={30} />
         <span className="font-display">Snakkespil</span>
       </header>
-      <main id="main-content" className="svar-main">
+      <main id="main-content" className={`svar-main ${split ? "svar-delt" : ""}`}>
         <h1 ref={title} tabIndex={-1} className={headingClass}>
           {heading}
         </h1>

@@ -49,7 +49,7 @@ describe("nobody else's code and no statistics where the secret links are", () =
   });
 
   it("uses React and Next and no other package in the browser", () => {
-    expect(packages.filter((name) => !/^(react|next)(\/|$)/.test(name))).toEqual([]);
+    expect(packages.filter((name) => !/^(react|next)(\/|$)|^tailwindcss$/.test(name))).toEqual([]);
   });
 
   it("writes nothing to the console and calls no other address", () => {

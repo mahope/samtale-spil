@@ -103,8 +103,6 @@ const CONSTRAINTS: Record<MediaKind, MediaStreamConstraints> = {
 };
 /** A muted track can come back at once (a notification sound); a call does not */
 const MUTE_PATIENCE = 1000;
-/** Room for the last piece, which arrives after we ask it to stop */
-const SIZE_MARGIN = 2 * 1024 * 1024;
 
 export class Recorder {
   private state: RecorderState = { phase: "idle" };
@@ -165,6 +163,7 @@ export class Recorder {
     const seconds = () => (this.env.now() - began) / 1000;
     const pieces: Blob[] = [];
     let bytes = 0;
+    let largest = 0;
     let stoppedBy: StoppedBy | undefined;
     let length = 0;
     let dropped = false;
@@ -200,7 +199,9 @@ export class Recorder {
       if (!data.size) return;
       pieces.push(data);
       bytes += data.size;
-      if (bytes > MAX_BYTES - SIZE_MARGIN) stop("size");
+      largest = Math.max(largest, data.size);
+      // Room for one more piece while we decide, and for the one that comes after we ask it to stop
+      if (bytes + 2 * largest > MAX_BYTES) stop("size");
     };
     media.onstop = finish;
     media.onerror = () => stop("interrupted");

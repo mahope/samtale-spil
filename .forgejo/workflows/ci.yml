@@ -57,6 +57,8 @@ jobs:
           if grep -rl "github.io" out --include=*.html --include=*.xml --include=*.txt; then
             echo "old github.io URLs in export"; exit 1
           fi
+          # "Svar hver for sig" (SVAR_BUILD=1) is switched off: no page of it in the website
+          if grep -rlE 'Svar hver for sig|svar-bord' out; then echo "the answering page is in the website"; exit 1; fi
           # the native bridge and the app shell stay out of the website (siteStubAlias in next.config.ts); the app job checks that the markers are real
           if grep -rlE "CapacitorCustomPlatform|app-navbar" out/_next --include=*.js; then echo "app code in the website's JavaScript"; exit 1; fi
           # a game page sends its own deck's cards only (issue #166)

@@ -162,7 +162,7 @@ function AboutYou({ send, onSend }: { send: string; onSend: (person: Person) => 
 
 function Start({ demo, problem, onStart }: { demo: boolean; problem: CallProblem | null; onStart: (person: Person) => Promise<void> }) {
   return (
-    <Table heading="Svar på det samme, når I hver især har tid" demo={demo}>
+    <Table split heading="Svar på det samme, når I hver især har tid" demo={demo}>
       <p className="svar-tekst">Du svarer med video, lyd eller tekst og sender et link til én person. I ser hinandens svar, når I begge har svaret.</p>
       <Problem problem={problem} />
       <AboutYou send="Vis dagens spørgsmål" onSend={onStart} />
@@ -174,7 +174,7 @@ function Invited({ demo, problem, host, invitation, onJoin }: { demo: boolean; p
   const [question, setQuestion] = useState<string | null>(null);
   const [failed, setFailed] = useState<CallProblem | null>(null);
   return (
-    <Table heading={question ?? `${host} har svaret på et spørgsmål til jer to`} headingClass={question ? "svar-spoergsmaal" : ""} demo={demo}>
+    <Table split={question !== null} heading={question ?? `${host} har svaret på et spørgsmål til jer to`} headingClass={question ? "svar-spoergsmaal" : ""} demo={demo}>
       <div className="svar-over">
         <CardBack owner="host" className="svar-over-kort" />
         <p>
@@ -246,6 +246,9 @@ function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }:
   const me: Owner = state.seat === "host" ? "host" : "guest";
   const them: Owner = me === "host" ? "guest" : "host";
   const open = round.theirs !== null;
+  // A question to the host comes before the cards: nothing opens until it is answered
+  const asksForYes = state.seat === "host" && round.waitingForYes;
+  const next = <Next {...{ state, round, act }} answerAgain={() => setAnswering(round.mine!.kind)} />;
   return (
     <Table
       heading={round.question.text}
@@ -274,6 +277,7 @@ function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }:
         </nav>
       )}
       <Problem problem={problem} />
+      {asksForYes && next}
       <div className="svar-haender" data-aaben={open}>
         <section aria-label={partner ? `${partner}s svar` : "Den andens svar"} className="svar-haand">
           {open ? (
@@ -312,7 +316,7 @@ function TwoAtTheTable({ state, invitation, lock, demo, problem, act, refresh }:
           )}
         </section>
       </div>
-      <Next {...{ state, round, act }} answerAgain={() => setAnswering(round.mine!.kind)} />
+      {!asksForYes && next}
     </Table>
   );
 }

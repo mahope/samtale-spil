@@ -29,7 +29,7 @@ export function AnswerScreen({ round, question, partner, first, lock, demo, link
   if (draft) return <Sending {...{ round, draft, lock, demo, partner, onSent }} onBack={() => setDraft(null)} />;
   if (kind === "text") {
     return (
-      <Table heading={question} headingClass="svar-spoergsmaal" demo={demo} footer={<Others now="text" pick={setKind} onBack={onBack} />}>
+      <Table split heading={question} headingClass="svar-spoergsmaal" demo={demo} footer={<Others now="text" pick={setKind} onBack={onBack} />}>
         <WriteAnswer text={text} setText={setText} send={(blob) => setDraft({ kind: "text", mime: "text/plain", blob, seconds: 0 })} />
       </Table>
     );
@@ -37,12 +37,12 @@ export function AnswerScreen({ round, question, partner, first, lock, demo, link
   return <Record key={kind} {...{ kind, question, demo, link, onBack }} pick={setKind} send={setDraft} />;
 }
 
-function Others({ now, pick, onBack }: { now: AnswerKind; pick: (kind: AnswerKind) => void; onBack: () => void }) {
+function Others({ now, not, pick, onBack }: { now: AnswerKind; /** Already offered as a button */ not?: AnswerKind; pick: (kind: AnswerKind) => void; onBack: () => void }) {
   const names: Record<AnswerKind, string> = { video: "Svar med video", audio: "Svar med lyd", text: "Skriv i stedet" };
   return (
     <>
       {(["video", "audio", "text"] as const)
-        .filter((kind) => kind !== now)
+        .filter((kind) => kind !== now && kind !== not)
         .map((kind) => (
           <button key={kind} type="button" className="svar-stille" onClick={() => pick(kind)}>
             {names[kind]}
@@ -147,7 +147,7 @@ function Record({ kind, question, demo, link, pick, send, onBack }: { kind: Medi
   const max = MEDIA_LIMITS[kind].maxSeconds;
   const others = <Others now={kind} pick={pick} onBack={onBack} />;
   const stage = (card: ReactNode, controls: ReactNode, footer: ReactNode = others) => (
-    <Table heading={question} headingClass="svar-spoergsmaal svar-spoergsmaal-lille" demo={demo} footer={footer}>
+    <Table split heading={question} headingClass="svar-spoergsmaal svar-spoergsmaal-lille" demo={demo} footer={footer}>
       <div className={`svar-kort svar-scene svar-scene-${kind}`}>{card}</div>
       {controls}
     </Table>
@@ -199,7 +199,8 @@ function Record({ kind, question, demo, link, pick, send, onBack }: { kind: Medi
           <button type="button" className="svar-knap svar-knap-hvid" onClick={() => pick("text")}>
             Skriv dit svar
           </button>
-        </div>
+        </div>,
+        <Others now={kind} not="text" pick={pick} onBack={onBack} />
       );
     }
 

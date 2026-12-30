@@ -169,6 +169,7 @@ describe("recording", () => {
     expect(video.getState().phase).toBe("recording");
     await vi.advanceTimersByTimeAsync(1300);
     expect(video.getState()).toMatchObject({ phase: "review", stoppedBy: "limit", take: { seconds: 120 } });
+    pieceSize = 20_000;
     const audio = await recording("audio", 299);
     expect(audio.getState().phase).toBe("recording");
     await vi.advanceTimersByTimeAsync(1300);

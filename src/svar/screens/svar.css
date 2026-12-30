@@ -25,6 +25,9 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  width: 100%;
+  max-width: 60rem;
+  margin: 0 auto;
   padding: 1rem 1.25rem 0;
   font-size: 1.125rem;
   font-weight: 700;
@@ -147,6 +150,11 @@
 
 @media (min-width: 48rem) {
   .svar-main { padding-top: 2.5rem; }
+  .svar-delt { display: grid; flex: none; grid-template-columns: 1fr 28rem; grid-auto-rows: max-content; column-gap: 3rem; }
+  .svar-delt > * { grid-column: 1; }
+  .svar-delt > .svar-kort { grid-area: 1 / 2 / span 5; justify-self: end; }
+  .svar-delt > h1.svar-spoergsmaal-lille { max-width: 18ch; font-size: 2.25rem; line-height: 1.08; }
+  .svar-delt > .svar-valg, .svar-delt > .svar-knap { justify-self: start; }
   .svar-haender { grid-template-columns: 1fr 1fr; gap: 2rem; }
   .svar-haand .svar-ryg, .svar-haand:first-child .svar-ryg, .svar-haender[data-aaben="true"] .svar-haand:first-child .svar-ryg { min-height: 17rem; margin-inline: 0; }
   .svar-haender[data-aaben="false"] .svar-haand:first-child .svar-ryg { rotate: -1.5deg; }
