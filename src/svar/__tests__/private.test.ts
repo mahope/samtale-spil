@@ -70,7 +70,7 @@ describe("the switch is off", () => {
   it("nothing in the game imports it", () => {
     const all = readdirSync(join(root, "src"), { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !f.startsWith("svar/") && !f.includes(".svar."));
     expect(all.length).toBeGreaterThan(200);
-    expect(all.filter((f) => /["']@\/svar\//.test(read(`src/${f}`)))).toEqual([]);
+    expect(all.filter((f) => /["'](?:@|\.{1,2})\/(?:[^"']*\/)?svar\//.test(read(`src/${f}`)))).toEqual([]);
   });
 
   it("keeps camera and microphone closed on snakkespil.dk", () => {

@@ -18,6 +18,8 @@ let hide: () => void;
 let watching: number;
 let media: FakeMedia;
 let pieceSize: number;
+/** What the fake browser does wrong */
+let broken: "start throws" | "never starts" | "no data" | null;
 const SAFARI = (type: string) => type.includes("mp4a.40.2");
 
 class FakeMedia {
@@ -26,6 +28,7 @@ class FakeMedia {
   ondataavailable: ((event: { data: Blob }) => void) | null = null;
   onstop: (() => void) | null = null;
   onerror: (() => void) | null = null;
+  onstart: (() => void) | null = null;
   private timer?: ReturnType<typeof setInterval>;
   mimeType: string;
   constructor(
@@ -36,8 +39,14 @@ class FakeMedia {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     media = this;
   }
-  private piece = () => this.ondataavailable?.({ data: { size: pieceSize, type: "" } as Blob });
+  requestData() {
+    this.piece();
+  }
+  private piece = () => broken !== "no data" && this.ondataavailable?.({ data: { size: pieceSize, type: "" } as Blob });
   start(every: number) {
+    if (broken === "start throws") throw new DOMException("no", "NotSupportedError");
+    if (broken === "never starts") return;
+    setTimeout(() => this.onstart?.(), 5);
     this.state = "recording";
     this.timer = setInterval(this.piece, every);
   }
@@ -83,6 +92,7 @@ beforeEach(() => {
   );
   watching = 0;
   pieceSize = 300_000;
+  broken = null;
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -197,6 +207,65 @@ describe("recording", () => {
     expect(tracks.every((t) => t.stopped)).toBe(true);
     await vi.advanceTimersByTimeAsync(10_000);
     expect(recorder.getState().phase).toBe("review");
+  });
+
+  it("never shows a recording that is not running", async () => {
+    broken = "start throws";
+    let recorder = await recording("video", 0);
+    expect(recorder.getState()).toEqual({ phase: "blocked", why: "failed" });
+    expect(tracks.every((t) => t.stopped)).toBe(true);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(recorder.getState().phase).toBe("blocked");
+    recorder.close();
+
+    // The clock begins when the browser says that it records, not when we ask
+    broken = "never starts";
+    recorder = await recording("video", 2);
+    expect(recorder.getState().phase).not.toBe("recording");
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(recorder.getState()).toEqual({ phase: "blocked", why: "failed" });
+    recorder.close();
+
+    broken = "no data";
+    recorder = await recording("video", 15);
+    expect(recorder.getState()).toEqual({ phase: "blocked", why: "failed" });
+    expect(tracks.every((t) => t.stopped)).toBe(true);
+    expect(watching).toBe(0);
+  });
+
+  it("notices that the camera is taken away before the person presses record", async () => {
+    const recorder = new Recorder("video", env());
+    await recorder.ask();
+    tracks[0].onended!();
+    expect(recorder.getState()).toEqual({ phase: "blocked", why: "busy" });
+    recorder.start();
+    expect(recorder.getState().phase).toBe("blocked");
+  });
+
+  it("turns the camera off when the page is hidden before a recording", async () => {
+    const recorder = new Recorder("video", env());
+    await recorder.ask();
+    hide();
+    expect(recorder.getState()).toEqual({ phase: "resting" });
+    expect(tracks.every((t) => t.stopped)).toBe(true);
+    expect(watching).toBe(0);
+    await recorder.ask();
+    expect(recorder.getState().phase).toBe("ready");
+  });
+
+  it("leaves no camera on when it is asked, closed and asked again", async () => {
+    const answers: ((stream: MediaStream) => void)[] = [];
+    const recorder = new Recorder("video", env({ getUserMedia: () => new Promise((resolve) => answers.push(resolve)) }));
+    void recorder.ask();
+    recorder.close();
+    void recorder.ask();
+    const [first, second] = [new FakeTrack(), new FakeTrack()];
+    answers[0]({ getTracks: () => [first] } as unknown as MediaStream);
+    answers[1]({ getTracks: () => [second] } as unknown as MediaStream);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(first.stopped).toBe(true);
+    expect(second.stopped).toBe(false);
+    expect(recorder.getState().phase).toBe("ready");
   });
 
   it("lets a moment of silence from the phone pass, but not a call", async () => {

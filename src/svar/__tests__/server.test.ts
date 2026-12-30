@@ -179,6 +179,47 @@ describe("the link", () => {
     expect(await emil.call("peek", { invitation })).toMatchObject({ status: 404 });
   });
 
+  it("is closed when the host deletes the answer that was waiting", async () => {
+    const early = new Browser();
+    await early.call("join", { invitation, person: person("Bo") });
+    await liva.call("remove", { round: (await liva.round()).id });
+    expect(await emil.call("peek", { invitation })).toMatchObject({ status: 404 });
+    expect(await emil.call("join", { invitation, person: person("Emil") })).toMatchObject({ status: 404 });
+    // Somebody who was already in the middle of it gets no seat either
+    expect(await early.call("state")).toMatchObject({ status: 404 });
+    // A new answer needs a new link
+    await liva.answer(LIVA);
+    expect(await emil.call("peek", { invitation })).toMatchObject({ status: 404 });
+  });
+
+  it("gives no seat once it is replaced, also to someone who was already in or sending", async () => {
+    const [bo, eva] = [new Browser(), new Browser()];
+    await bo.call("join", { invitation, person: person("Bo") });
+    await eva.call("join", { invitation, person: person("Eva") });
+    const sending = await eva.begin("Evas svar er også langt nok her");
+    await eva.send(sending.ref, sending.bytes);
+    const later = (await liva.call("invite")).invitation;
+    expect(await eva.call("finish", { ref: sending.ref })).toMatchObject({ reason: "bad-link" });
+    expect(await bo.call("state")).toMatchObject({ reason: "bad-link" });
+    expect(await emil.call("join", { invitation: later, person: person("Emil") })).toMatchObject({ status: 200 });
+    expect((await emil.answer(EMIL)).status).toBe(200);
+    expect((await liva.call("state")).partner).toBe("Emil");
+  });
+
+  it("is not killed by a stranger who presses stop", async () => {
+    const bo = new Browser();
+    await bo.call("join", { invitation, person: person("Bo") });
+    expect((await bo.call("stop")).status).toBe(403);
+    expect((await emil.call("peek", { invitation })).status).toBe(200);
+  });
+
+  it("is open again when the guest deletes before the yes", async () => {
+    await joinAndAnswer();
+    await emil.call("remove", { round: (await emil.round()).id });
+    expect(await liva.call("state")).toMatchObject({ partner: null, words: null });
+    expect((await liva.call("invite")).status).toBe(200);
+  });
+
   it("goes with the stranger when the host says no", async () => {
     await joinAndAnswer();
     const state = await liva.call("state");
@@ -205,6 +246,21 @@ describe("sending", () => {
     expect(store.count).toBe(1);
   });
 
+  it("answers a second finish while the first is at work, instead of calling it lost", async () => {
+    const { ref, bytes } = await liva.begin("Et svar, der bliver meldt færdigt to gange");
+    await liva.send(ref, bytes);
+    const both = await Promise.all([liva.call("finish", { ref }), liva.call("finish", { ref })]);
+    expect(both.map((r) => r.status)).toEqual([200, 200]);
+  });
+
+  it("takes only media types that belong to the kind, and no text larger than a text can be", async () => {
+    const round = (await liva.round()).id;
+    const begin = (about: object) => liva.call("begin", { round, about: { kind: "video", mime: "video/mp4", bytes: 5000, seconds: 20, scheme: "demo-unlocked", ...about } });
+    for (const mime of ["video/mp4\nx-a: b", "video/mp4x", "text/plain", "audio/mp4", "x video/mp4"]) expect(await begin({ mime }), mime).toMatchObject({ status: 400 });
+    expect(await begin({ mime: "video/mp4;codecs=avc1.42E01F,opus" })).toMatchObject({ status: 200 });
+    expect(await begin({ kind: "text", mime: "text/plain", bytes: 1024 * 1024 })).toMatchObject({ status: 413 });
+  });
+
   it("refuses more than was announced, more than 80 MB and a text over the limit", async () => {
     const { ref, bytes } = await liva.begin("Præcis så langt og ikke længere");
     expect((await liva.send(ref, new Uint8Array(bytes.byteLength + 1))).status).toBe(413);
@@ -227,6 +283,41 @@ describe("sending", () => {
 });
 
 describe("finding back", () => {
+  it("still works when the first reply was lost on the way", async () => {
+    const { returnLink } = await liva.call("return-link");
+    // The browser never saw this reply, so it has no cookie
+    await new Browser().call("use-return-link", { returnLink });
+    expect((await liva.read("mine")).text).toBe(LIVA);
+    const phone = new Browser();
+    expect((await phone.call("use-return-link", { returnLink })).status).toBe(200);
+    expect((await phone.read("mine")).text).toBe(LIVA);
+    // Now it is used
+    expect((await liva.call("state")).status).toBe(401);
+    expect((await new Browser().call("use-return-link", { returnLink })).status).toBe(404);
+  });
+
+  it("does not give up a place in one browser for another without being told to", async () => {
+    // Liva tries her own link
+    expect(await liva.call("peek", { invitation })).toMatchObject({ own: true });
+    expect(await liva.call("join", { invitation, person: person("Liva") })).toMatchObject({ status: 409, reason: "own-link" });
+    expect(await liva.call("join", { invitation, person: person("Liva"), replace: true })).toMatchObject({ reason: "own-link" });
+    expect((await liva.call("state")).seat).toBe("host");
+
+    // Emil talks with Liva and gets a link from Bo
+    await joinAndAnswer();
+    const bo = new Browser();
+    await bo.call("start", { person: person("Bo") });
+    await bo.answer("Bos svar er også langt nok her");
+    const second = (await bo.call("invite")).invitation;
+    expect(await emil.call("join", { invitation: second, person: person("Emil") })).toMatchObject({ status: 409, reason: "would-replace" });
+    expect(await emil.call("start", { person: person("Emil") })).toMatchObject({ reason: "would-replace" });
+    const { returnLink } = await bo.call("return-link");
+    expect(await emil.call("use-return-link", { returnLink })).toMatchObject({ reason: "would-replace" });
+    expect((await emil.call("state")).partner).toBe("Liva");
+    expect((await emil.call("join", { invitation: second, person: person("Emil"), replace: true })).status).toBe(200);
+    expect((await emil.call("state")).partner).toBe("Bo");
+  });
+
   it("works once and signs the other browsers out", async () => {
     const { returnLink } = await liva.call("return-link");
     const phone = new Browser();
@@ -234,6 +325,55 @@ describe("finding back", () => {
     expect((await phone.read("mine")).text).toBe(LIVA);
     expect((await liva.call("state")).status).toBe(401);
     expect((await new Browser().call("use-return-link", { returnLink })).status).toBe(404);
+  });
+});
+
+describe("what is over is deleted, not hidden", () => {
+  it("throws a guest's answer and access away after seven days without a yes", async () => {
+    await joinAndAnswer();
+    const round = (await liva.round()).id;
+    now += 7 * 86_400_000 - 1;
+    expect((await emil.read("mine")).status).toBe(200);
+    now += 1;
+    expect(await liva.call("confirm", { round })).toMatchObject({ status: 403 });
+    expect(store.count).toBe(1);
+    expect((await emil.call("state")).status).toBe(401);
+    expect(await liva.call("state")).toMatchObject({ partner: null });
+  });
+
+  it("deletes everything about a round after ninety days, on its own", async () => {
+    await joinAndAnswer();
+    await liva.call("confirm", { round: (await liva.round()).id });
+    now += 90 * 86_400_000 - 1;
+    await service.sweep();
+    expect(store.count).toBe(2);
+    now += 1;
+    await service.sweep();
+    expect(store.count).toBe(0);
+    expect(service.size).toEqual({ connections: 0, sessions: 0, uploads: 0 });
+    expect((await liva.call("state")).status).toBe(401);
+  });
+
+  it("keeps a newer round when an old one runs out", async () => {
+    await joinAndAnswer();
+    await liva.call("confirm", { round: (await liva.round()).id });
+    now += 86_400_000;
+    await liva.call("daily");
+    await liva.answer(LIVA, 1);
+    now += 89 * 86_400_000;
+    expect((await liva.call("state")).rounds).toHaveLength(1);
+    expect(store.count).toBe(1);
+    expect((await liva.read("mine")).text).toBe(LIVA);
+  });
+
+  it("clears an upload nobody finished", async () => {
+    const { ref, bytes } = await liva.begin("Et svar, der aldrig bliver sendt færdigt");
+    await liva.send(ref, bytes.slice(0, 5));
+    expect(store.count).toBe(2);
+    now += TIMES.sendGrace;
+    await service.sweep();
+    expect(store.count).toBe(1);
+    expect((await liva.read("mine")).text).toBe(LIVA);
   });
 });
 

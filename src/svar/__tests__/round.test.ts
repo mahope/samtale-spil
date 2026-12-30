@@ -141,6 +141,14 @@ describe("time", () => {
     expect(view).toMatchObject({ mine: null, theirs: null, otherHasAnswered: false, locked: "expired" });
   });
 
+  it("takes the host's yes for seven days after the guest answered, and not later", () => {
+    const round = answer(answer(newRound(question, T0), "host"), "guest", "guest-1", T0 + 3 * DAY);
+    expect(viewFor(round, "host", T0 + 10 * DAY - 1).waitingForYes).toBe(true);
+    expect(why(round, "host", { type: "confirm" }, T0 + 10 * DAY - 1)).toBe("ok");
+    expect(viewFor(round, "host", T0 + 10 * DAY).waitingForYes).toBe(false);
+    expect(why(round, "host", { type: "confirm" }, T0 + 10 * DAY)).toBe("expired");
+  });
+
   it("closes both ways at once when somebody stops, and leaves each their own", () => {
     const round = must(both(), "guest", { type: "stop" });
     for (const seat of ["host", "guest"] as const) {
