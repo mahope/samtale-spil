@@ -1,0 +1,134 @@
+/**
+ * HTTP for SvarService. Three rules hold for every call:
+ * - the address is only the name of the call: links, ids and answers travel in the body or the cookie
+ * - the log line is the name of the call and the status, nothing else
+ * - nothing may be cached
+ */
+import { Refused, type Reason, type SvarService } from "./service.ts";
+
+export const API = "/api/svar/";
+const JSON_LIMIT = 16 * 1024;
+/** One piece of an answer. nginx in front needs client_max_body_size above this */
+export const PIECE_BYTES = 1024 * 1024;
+
+const STATUS: Partial<Record<Reason, number>> = { "no-session": 401, "bad-link": 404, "link-expired": 410, "link-used": 410, "wrong-offset": 409, "bad-request": 400, "too-big": 413 };
+
+const HEADERS = {
+  "cache-control": "no-store",
+  "referrer-policy": "no-referrer",
+  "x-content-type-options": "nosniff",
+  "x-robots-tag": "noindex",
+};
+
+type Body = Record<string, unknown>;
+interface Call {
+  service: SvarService;
+  session: string | null;
+  body: Body;
+}
+
+const CALLS: Record<string, (call: Call) => Promise<object | void>> = {
+  start: ({ service, body }) => service.start(body.person as never, body.questionId as string | undefined),
+  invite: ({ service, session }) => service.invite(session),
+  peek: ({ service, body }) => service.peek(body.invitation),
+  question: ({ service, body }) => service.question(body.invitation),
+  join: ({ service, body }) => service.join(body.invitation, body.person as never),
+  begin: ({ service, session, body }) => service.begin(session, body.round, body.about as never),
+  finish: ({ service, session, body }) => service.finish(session, body.ref),
+  cancel: ({ service, session, body }) => service.cancel(session, body.ref),
+  state: ({ service, session }) => service.state(session),
+  confirm: ({ service, session, body }) => service.confirm(session, body.round),
+  reject: ({ service, session, body }) => service.reject(session, body.round),
+  remove: ({ service, session, body }) => service.remove(session, body.round),
+  stop: ({ service, session }) => service.stop(session),
+  daily: ({ service, session }) => service.daily(session),
+  "return-link": ({ service, session }) => service.makeReturnLink(session),
+  "use-return-link": ({ service, body }) => service.useReturnLink(body.returnLink),
+};
+
+export interface HandlerOptions {
+  /** Where the page itself lives, e.g. "https://svar.snakkespil.dk". Other sites are turned away */
+  origin: string;
+  log?: (line: { call: string; status: number }) => void;
+}
+
+/** Reads at most `limit` bytes, whatever the sender claims in Content-Length */
+async function readBody(request: Request, limit: number): Promise<Uint8Array> {
+  if (!request.body) return new Uint8Array();
+  const pieces: Uint8Array[] = [];
+  let size = 0;
+  const reader = request.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      throw new Refused("too-big");
+    }
+    pieces.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const piece of pieces) {
+    all.set(piece, at);
+    at += piece.byteLength;
+  }
+  return all;
+}
+
+export function createHandler(service: SvarService, { origin, log = () => {} }: HandlerOptions) {
+  const secure = origin.startsWith("https:");
+  // __Host-: only this exact address gets the cookie, not other parts of snakkespil.dk
+  const cookieName = secure ? "__Host-svar" : "svar";
+  const setCookie = (session: string) => `${cookieName}=${session}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${90 * 86_400}${secure ? "; Secure" : ""}`;
+  const readCookie = (request: Request) => {
+    const cookies = request.headers.get("cookie")?.split(/;\s*/) ?? [];
+    return cookies.find((c) => c.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1) ?? null;
+  };
+
+  return async function handle(request: Request): Promise<Response> {
+    const path = new URL(request.url).pathname;
+    const name = path.startsWith(API) ? path.slice(API.length) : "";
+    const known = Object.hasOwn(CALLS, name) || name === "send" || name === "answer";
+    const reply = (status: number, body: BodyInit | null, headers: Record<string, string> = {}) => {
+      // An unknown address is not repeated in the log: somebody could have pasted a link into it
+      log({ call: known ? name : "unknown", status });
+      return new Response(body, { status, headers: { ...HEADERS, ...headers } });
+    };
+    const json = (status: number, body: object, headers?: Record<string, string>) => reply(status, JSON.stringify(body), { "content-type": "application/json", ...headers });
+
+    if (!known) return json(404, { reason: "bad-request" });
+    if (request.method !== "POST" || request.headers.get("origin") !== origin) return json(403, { reason: "bad-request" });
+
+    try {
+      const session = readCookie(request);
+      if (name === "send") {
+        const offset = Number(request.headers.get("x-svar-offset") ?? NaN);
+        return json(200, await service.append(session, request.headers.get("x-svar-ref"), offset, await readBody(request, PIECE_BYTES)));
+      }
+      let body: unknown;
+      try {
+        body = JSON.parse(new TextDecoder().decode(await readBody(request, JSON_LIMIT)) || "{}");
+      } catch (error) {
+        throw error instanceof Refused ? error : new Refused("bad-request");
+      }
+      if (!body || typeof body !== "object") throw new Refused("bad-request");
+      if (name === "answer") {
+        const { round, whose } = body as Body;
+        const answer = await service.read(session, round, whose);
+        return reply(200, answer.bytes, { "content-type": answer.mime, "x-svar-scheme": answer.scheme });
+      }
+      const result = (await CALLS[name]({ service, session, body: body as Body })) ?? {};
+      if ("session" in result) {
+        const { session: secret, ...rest } = result as { session: string };
+        return json(200, rest, { "set-cookie": setCookie(secret) });
+      }
+      return json(200, result);
+    } catch (error) {
+      if (error instanceof Refused) return json(STATUS[error.reason] ?? 403, { reason: error.reason, size: error.size });
+      // The error itself is not logged: its text could quote an answer
+      return json(500, { reason: "server-error" });
+    }
+  };
+}

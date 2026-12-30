@@ -1,0 +1,43 @@
+/** Limits of one answer. The recorder, the text field and the server use the same numbers. */
+export const MEDIA_LIMITS = {
+  video: { maxSeconds: 120, minSeconds: 3 },
+  audio: { maxSeconds: 300, minSeconds: 3 },
+} as const;
+export const MAX_BYTES = 80 * 1024 * 1024;
+export const TEXT_LIMITS = { min: 20, max: 2000 } as const;
+
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
+export const TIMES = {
+  /** An invitation link works this long */
+  invitation: 72 * HOUR,
+  /** A round takes answers this long */
+  answerWindow: 7 * DAY,
+  /** Someone who began before the window or the link closed gets this long to finish sending */
+  sendGrace: HOUR,
+  /** After this a round and its answers are gone */
+  keep: 90 * DAY,
+} as const;
+
+const graphemes = new Intl.Segmenter("da", { granularity: "grapheme" });
+/** Characters as a person counts them: an emoji is one, not two */
+export const countCharacters = (text: string) => [...graphemes.segment(text)].length;
+
+export type MediaKind = keyof typeof MEDIA_LIMITS;
+export type AnswerKind = MediaKind | "text";
+export type AnswerProblem = "too-short" | "too-long" | "too-big" | "empty";
+
+export function checkText(text: string): AnswerProblem | null {
+  const n = countCharacters(text.trim());
+  if (n === 0) return "empty";
+  if (n < TEXT_LIMITS.min) return "too-short";
+  return n > TEXT_LIMITS.max ? "too-long" : null;
+}
+
+export function checkMedia(kind: MediaKind, seconds: number, bytes: number): AnswerProblem | null {
+  if (!(bytes > 0)) return "empty";
+  if (bytes > MAX_BYTES) return "too-big";
+  if (!(seconds >= MEDIA_LIMITS[kind].minSeconds)) return "too-short";
+  // The recorder stops itself at the limit; the last piece can run a moment over
+  return seconds > MEDIA_LIMITS[kind].maxSeconds + 2 ? "too-long" : null;
+}
