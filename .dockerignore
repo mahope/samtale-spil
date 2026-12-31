@@ -4,3 +4,4 @@ out
 .git
 coverage
 *.tsbuildinfo
+out-svar

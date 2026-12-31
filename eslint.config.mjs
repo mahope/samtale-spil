@@ -10,6 +10,7 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    "out-svar/**",
     "build/**",
     "next-env.d.ts",
     // Capacitor projects and the web export copied into them

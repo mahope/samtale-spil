@@ -157,6 +157,18 @@ Nothing below has been created yet, and the price has not been chosen. The names
 4. Add the decks to `scripts/export-cards.ts`, so card reports carry the text, and deploy the Worker. A shared card links to `https://snakkespil.dk/arbejdsplads/` (`sharePath` in `WorkDeck.tsx`), which does not exist on the website: add the page or share another address.
 5. Set `WORK_PACK_LIVE` to `true` in the version that goes to review together with the product, and test with a sandbox account (iOS) and a licence tester (Android): locked before the purchase, open after it, and found by "Gendan køb" on another phone.
 
+## Answering apart (switched off)
+
+"Svar hver for sig": two people answer the same question with video, sound or text when each has time. Nobody gets the other's answer before they have answered, and the server decides that, not the screen. The code is in `src/svar/`; websites and apps have no route to it.
+
+```bash
+bash scripts/build-in-tree.sh svar out-svar SVAR_BUILD=1
+bun scripts/svar/demo-server.ts                              # http://localhost:3222
+PLAYWRIGHT=<folder with playwright-core> node scripts/svar/walk.mjs svar-screens
+```
+
+This is a test version for made-up people. Answers are in memory and **not locked**; the page says so at the top. What is over is deleted: a round after 90 days, a guest's answer after seven days without a yes, an unfinished upload after an hour. `kill -USR2 <pid of the demo server>` makes it tomorrow. Before real people can use it, it needs the chosen key model (`src/svar/vault.ts`), a database and storage in the EU, a limit on how often somebody may ask, reporting and blocking, terms, and tests on real phones. Chrome on a computer records H.264 with Opus sound; whether iPhones play that is not tested yet.
+
 ## Licence
 
 Code and questions © Mahope. Bricolage Grotesque is used under the SIL Open Font License (`assets/fonts/OFL-bricolage.txt`).

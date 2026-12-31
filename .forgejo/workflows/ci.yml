@@ -57,6 +57,8 @@ jobs:
           if grep -rl "github.io" out --include=*.html --include=*.xml --include=*.txt; then
             echo "old github.io URLs in export"; exit 1
           fi
+          # "Svar hver for sig" (SVAR_BUILD=1) is switched off: no page of it in the website
+          if grep -rlE 'Svar hver for sig|svar-bord' out; then echo "the answering page is in the website"; exit 1; fi
           # the native bridge and the app shell stay out of the website (siteStubAlias in next.config.ts); the app job checks that the markers are real
           if grep -rlE "CapacitorCustomPlatform|app-navbar" out/_next --include=*.js; then echo "app code in the website's JavaScript"; exit 1; fi
           # a game page sends its own deck's cards only (issue #166)
@@ -257,6 +259,7 @@ jobs:
           APP_BUILD_JOBS=4 bash scripts/build-app.sh >/dev/null
           if grep -riq 'natsnak' out/; then echo "Natsnak leaked into the 12+ app build"; exit 1; fi
           if grep -rqE '"adult-[0-9]+"|"hot-[0-9]+"|et helt upassende sted' out/; then echo "adult cards in the app build"; exit 1; fi
+          if grep -rlE 'Svar hver for sig|svar-bord' out; then echo "the answering page is in the app"; exit 1; fi
 
       - name: The app's start page picks a language
         run: |
@@ -397,6 +400,7 @@ jobs:
           # no Danish cards or UI words in the English client code or pages
           if grep -rlqE 'categoryId:"dybe",text:"Hvis|Tryk for at vende|Næste kort' out/; then echo "Danish text in the English build"; exit 1; fi
           if grep -rqE '"adult-[0-9]+"' out/; then echo "adult cards in the English build"; exit 1; fi
+          if grep -rlE 'Svar hver for sig|svar-bord' out; then echo "the answering page is in the English website"; exit 1; fi
           if grep -rqE 'Coming soon|Until then' out/ --include=*.html; then echo "coming soon left on the English website"; exit 1; fi
           grep -q 'apps.apple.com/app/id6825365746' out/app/index.html || { echo "no App Store link on the English /app/"; exit 1; }
           grep -q 'id=dk.mahoje.snakkespil' out/app/index.html || { echo "no Google Play link on the English /app/"; exit 1; }
