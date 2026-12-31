@@ -28,6 +28,27 @@ export const UMAMI_HOST = "https://stats.mahoje.dk";
 export const UMAMI_BEFORE_SEND = "umamiBeforeSend";
 
 /**
+ * Shared by the two scripts below. hide() removes the secret codes in invitation links ("sv_..."; "sv_SE" stays)
+ * from every text, and address() cuts a link to origin, path, utm_* and ref: whatever stands after # or in the
+ * rest of the query can open somebody's answer.
+ */
+const linkCleaning = String.raw`
+  function hide(v) {
+    if (typeof v === 'string') return v.replace(/sv(?:_|%5F)[\w%-]{6,}/gi, 'skjult');
+    if (!v || typeof v !== 'object') return v;
+    var out = Array.isArray(v) ? [] : {};
+    for (var k in v) out[k] = hide(v[k]);
+    return out;
+  }
+  function query(u) {
+    var keep = new URLSearchParams();
+    u.searchParams.forEach(function (v, k) { if (/^utm_/i.test(k) || k.toLowerCase() === 'ref') keep.set(k, v); });
+    var q = keep.toString();
+    return q ? '?' + q : '';
+  }
+  function address(href) { var u = new URL(href); return hide(u.origin + u.pathname + query(u)); }`;
+
+/**
  * data-before-send hook. Umami sends the full location.href and stores the query string, so a token in
  * a shared link would end up in the stats database. Only the path plus utm_* and ref survive. Same-site
  * referrers arrive as a relative path and are cut to the path; other referrers to origin and path. A
@@ -37,14 +58,12 @@ export const UMAMI_BEFORE_SEND = "umamiBeforeSend";
  * against location.href, and "same site" compares protocol and host, because URL.origin is "null" for
  * the app's custom scheme. On the websites the result is identical.
  */
-export const umamiBeforeSendScript = String.raw`(function () {
+export const umamiBeforeSendScript = String.raw`(function () {${linkCleaning}
   var last = null;
   window.umamiBeforeSend = function (type, payload) {
     try {
-      var u = new URL(payload.url, location.href), keep = new URLSearchParams();
-      u.searchParams.forEach(function (v, k) { if (/^utm_/i.test(k) || k.toLowerCase() === 'ref') keep.set(k, v); });
-      var q = keep.toString();
-      payload.url = u.pathname + (q ? '?' + q : '');
+      var u = new URL(payload.url, location.href);
+      payload.url = u.pathname + query(u);
     } catch (e) { return false; }
     if (payload.referrer) {
       try {
@@ -52,6 +71,7 @@ export const umamiBeforeSendScript = String.raw`(function () {
         payload.referrer = r.protocol + '//' + r.host === location.protocol + '//' + location.host ? r.pathname : r.origin + r.pathname;
       } catch (e) { delete payload.referrer; }
     }
+    payload = hide(payload);
     if (!payload.name) { if (payload.url === last) return false; last = payload.url; }
     return payload;
   };
@@ -60,10 +80,10 @@ export const umamiBeforeSendScript = String.raw`(function () {
 /**
  * Events the previous tracker sent by itself on snakkespil.dk and in the Danish apps: outbound
  * links, file downloads and form submissions. Same event names and prop keys, so the imported history
- * and the new Umami data line up. Umami has no queue before its script has loaded, so calls retry for
+ * and the new Umami data line up; the address is cut to origin, path, utm_* and ref. Umami has no queue before its script has loaded, so calls retry for
  * up to 15 s and never throw. (The Goodtalk script had these switched off, so its layouts leave this out.)
  */
-export const umamiAutoEventsScript = String.raw`(function () {
+export const umamiAutoEventsScript = String.raw`(function () {${linkCleaning}
   var FILE = /\.(pdf|xlsx|docx|txt|rtf|csv|exe|key|pps|ppt|pptx|7z|pkg|rar|gz|zip|avi|mov|mp4|mpeg|wmv|midi|mp3|wav|wma|dmg)$/i;
   function track(name, data, waited) {
     try {
@@ -79,8 +99,8 @@ export const umamiAutoEventsScript = String.raw`(function () {
       if (e.type === 'auxclick' && e.button !== 1) return;
       var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!a || !/^https?:$/.test(a.protocol)) return;
-      if (FILE.test(a.pathname)) track('File Download', { url: a.href });
-      else if (a.host !== location.host) track('Outbound Link: Click', { url: a.href });
+      if (FILE.test(a.pathname)) track('File Download', { url: address(a.href) });
+      else if (a.host !== location.host) track('Outbound Link: Click', { url: address(a.href) });
     } catch (err) {}
   }
   function onSubmit(e) {

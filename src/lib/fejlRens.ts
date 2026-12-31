@@ -12,9 +12,12 @@ const HIDDEN = "[skjult]";
 
 const UUID = /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/gi;
 
+/** The secret codes in invitation links start with "sv_", also when they are short or percent-encoded. "sv_SE" stays */
+const INVITATION = /sv(?:_|%5F)[\w%-]{6,}/gi;
+
 /** One path segment: ids and tokens go, deck and page names ("36-spoergsmaal") stay */
 const isCode = (segment: string) =>
-  segment.replace(UUID, "") !== segment ||
+  segment.replace(UUID, "").replace(INVITATION, "") !== segment ||
   /%|@/.test(segment) ||
   segment.split(/[-_.]/).some((part) => /^\d{5,}$/.test(part) || part.length >= 24 || (part.length >= 8 && /\d/.test(part) && /[a-z]/i.test(part)));
 
@@ -45,6 +48,10 @@ export function cleanText(text: string): string {
       .replace(/\b(to search for )[\s\S]*$/i, `$1${HIDDEN}`)
       .replace(/\)=\([^)]*\)/g, `)=(${HIDDEN})`)
       .replace(/[a-z][a-z0-9+.-]*:\/\/[^\s"'`<>)]+/gi, cleanUrl)
+      .replace(INVITATION, HIDDEN)
+      // A short address without https:// in front: /i#code, i#code and /i?code. "#418" and "this.#card" are not addresses
+      .replace(/([\w/%-])#[^\s"'`<>)\]]+/g, "$1")
+      .replace(/(\/[\w.%-]*)\?[\w%][^\s"'`<>)]*/g, "$1")
       .replace(/([?#])[\w[\]%.-]+=[^\s"'`)]*/g, `$1${HIDDEN}`)
       .replace(/[^\s"'<>(),;:]+@[^\s"'<>(),;:]+/g, HIDDEN)
       .split(QUOTED_CODE)
