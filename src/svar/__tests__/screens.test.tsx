@@ -395,7 +395,55 @@ describe("keys that are gone", () => {
     await screen.findByRole("heading", { name: "Er det dig, der vil ind et andet sted?" });
     press("Nej, det er ikke mig");
     await waitFor(() => expect(screen.queryByRole("heading", { name: "Er det dig, der vil ind et andet sted?" })).toBeNull());
-    expect(count("refuse-reopen")).toBe(1);
+    expect(calls.filter((c) => c.name === "refuse-reopen").map((c) => c.body)).toEqual([{ whose: "mine" }]);
+  });
+
+  const refused = (more: object = {}) => state({ refused: { from: Date.parse("2027-01-09T10:00:00") }, ...more });
+
+  it("says both things a no can mean, and offers to stop", async () => {
+    server.state = () => refused();
+    server.stop = () => ({});
+    open();
+    await screen.findByRole("heading", { name: "Er det Liva, der sidder i den gamle browser?" });
+    expect(screen.getByText(/Enten var det ikke Liva, der bad om det, eller også har en anden Livas gamle telefon/)).toBeTruthy();
+    expect(screen.getByText(/Er telefonen stjålet, så stop forbindelsen/)).toBeTruthy();
+    expect(screen.getByText(/Ring til Liva, eller mød Liva\. Skriv ikke/)).toBeTruthy();
+    press("Telefonen er stjålet");
+    press("Stop, telefonen er stjålet");
+    await waitFor(() => expect(count("stop")).toBe(1));
+  });
+
+  it("opens the old browser again when the other person has said no themselves", async () => {
+    server.state = () => refused();
+    server["trust-old"] = () => {
+      server.state = () => state();
+      return {};
+    };
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: "Liva har selv sagt nej" }));
+    expect(count("trust-old")).toBe(0);
+    press("Ja, åbn den gamle browser");
+    await waitFor(() => expect(screen.queryByRole("heading", { name: /den gamle browser/ })).toBeNull());
+    expect(count("trust-old")).toBe(1);
+  });
+
+  it("offers no card while the place is claimed by two, and still lets the person delete and stop", async () => {
+    server.state = () => state({ closed: true, rounds: [round("r1", "Det første spørgsmål?", { theirs: null, locked: "disputed" })] });
+    open();
+    await screen.findByRole("heading", { name: "Svarene er lukket her" });
+    for (const name of [/^Vend/, /^Se dit svar/, "Gem returlink", "Næste spørgsmål"]) expect(screen.queryByRole("button", { name })).toBeNull();
+    for (const name of ["Slet mit svar", "Stop forbindelsen"]) expect(screen.getByRole("button", { name })).toBeTruthy();
+  });
+
+  it("says before anybody answers that the answers are lost when both lose their way in, and again by the return link", async () => {
+    open();
+    await screen.findByRole("button", { name: "Gem returlink" });
+    expect(screen.getByText(/Mister I begge adgangen, er svarene tabt/)).toBeTruthy();
+    cleanup();
+    server.state = () => ({ refuse: "no-session" });
+    open();
+    await screen.findByRole("button", { name: "Vis dagens spørgsmål" });
+    expect(screen.getByText(/Mister I begge adgangen, er svarene tabt/)).toBeTruthy();
   });
 
   it("lets a browser that was replaced delete and stop", async () => {

@@ -209,9 +209,14 @@ check(await liva.page.getByRole("button", { name: "Ja, luk Emil ind" }).isDisabl
 // The old browser is warned
 await emil.page.reload();
 await emil.see("Er det dig, der vil ind et andet sted?");
+check((await emil.page.getByRole("button", { name: /^(Vend|Se dit svar)/ }).count()) === 0, "the old browser still shows answers while two claim the place");
 await emil.shot("21b-warned-in-the-old-browser");
-if (!process.env.SERVER_PID) throw new Error("SERVER_PID is needed for the wait of a day");
-process.kill(Number(process.env.SERVER_PID), "SIGUSR2");
+if (!process.env.SERVER_PID) throw new Error("SERVER_PID is needed for the wait");
+// Three days, because Emil's old browser was just in use
+for (let day = 0; day < 3; day++) {
+  process.kill(Number(process.env.SERVER_PID), "SIGUSR2");
+  await liva.page.waitForTimeout(300);
+}
 await lookAgain(liva);
 await liva.press("Ja, luk Emil ind");
 await liva.page.getByText("Nogen beder om at komme ind som Emil").waitFor({ state: "hidden" });
