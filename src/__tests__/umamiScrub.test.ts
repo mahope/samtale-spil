@@ -126,6 +126,16 @@ describe("store links", () => {
     expect(click(`${ios}?ct=footer&pt=1&kode=hemmelig`)[0][1].url).toBe(`${ios}?ct=footer`);
   });
 
+  it("never carry an invitation that is encoded more than once", () => {
+    for (const start of ["sv_", "SV_", "sv%5F", "sv%5f", "sv%255F", "sv%25255f", "%73v_", "%2573%2576%255F"]) {
+      const code = start + INVITATION.slice(3);
+      for (const href of [`${android}&referrer=${encodeURIComponent(code)}`, `${android}&referrer=${encodeURIComponent(`utm_source=x&utm_campaign=${code}`)}`, `${ios}?ct=${encodeURIComponent(code)}`, `https://play.google.com/store/apps/details?id=${encodeURIComponent(code)}`]) {
+        expect(click(href)[0][1].url, href).toContain("skjult");
+        expect(click(href)[0][1].url, href).not.toContain(INVITATION.slice(5));
+      }
+    }
+  });
+
   it("give no other address the same permission", () => {
     expect(click("https://svar.snakkespil.dk/?id=hemmelig&referrer=x&ct=y")[0][1].url).toBe("https://svar.snakkespil.dk/");
     expect(click("https://play.google.com.ond.dk/?id=hemmelig")[0][1].url).toBe("https://play.google.com.ond.dk/");

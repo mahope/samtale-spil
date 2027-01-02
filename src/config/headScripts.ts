@@ -29,13 +29,13 @@ export const UMAMI_BEFORE_SEND = "umamiBeforeSend";
 
 /**
  * Shared by the two scripts below. hide() removes the secret codes in invitation links ("sv_..."; "sv_SE" stays)
- * from every text, and address() cuts a link to origin, path, utm_* and ref: whatever stands after # or in the
+ * from every text, however many times it is percent-encoded, and address() cuts a link to origin, path, utm_* and ref: whatever stands after # or in the
  * rest of the query can open somebody's answer. A link to one of the two stores also keeps the app and our own
  * campaign (Play: id and referrer, App Store: ct), so clicks from different places on the site stay apart.
  */
 const linkCleaning = String.raw`
   function hide(v) {
-    if (typeof v === 'string') return v.replace(/sv(?:_|%5F)[\w%-]{6,}/gi, 'skjult');
+    if (typeof v === 'string') return v.replace(/(?:s|%(?:25)*[57]3)(?:v|%(?:25)*[57]6)(?:_|%(?:25)*5F)[\w%-]{6,}/gi, 'skjult');
     if (!v || typeof v !== 'object') return v;
     var out = Array.isArray(v) ? [] : {};
     for (var k in v) out[k] = hide(v[k]);
