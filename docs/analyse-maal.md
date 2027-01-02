@@ -67,4 +67,4 @@ Arbejdspladspakken er slukket (`WORK_PACK_LIVE` i `src/purchases/products.ts`), 
 | `arbejdsplads_koeb_afbrudt` | Købet blev ikke til noget |
 | `arbejdsplads_koeb_gendan` | Gendan køb er afsluttet |
 
-`src/config/headScripts.ts` sender desuden `Outbound Link: Click`, `File Download` og `Form: Submission` på snakkespil.dk og i de danske apps. De to første har kun adressens domæne, sti, `utm_*` og `ref` med, aldrig resten af det efter `?` og intet efter `#`. Koder fra invitationslinks (`sv_…`) fjernes i alle felter.
+`src/config/headScripts.ts` sender desuden `Outbound Link: Click`, `File Download` og `Form: Submission` på snakkespil.dk og i de danske apps. De to første har kun adressens domæne, sti, `utm_*` og `ref` med (og for links til butikkerne `id`, `referrer` og `ct`, så placeringerne kan skelnes), aldrig resten af det efter `?` og intet efter `#`. Koder fra invitationslinks (`sv_…`) fjernes i alle felter.
