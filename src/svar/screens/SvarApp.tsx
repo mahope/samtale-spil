@@ -578,7 +578,7 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
                 <p className="svar-ryg-tekst">Dit svar. Lukket lige nu</p>
               </CardBack>
             ) : (
-            <OpenCard key={`${round.id}-mine-${round.mine.kind}`} round={round.id} whose="mine" kind={round.mine.kind} name="Dig" owner={me} state={state} />
+              <OpenCard key={`${round.id}-mine-${round.mine.kind}`} round={round.id} whose="mine" kind={round.mine.kind} name="Dig" owner={me} state={state} />
             )
           ) : (
             <div className="svar-plads">

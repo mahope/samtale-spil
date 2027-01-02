@@ -84,7 +84,12 @@ export function readKeys(talk: string): Keys | null {
  */
 export async function alone<T>(work: () => T): Promise<T> {
   const { locks } = navigator as { locks?: LockManager };
-  return locks ? ((await locks.request(SHELF, work)) as T) : work();
+  if (!locks) return work();
+  let result: T;
+  await locks.request(SHELF, () => {
+    result = work();
+  });
+  return result!;
 }
 
 /** False when the browser will not store them, and they go with the page */
