@@ -264,7 +264,7 @@ export const couples: Record<string, AppLocaleDeck> = {
       "kend-28": "Gissa: vilket spel skulle jag välja en regnig dag?",
       "kend-29": "Gissa: vad var det sista jag googlade?",
       "kend-30": "Gissa: vilken känd person skulle jag älska att äta middag med?",
-      "kend-31": "Gissa: vad skulle jag ta med till en öde ö, förutom dig?",
+      "kend-31": "Gissa: vad skulle jag ta med mig till en öde ö, förutom dig?",
       "kend-32": "Gissa: vilken tid på dagen har jag mest energi?",
       "kend-33": "Gissa: vilken är min favoritblomma eller favoritväxt?",
       "kend-34": "Gissa: vilket ljud står jag inte ut med?",
