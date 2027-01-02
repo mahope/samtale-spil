@@ -3,6 +3,7 @@ import { join } from "node:path";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 import { umamiAutoEventsScript, umamiBeforeSendScript } from "@/config/headScripts";
+import { storeUrl } from "@/config/stores";
 
 type Payload = { url: string; referrer?: string; name?: string; title?: string; data?: Record<string, unknown> };
 type Fn = (type: string, p: Payload) => Payload | false;
@@ -55,6 +56,25 @@ describe("umamiBeforeSend", () => {
 /** Made up. An invitation to answer apart looks like this, and stands after # */
 const INVITATION = "sv_i_bWFkZS11cC1pbi1hLXRlc3Qtb25seQ";
 
+/** What a click on a link sends. */
+function click(href: string) {
+  const listeners: Record<string, (e: unknown) => void> = {};
+  const sent: [string, { url: string }][] = [];
+  const ctx = vm.createContext({
+    window: { umami: { track: (name: string, data: { url: string }) => sent.push([name, data]) } },
+    location: { host: "snakkespil.dk" },
+    document: { addEventListener: (t: string, fn: (e: unknown) => void) => (listeners[t] = fn) },
+    setTimeout,
+    URL,
+    URLSearchParams,
+  });
+  vm.runInContext(umamiAutoEventsScript, ctx);
+  const url = new URL(href);
+  const a = { href: url.href, protocol: url.protocol, host: url.host, pathname: url.pathname };
+  listeners.click({ type: "click", button: 0, target: { closest: () => a } });
+  return sent;
+}
+
 describe("invitation links", () => {
   it("never reach the statistics, whichever field they are in", () => {
     const p = load(web)("event", {
@@ -74,24 +94,6 @@ describe("invitation links", () => {
     expect(p).toMatchObject({ url: "/spil/36-spoergsmaal/", title: "sv_SE", data: { bunke: "svaere-samtaler" } });
   });
 
-  function click(href: string) {
-    const listeners: Record<string, (e: unknown) => void> = {};
-    const sent: [string, { url: string }][] = [];
-    const ctx = vm.createContext({
-      window: { umami: { track: (name: string, data: { url: string }) => sent.push([name, data]) } },
-      location: { host: "snakkespil.dk" },
-      document: { addEventListener: (t: string, fn: (e: unknown) => void) => (listeners[t] = fn) },
-      setTimeout,
-      URL,
-      URLSearchParams,
-    });
-    vm.runInContext(umamiAutoEventsScript, ctx);
-    const url = new URL(href);
-    const a = { href: url.href, protocol: url.protocol, host: url.host, pathname: url.pathname };
-    listeners.click({ type: "click", button: 0, target: { closest: () => a } });
-    return sent;
-  }
-
   it("are cut from a click on a link to another address", () => {
     expect(click(`https://svar.snakkespil.dk/?kode=hemmelig#${INVITATION}`)).toEqual([["Outbound Link: Click", { url: "https://svar.snakkespil.dk/" }]]);
     expect(click(`https://svar.snakkespil.dk/${INVITATION}/`)[0][1].url).not.toContain("sv_");
@@ -103,6 +105,30 @@ describe("invitation links", () => {
 
   it("keep the address and the campaign of an ordinary link", () => {
     expect(click("https://natsnak.dk/om/?utm_source=snakkespil&a=1")).toEqual([["Outbound Link: Click", { url: "https://natsnak.dk/om/?utm_source=snakkespil" }]]);
+  });
+});
+
+describe("store links", () => {
+  const ios = "https://apps.apple.com/dk/app/snakkespil/id6825365746";
+  const android = "https://play.google.com/store/apps/details?id=dk.mahoje.snakkespil";
+
+  it("keep the app and the place on the site, so two places are counted apart", () => {
+    const sent = (href: string) => click(href)[0][1].url;
+    expect(sent(storeUrl(ios, "ios", "footer"))).toBe(`${ios}?ct=footer`);
+    expect(sent(storeUrl(android, "android", "quiz", "snakkespil.dk"))).toBe(
+      `${android}&referrer=utm_source%3Dsnakkespil.dk%26utm_medium%3Dweb%26utm_campaign%3Dquiz`,
+    );
+    expect(sent(storeUrl(android, "android", "footer"))).not.toBe(sent(storeUrl(android, "android", "quiz")));
+  });
+
+  it("lose everything else, and never carry an invitation", () => {
+    expect(click(`${android}&token=hemmelig&referrer=${INVITATION}#${INVITATION}`)[0][1].url).toBe(`${android}&referrer=skjult`);
+    expect(click(`${ios}?ct=footer&pt=1&kode=hemmelig`)[0][1].url).toBe(`${ios}?ct=footer`);
+  });
+
+  it("give no other address the same permission", () => {
+    expect(click("https://svar.snakkespil.dk/?id=hemmelig&referrer=x&ct=y")[0][1].url).toBe("https://svar.snakkespil.dk/");
+    expect(click("https://play.google.com.ond.dk/?id=hemmelig")[0][1].url).toBe("https://play.google.com.ond.dk/");
   });
 });
 

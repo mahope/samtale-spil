@@ -30,7 +30,8 @@ export const UMAMI_BEFORE_SEND = "umamiBeforeSend";
 /**
  * Shared by the two scripts below. hide() removes the secret codes in invitation links ("sv_..."; "sv_SE" stays)
  * from every text, and address() cuts a link to origin, path, utm_* and ref: whatever stands after # or in the
- * rest of the query can open somebody's answer.
+ * rest of the query can open somebody's answer. A link to one of the two stores also keeps the app and our own
+ * campaign (Play: id and referrer, App Store: ct), so clicks from different places on the site stay apart.
  */
 const linkCleaning = String.raw`
   function hide(v) {
@@ -40,13 +41,14 @@ const linkCleaning = String.raw`
     for (var k in v) out[k] = hide(v[k]);
     return out;
   }
-  function query(u) {
+  var STORE = { 'https://apps.apple.com': /^ct$/, 'https://play.google.com': /^(id|referrer)$/ };
+  function query(u, also) {
     var keep = new URLSearchParams();
-    u.searchParams.forEach(function (v, k) { if (/^utm_/i.test(k) || k.toLowerCase() === 'ref') keep.set(k, v); });
+    u.searchParams.forEach(function (v, k) { if (/^utm_/i.test(k) || k.toLowerCase() === 'ref' || (also && also.test(k))) keep.set(k, v); });
     var q = keep.toString();
     return q ? '?' + q : '';
   }
-  function address(href) { var u = new URL(href); return hide(u.origin + u.pathname + query(u)); }`;
+  function address(href) { var u = new URL(href); return hide(u.origin + u.pathname + query(u, STORE[u.origin])); }`;
 
 /**
  * data-before-send hook. Umami sends the full location.href and stores the query string, so a token in
@@ -80,7 +82,7 @@ export const umamiBeforeSendScript = String.raw`(function () {${linkCleaning}
 /**
  * Events the previous tracker sent by itself on snakkespil.dk and in the Danish apps: outbound
  * links, file downloads and form submissions. Same event names and prop keys, so the imported history
- * and the new Umami data line up; the address is cut to origin, path, utm_* and ref. Umami has no queue before its script has loaded, so calls retry for
+ * and the new Umami data line up; the address is cut as address() says. Umami has no queue before its script has loaded, so calls retry for
  * up to 15 s and never throw. (The Goodtalk script had these switched off, so its layouts leave this out.)
  */
 export const umamiAutoEventsScript = String.raw`(function () {${linkCleaning}
