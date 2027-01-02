@@ -15,11 +15,16 @@ const DAY = 24 * HOUR;
 export const TIMES = {
   /** An invitation link works this long */
   invitation: 72 * HOUR,
-  /** The link that lets somebody back in works this long, and so does their question to be let in */
+  /** The link that lets somebody back in works this long */
   reopen: 72 * HOUR,
   /** The person whose place it is has this long to say that it is not them, before anybody is let in */
   objection: DAY,
-  /** After their no, nobody can make a new link for their place this long */
+  /** And this long when a browser of theirs was here within "inUse": then it is less likely that they lost it */
+  longObjection: 3 * DAY,
+  inUse: 7 * DAY,
+  /** After the wait the other person has this long to let them in */
+  letIn: 2 * DAY,
+  /** After a no from that place, nobody can make a new link for it this long */
   afterNo: 7 * DAY,
   /** A round takes answers this long */
   answerWindow: 7 * DAY,

@@ -17,7 +17,7 @@ import type { AnswerKind } from "../core/limits.ts";
 import type { Person, StateView } from "../server/service.ts";
 import { newCode, newKey, openAnswer, openNote, publicKey, sealAnswer, sealNote } from "./age.ts";
 import { api, CallFailed, fetchAnswer, sendAnswer, type Draft, type SendOptions } from "./api.ts";
-import { readKeys, storeKeys, type Came, type Keys, type Made, type Met } from "./keyring.ts";
+import { alone, readKeys, storeKeys, type Came, type Keys, type Made, type Met } from "./keyring.ts";
 import { commitment, compareCode, isFrom, newSigner, signature, type Hand } from "./proof.ts";
 
 /** What an answer is and the key to it. Signed by the one who gives it, and locked to the one who gets it */
@@ -72,12 +72,15 @@ export function hasKeys(state: StateView): boolean {
   return Boolean(keys && (early || keys.partner || keys.came || keys.link?.yes));
 }
 
-/** Changes the keys as they are now, without waiting in between, and then what is saved behind the return link */
+/** Changes the keys as they are now, one tab at a time, and then what is saved behind the return link */
 async function save(talk: string, change: (keys: Keys) => Partial<Keys>): Promise<Keys> {
-  const now = readKeys(talk);
-  if (!now) throw new CallFailed("keys-missing");
-  const keys = { ...now, ...change(now) };
-  storeKeys(keys);
+  const keys = await alone(() => {
+    const now = readKeys(talk);
+    if (!now) throw new CallFailed("keys-missing");
+    const changed = { ...now, ...change(now) };
+    storeKeys(changed);
+    return changed;
+  });
   if (keys.code) await api.keepBundle(await sealNote(keys, { code: keys.code }));
   return keys;
 }
@@ -98,8 +101,11 @@ async function keysFor(state: StateView): Promise<Keys> {
   if (!hasKeys(state)) throw new CallFailed("keys-missing");
   if (!keys) {
     const made = await fresh(state.talk);
-    storeKeys(made);
-    return made;
+    return alone(() => {
+      const first = readKeys(state.talk);
+      if (!first) storeKeys(made);
+      return first ?? made;
+    });
   }
   // This person said yes, and the reply was lost. The server says that it went through
   const { link, came, again } = keys;
@@ -278,10 +284,12 @@ export async function read(state: StateView, round: string, whose: "mine" | "the
 // ---- finding back ----
 
 export async function makeReturnLink(): Promise<string> {
-  const keys = { ...(await keysFor(await api.state())), code: newCode() };
-  const { returnLink } = await api.returnLink(await sealNote(keys, { code: keys.code }));
-  storeKeys(keys);
-  return returnLink + keys.code;
+  const code = newCode();
+  const keys = await keysFor(await api.state());
+  const { returnLink } = await api.returnLink(await sealNote({ ...keys, code }, { code }));
+  // The keys may have changed in the meantime, so only the code is added to them
+  await save(keys.talk, () => ({ code }));
+  return returnLink + code;
 }
 
 /** The server could have kept an older bundle back. A nonce that may have been shown is not used again */
@@ -293,8 +301,11 @@ const unspent = (made?: Made) => (made?.met ? made : undefined);
  */
 export async function comeBack(secret: string, replace: boolean): Promise<StateView> {
   const [token, code] = split(secret);
-  await openNote<Keys>((await api.peekReturn(token)).bundle, { code });
+  const saved = (await api.peekReturn(token)).bundle;
+  if (saved) await openNote<Keys>(saved, { code });
   const { bundle } = await api.useReturnLink(token, replace);
+  // Somebody was let in since this link was made. It still deletes and stops
+  if (!bundle) return api.state();
   const keys = await openNote<Keys>(bundle, { code });
   // The link is used after this, so there is nothing behind it to keep up with
   const kept = storeKeys({ ...keys, link: unspent(keys.link), again: unspent(keys.again), code: undefined });

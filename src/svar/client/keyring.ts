@@ -78,6 +78,15 @@ export function readKeys(talk: string): Keys | null {
   return keys?.talk === talk ? keys : null;
 }
 
+/**
+ * One tab at a time: without it two tabs could each keep a card of their own for the same link, and show the nonce
+ * to both. A browser without the Web Locks API (Safari before 15.4) goes on without it.
+ */
+export async function alone<T>(work: () => T): Promise<T> {
+  const { locks } = navigator as { locks?: LockManager };
+  return locks ? ((await locks.request(SHELF, work)) as T) : work();
+}
+
 /** False when the browser will not store them, and they go with the page */
 export function storeKeys(keys: Keys): boolean {
   const saved = JSON.stringify(keys);

@@ -48,7 +48,9 @@ export type Refusal =
   | "answer-first"
   | "other-has-not-answered"
   | "not-confirmed"
-  | "not-host";
+  | "not-host"
+  /** Two browsers say that the place is theirs (server/service.ts, "disputed") */
+  | "disputed";
 
 export type Command =
   | { type: "begin"; ref: string; kind: AnswerKind }

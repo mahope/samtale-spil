@@ -64,14 +64,17 @@ export const api = {
   daily: () => call<{ started: boolean; reason?: string }>("daily"),
   returnLink: (bundle: string) => call<{ returnLink: string }>("return-link", { bundle }),
   keepBundle: (bundle: string) => call("keep-bundle", { bundle }),
-  peekReturn: (returnLink: string) => call<{ bundle: string }>("peek-return", { returnLink }),
+  /** Without a bundle somebody was let in since, and the link can only delete and stop */
+  peekReturn: (returnLink: string) => call<{ bundle?: string }>("peek-return", { returnLink }),
   arrived: () => call("arrived"),
-  useReturnLink: (returnLink: string, replace = false) => call<{ bundle: string }>("use-return-link", { returnLink, replace }),
+  useReturnLink: (returnLink: string, replace = false) => call<{ bundle?: string }>("use-return-link", { returnLink, replace }),
   reopenLink: (card: string) => call<{ reopenLink: string }>("reopen-link", { card }),
   peekReopen: (reopenLink: string) => call<{ partner: string; me: string; seat: "host" | "guest"; card: string }>("peek-reopen", { reopenLink }),
   askReopen: (reopenLink: string, card: string, replace: boolean) => call("ask-reopen", { reopenLink, card, replace }),
   letIn: (card: string, grants: { round: string; from: "host" | "guest"; answer: string; grant: string }[]) => call("let-in", { card, grants }),
-  refuseReopen: () => call("refuse-reopen"),
+  /** Whose place the no is about */
+  refuseReopen: (whose: "mine" | "theirs") => call("refuse-reopen", { whose }),
+  trustOld: () => call("trust-old"),
 };
 
 export interface Draft {

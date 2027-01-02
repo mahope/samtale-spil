@@ -56,7 +56,8 @@ const CALLS: Record<string, (call: Call) => Promise<object | void>> = {
   "peek-reopen": ({ service, session, body }) => service.peekReopen(session, body.reopenLink),
   "ask-reopen": ({ service, session, body }) => service.askReopen(session, body.reopenLink, body.card, body.replace),
   "let-in": ({ service, session, body }) => service.letIn(session, body.card, body.grants),
-  "refuse-reopen": ({ service, session }) => service.refuseReopen(session),
+  "refuse-reopen": ({ service, session, body }) => service.refuseReopen(session, body.whose),
+  "trust-old": ({ service, session }) => service.trustOld(session),
 };
 
 export interface HandlerOptions {
