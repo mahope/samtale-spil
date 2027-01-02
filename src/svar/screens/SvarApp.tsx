@@ -125,10 +125,10 @@ export function SvarApp({ demo }: { demo: boolean }) {
     }
   }, []);
 
-  const act = async (action: () => Promise<unknown>) => {
+  const act = async (action: () => Promise<unknown>, after = refresh) => {
     try {
       await action();
-      await refresh();
+      await after();
     } catch (error) {
       setProblem(reasonOf(error));
     }
@@ -144,7 +144,7 @@ export function SvarApp({ demo }: { demo: boolean }) {
     case "start":
       return <Start demo={demo} problem={problem} onStart={(person) => act(() => api.start(person, view.replace))} />;
     case "lost-keys":
-      return <LostKeys demo={demo} state={view.state} again={() => setView({ name: "start", replace: true })} />;
+      return <LostKeys {...{ demo, problem }} state={view.state} act={(action) => act(action, load)} again={() => setView({ name: "start", replace: true })} />;
     case "reopen":
       return <Reopen {...view} demo={demo} done={(state) => {
         cleanAddress();
@@ -220,7 +220,8 @@ function BackToTable({ load, text }: { load: () => Promise<void>; text?: string 
 // ---- the first time ----
 
 /** Said before anybody answers, and again where the return link is */
-const ONLY_YOU_TWO = "Nøglen til svarene ligger kun hos jer to. Mister I begge adgangen, er svarene tabt.";
+const ONLY_YOU_TWO =
+  "Nøglen til svarene ligger kun hos jer to. Mister I begge adgangen, er svarene tabt. Før den anden har sagt ja, og efter et stop, er dit eget svar tabt, hvis bare du selv mister adgangen.";
 
 function AboutYou({ send, onSend }: { send: string; onSend: (person: Person) => Promise<void> }) {
   const [age, setAge] = useState<Person["age"] | "under-15" | null>(null);
@@ -304,14 +305,17 @@ function Invited({ demo, problem, host, invitation, onJoin }: { demo: boolean; p
 
 // ---- finding back ----
 
-function LostKeys({ state, demo, again }: { state: StateView; demo: boolean; again: () => void }) {
+function LostKeys({ state, demo, problem, act, again }: { state: StateView; demo: boolean; problem: CallProblem | null; act: TableProps["act"]; again: () => void }) {
   return (
     <Table heading="Nøglen til jeres svar er ikke her længere" demo={demo}>
+      <Problem problem={problem} />
+      <Taking state={state} act={act} />
       <p className="svar-tekst">Den lå kun i din browser, og vi har ikke nøglen. Nogle browsere rydder op efter en uge uden besøg.</p>
       <p className="svar-tekst">
         Har du gemt dit returlink, så åbn det her.
         {state.partner && ` Ellers kan ${state.partner} lukke dig ind igen: Bed ${state.partner} åbne siden og trykke på »Luk ${state.me} ind igen«. Har ${state.partner} heller ikke adgang mere, er svarene tabt.`}
       </p>
+      {state.partner && <Leave partner={state.partner} act={act} />}
       <Sure label="Begynd forfra" question="Så får du et nyt spørgsmål og en ny nøgle. Svarene fra før kan ikke åbnes i den her browser." yes="Begynd forfra" onYes={async () => again()} />
     </Table>
   );
@@ -323,7 +327,7 @@ function Reopen({ link, partner, me, demo, done }: { link: string; partner: stri
   return (
     <Table heading={`${partner} vil lukke dig ind igen, ${me}`} demo={demo}>
       <p className="svar-tekst">
-        Du får en ny nøgle i den her browser. Ring til {partner}, så I kan sammenligne tre tal. Der går et døgn, før {partner} kan lukke dig ind, og tre, hvis din gamle browser har været i brug den sidste uge. Så kan du nå at sige nej derfra, hvis det ikke er dig, der beder. Imens er svarene lukket i den gamle browser.
+        Du får en ny nøgle i den her browser. Ring til {partner}, så I kan sammenligne tre tal. Der går et døgn, før {partner} kan lukke dig ind, og tre, hvis din gamle browser har været i brug den sidste uge. Så kan du nå at sige nej derfra, hvis det ikke er dig, der beder. Imens kan ingen af jer åbne den andens svar eller sende nye.
       </p>
       <p className="svar-tekst">Svar, du selv har sendt, og som {partner} ikke kan åbne endnu, kan du ikke se igen.</p>
       <Problem problem={problem === "would-replace" ? null : problem} />
@@ -352,14 +356,25 @@ function Asking({ state, demo, problem, refresh }: { state: StateView; demo: boo
   );
 }
 
+/** The way out from a browser that can do nothing else */
+function Leave({ partner, act }: { partner: string; act: TableProps["act"] }) {
+  return <Sure label="Slet mine svar, og stop" question={`Dine svar slettes hos os, og du og ${partner} kan ikke se hinandens svar mere. Har nogen gemt en kopi, kan vi ikke slette den. Det kan ikke gøres om.`} yes="Slet og stop" onYes={() => act(() => api.leave())} />;
+}
+
 /** Somebody was let in, in place of this browser. Perhaps it was not them */
 function Replaced({ state, demo, problem, act, again }: { state: StateView; demo: boolean; problem: CallProblem | null; act: TableProps["act"]; again: () => void }) {
   return (
     <Table heading="Din plads er flyttet til en anden browser" demo={demo}>
-      <p className="svar-tekst">{state.partner} har lukket dig ind igen et andet sted, så du kan ikke se svarene her mere.</p>
+      <p className="svar-tekst">{state.partner} har lukket dig ind igen et andet sted, så du kan ikke se {state.partner}s svar her mere.</p>
       <p className="svar-tekst">Var det ikke dig, så ring til {state.partner}. Du kan stadig slette dine svar og stoppe forbindelsen herfra.</p>
       <Problem problem={problem} />
-      <Sure label="Slet mine svar, og stop" question={`Dine svar slettes hos os, og du og ${state.partner} kan ikke se hinandens svar mere. Har nogen gemt en kopi, kan vi ikke slette den. Det kan ikke gøres om.`} yes="Slet og stop" onYes={() => act(() => api.leave())} />
+      {state.rounds.map((round) => (
+        <section key={round.id} aria-label={`Dit svar på »${round.question.text}«`} className="svar-haand">
+          <p>{round.question.text}</p>
+          <OpenCard round={round.id} whose="mine" kind={round.mine!.kind} name="Dig" owner={state.seat === "host" ? "host" : "guest"} state={state} />
+        </section>
+      ))}
+      <Leave partner={state.partner!} act={act} />
       <button type="button" className="svar-stille" onClick={again}>
         Begynd en ny snak
       </button>
@@ -416,7 +431,7 @@ function SameNumbers({ state, heading, yes, onYes, from, no, children }: { state
             <input type="checkbox" checked={talked} onChange={(event) => setTalked(event.target.checked)} />
             Vi har talt sammen, og jeg er sikker på, at det var {partner}.
           </label>
-          {from && <p>Du kan lukke {partner} ind fra {when(from)}. Indtil da kan {partner} sige nej fra sin gamle browser.</p>}
+          {from && <p>Du kan lukke {partner} ind fra {when(from)}. Indtil da kan der siges nej fra {partner}s gamle browser.</p>}
         </>
       ) : (
         !problem && <p>Tallene kommer her, når {partner} har åbnet siden.</p>
@@ -468,7 +483,7 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
 
   // Coming back to the page is enough to be warned that somebody asks for this place
   const waiting = round.locked !== null && round.locked !== "stopped" && round.locked !== "expired";
-  useLookAgain(!answering, refresh, waiting || Boolean(state.reopening || state.taking || state.refused));
+  useLookAgain(!answering, refresh, waiting || Boolean(state.reopening || state.closed));
 
   if (answering && !state.closed) {
     return (
@@ -503,11 +518,11 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
       demo={demo}
       footer={
         <>
-          {round.mine && !state.closed && <ReturnLink />}
+          {round.mine && <ReturnLink />}
           {round.mine && (
             <Sure label="Slet mit svar" question={open ? "Dit svar slettes hos os, og du kan ikke se det andet svar mere. Har den anden gemt en kopi, kan vi ikke slette den." : "Dit svar forsvinder."} yes="Slet svaret" onYes={() => act(() => api.remove(round.id))} />
           )}
-          {partner && state.rounds.some((r) => r.theirs || r.locked === "disputed") && !state.reopening?.asker && !mustCompare && <ReopenLink state={state} />}
+          {partner && state.rounds.some((r) => r.theirs) && !state.reopening?.asker && !mustCompare && <ReopenLink state={state} />}
           {partner && state.seat !== "answering" && round.locked !== "stopped" && (
             <Sure label="Stop forbindelsen" question={`Du og ${partner} kan ikke se hinandens svar mere. Det kan ikke gøres om.`} yes="Stop forbindelsen" onYes={() => act(() => api.stop())} />
           )}
@@ -537,29 +552,22 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
               Nej, luk linket
             </button>
           }
-        />
-      )}
-      {state.taking && (
-        <div className="svar-kort svar-hvem" role="alert">
-          <h2>Er det dig, der vil ind et andet sted?</h2>
+        >
           <p>
-            Nogen beder {partner} om at overtage din plads i en anden browser. Det kan ske fra {when(state.taking.from)}. Er det ikke dig, så sig nej nu, og ring til {partner}.
+            Imens kan ingen af jer åbne den andens svar eller sende nye. Kig forbi hver dag, til det er på plads: Beder nogen om din plads, eller bliver der sagt nej, ser du det kun her. Lukker du linket, åbner svarene igen for jer begge, også i {partner}s gamle browser, og du kan først lave et nyt link om en uge.
           </p>
-          <p>Imens er svarene lukket her, for vi kan ikke se, hvem af jer der er den rigtige. Du kan stadig slette dit svar og stoppe forbindelsen.</p>
-          <button type="button" className="svar-knap" onClick={() => act(() => api.refuseReopen("mine"))}>
-            Nej, det er ikke mig
+        </SameNumbers>
+      )}
+      <Taking state={state} act={act} />
+      {state.refused && <Disputed partner={partner!} act={act} />}
+      {state.barred && (
+        <div className="svar-kort svar-hvem">
+          <p>Du har sagt nej til, at en anden browser overtager din plads, så ingen kan bede om den igen. Vil du kunne lukkes ind af {partner}, hvis du selv mister adgangen en dag, skal du åbne for det her.</p>
+          <button type="button" className="svar-knap svar-knap-hvid" onClick={() => act(() => api.allowAgain())}>
+            Tillad nye links
           </button>
         </div>
       )}
-      {state.closed && !state.taking && (
-        <div className="svar-kort svar-hvem" role="alert">
-          <h2>Svarene er lukket her</h2>
-          <p>
-            Der er sagt nej herfra til, at en anden browser overtager pladsen. Ring til {partner}, så kan {partner} åbne for svarene her igen. Du kan stadig slette dit svar og stoppe forbindelsen.
-          </p>
-        </div>
-      )}
-      {state.refused && <Disputed partner={partner!} from={state.refused.from} stopped={round.locked === "stopped"} act={act} />}
       {asksForYes && next}
       <div className="svar-haender" data-aaben={open}>
         <section aria-label={partner ? `${partner}s svar` : "Den andens svar"} className="svar-haand">
@@ -573,13 +581,7 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
         </section>
         <section aria-label="Dit svar" className="svar-haand">
           {round.mine ? (
-            state.closed ? (
-              <CardBack owner={me}>
-                <p className="svar-ryg-tekst">Dit svar. Lukket lige nu</p>
-              </CardBack>
-            ) : (
-              <OpenCard key={`${round.id}-mine-${round.mine.kind}`} round={round.id} whose="mine" kind={round.mine.kind} name="Dig" owner={me} state={state} />
-            )
+            <OpenCard key={`${round.id}-mine-${round.mine.kind}`} round={round.id} whose="mine" kind={round.mine.kind} name="Dig" owner={me} state={state} />
           ) : (
             <div className="svar-plads">
               {round.canAnswer && !mustCompare ? (
@@ -600,23 +602,46 @@ function TwoAtTheTable({ state, invitation, demo, problem, act, refresh }: Table
 }
 
 /** The other person's browser said no to somebody who asked for that place. Nobody here can know which of the two is right */
-function Disputed({ partner, from, stopped, act }: { partner: string; from: number; stopped: boolean; act: TableProps["act"] }) {
+function Disputed({ partner, act }: { partner: string; act: TableProps["act"] }) {
   return (
     <div className="svar-kort svar-hvem" role="alert">
       <h2>Er det {partner}, der sidder i den gamle browser?</h2>
       <p>
         Nogen bad om at komme ind som {partner}, og der blev sagt nej fra {partner}s gamle browser. Enten var det ikke {partner}, der bad om det, eller også har en anden {partner}s gamle telefon. Vi kan ikke se, hvad der er rigtigt.
       </p>
-      <p>Ring til {partner}, eller mød {partner}. Skriv ikke. Indtil du svarer her, kan den gamle browser hverken vise eller sende svar.</p>
-      {stopped ? (
-        <p>Forbindelsen er stoppet.</p>
-      ) : (
-        <p>Er telefonen stjålet, så stop forbindelsen. Så kan ingen af jer se den andens svar mere. Ellers kan du lave et nyt link til {partner} fra {when(from)}.</p>
-      )}
+      <p>Ring til {partner}, eller mød {partner}. Skriv ikke. Indtil du svarer her, kan ingen af jer åbne den andens svar eller sende nye.</p>
+      <p>Er telefonen stjålet, så stop forbindelsen. Den gamle telefon kan stadig vise {partner}s eget svar, og {partner} kan kun se det et andet sted med sit returlink.</p>
       <div className="svar-valg">
-        {!stopped && <Sure label="Telefonen er stjålet" question={`Du og ${partner} kan ikke se hinandens svar mere. Det kan ikke gøres om.`} yes="Stop, telefonen er stjålet" onYes={() => act(() => api.stop())} />}
-        <Sure label={`${partner} har selv sagt nej`} question={`Så åbner svarene igen i den gamle browser. Sig kun ja, hvis du har talt med ${partner}, og ${partner} har telefonen.`} yes="Ja, åbn den gamle browser" onYes={() => act(() => api.trustOld())} />
+        <Sure label="Telefonen er stjålet" question={`Du og ${partner} kan ikke se hinandens svar mere. Det kan ikke gøres om.`} yes="Stop, telefonen er stjålet" onYes={() => act(() => api.stop())} />
+        <Sure label={`${partner} har selv sagt nej`} question={`Så åbner svarene igen for jer begge, også i den gamle browser. Sig kun ja, hvis du har talt med ${partner}, og ${partner} har telefonen.`} yes="Ja, åbn svarene igen" onYes={() => act(() => api.trustOld())} />
       </div>
+    </div>
+  );
+}
+
+/** Somebody asks for this person's place, or did, and this browser said no */
+function Taking({ state: { taking, closed, refused, reopening, partner, me }, act }: { state: StateView; act: TableProps["act"] }) {
+  if (taking) {
+    return (
+      <div className="svar-kort svar-hvem" role="alert">
+        <h2>Er det dig, der vil ind et andet sted?</h2>
+        <p>
+          Nogen beder {partner} om at overtage din plads i en anden browser. Det kan ske fra {when(taking.from)}. Er det ikke dig, så sig nej nu, og ring til {partner}.
+        </p>
+        <p>Imens kan ingen af jer åbne den andens svar eller sende nye. Dit eget svar er stadig dit, og du kan slette det og stoppe forbindelsen.</p>
+        <button type="button" className="svar-knap" onClick={() => act(() => api.refuseReopen("mine"))}>
+          Nej, det er ikke mig
+        </button>
+      </div>
+    );
+  }
+  if (!closed || refused || reopening?.asker) return null;
+  return (
+    <div className="svar-kort svar-hvem" role="alert">
+      <h2>I er lukket for hinandens svar</h2>
+      <p>
+        Der er sagt nej herfra til, at en anden browser overtager pladsen. Svarene åbner igen for jer begge, når det er bekræftet i {partner}s browser, at det var {me}, der sagde nej. Ring til {partner}. Har en anden {partner}s telefon, kan {partner} ikke gøre det, og så er det bedst at stoppe forbindelsen. Det kan du gøre herfra.
+      </p>
     </div>
   );
 }
@@ -825,7 +850,7 @@ function ReopenLink({ state }: { state: StateView }) {
     return (
       <div className="svar-kort svar-hvem">
         <CopyLink link={link} label={`Link til ${state.partner}`} note={note} setNote={setNote} />
-        <p>Send det kun til {state.partner}. Det virker i 72 timer og til én person. Ring sammen bagefter: I skal sammenligne tre tal, og der går et til tre døgn, før du kan sige ja. Når {state.partner} har åbnet linket, er svarene lukket i {state.partner}s gamle browser.</p>
+        <p>Send det kun til {state.partner}. Det virker i 72 timer og til én person. Ring sammen bagefter: I skal sammenligne tre tal, og der går et til tre døgn, før du kan sige ja. Når {state.partner} har åbnet linket, kan ingen af jer åbne den andens svar eller sende nye, før det er på plads.</p>
       </div>
     );
   }

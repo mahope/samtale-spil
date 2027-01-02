@@ -425,13 +425,8 @@ describe("letting somebody in again", () => {
     return {};
   };
   const letIn = async (card = "Nyt kort") => {
-    const { rounds } = await liva.call("state");
-    const grants = [];
-    for (const { id } of rounds) for (const whose of ["mine", "theirs"]) {
-      const { answer } = await liva.call("key", { round: id, whose });
-      grants.push({ round: id, from: whose === "mine" ? "host" : "guest", answer, grant: note("ny nøgle") });
-    }
-    return liva.call("let-in", { card: await nameOf(note(card)), grants });
+    const { keys = [] } = await liva.call("keys-for-other");
+    return liva.call("let-in", { card: await nameOf(note(card)), grants: keys.map((k: object) => ({ ...k, grant: note("ny nøgle") })) });
   };
   const DAY = 86_400_000;
   /** Emil's browser was here just before */
@@ -455,50 +450,95 @@ describe("letting somebody in again", () => {
     expect((await letIn()).status).toBe(400);
     expect((await stranger.call("state")).status).toBe(401);
     expect(await emil.call("state")).toMatchObject({ seat: "guest", taking: null });
-    // Liva is told, and cannot just try again
-    expect(await liva.call("state")).toMatchObject({ refused: { from: now - 1 + 7 * DAY } });
+    // Liva is told, and nobody can ask again, however long she waits
+    expect(await liva.call("state")).toMatchObject({ refused: true });
+    now += 30 * DAY;
+    expect(await ask(stranger)).toMatchObject({ reason: "disputed" });
+    // It was Emil who said no. He has to open for a new link himself
+    await emil.call("allow-again");
+    await liva.call("trust-old");
     expect(await ask(stranger)).toMatchObject({ reason: "owner-said-no" });
-    now += 7 * DAY;
+    expect(await emil.call("state")).toMatchObject({ barred: true });
+    await emil.call("allow-again");
+    expect(await emil.call("state")).not.toHaveProperty("barred");
     expect(await ask(stranger)).toEqual({});
   });
 
-  it("closes the place while two browsers claim it: nothing to see, nothing to send, and only the other person opens it again", async () => {
+  it("closes the two to each other while a place is in dispute, and takes nobody's own answer", async () => {
     now += DAY;
     await liva.call("daily");
     const begun = await emil.begin(EMIL, 1);
     await emil.send(begun.ref, begun.bytes);
     await ask(stranger);
     const closed = async () => {
-      const state = await emil.call("state");
-      expect(state).toMatchObject({ closed: true, rounds: [{ theirs: null, locked: "disputed", canAnswer: false, mine: { canReplace: false } }, { locked: "disputed" }] });
-      for (const whose of ["mine", "theirs"] as const) expect((await emil.read(whose)).text).toBe('{"reason":"disputed"}');
-      for (const call of ["daily", "return-link"]) expect(await emil.call(call), call).toMatchObject({ reason: "disputed" });
-      expect(await emil.begin(EMIL, 1)).toMatchObject({ reason: "disputed" });
+      for (const [who, own] of [[emil, EMIL], [liva, LIVA]] as const) {
+        const state = await who.call("state");
+        expect(state).toMatchObject({ closed: true, rounds: [{ theirs: null, locked: "disputed", canAnswer: false, mine: { canReplace: false } }, { locked: "disputed" }] });
+        expect((await who.read("mine")).text).toBe(own);
+        expect((await who.read("theirs")).text).toBe('{"reason":"disputed"}');
+        expect(await who.call("key", { round: state.rounds[0].id, whose: "theirs" })).toMatchObject({ reason: "disputed" });
+        for (const call of ["daily", "reopen-link"]) expect(await who.call(call, { card: note("kort") }), call).toMatchObject({ reason: "disputed" });
+        expect(await who.begin(EMIL, 1)).toMatchObject({ reason: "disputed" });
+      }
       // Also what was on its way already
       expect(await emil.call("finish", { ref: begun.ref })).toMatchObject({ reason: "disputed" });
     };
     await closed();
-    expect((await liva.read("theirs")).text).toBe(EMIL);
     await emil.call("refuse-reopen", { whose: "mine" });
     await closed();
     now += 30 * DAY;
-    expect(await emil.call("state")).toMatchObject({ closed: true });
-    // The one in the closed place cannot open it
+    // The one who said no cannot open it
     await emil.call("trust-old");
     expect(await emil.call("state")).toMatchObject({ closed: true });
     await liva.call("trust-old");
-    expect(await liva.call("state")).not.toHaveProperty("refused");
-    expect(await emil.call("state")).not.toHaveProperty("closed");
+    for (const who of [liva, emil]) for (const gone of ["refused", "closed"]) expect(await who.call("state")).not.toHaveProperty(gone);
     expect((await emil.read("theirs")).text).toBe(LIVA);
+    expect((await liva.read("theirs")).text).toBe(EMIL);
   });
 
-  it("stays closed for the one with the phone when the other person stops, and still lets them delete", async () => {
+  it("does not let the one in the disputed place say yes to anything", async () => {
+    await ask(stranger);
+    now += WAIT;
+    expect((await emil.call("keys-for-other")).status).toBe(400);
+    expect((await emil.call("let-in", { card: await nameOf(note("Nyt kort")), grants: [] })).status).toBe(400);
+    expect((await stranger.call("keys-for-other")).status).toBe(403);
+    expect((await stranger.call("state")).seat).toBe("asking");
+  });
+
+  it("leaves everybody their own answer after a no and a stop, and lets them delete it", async () => {
     await ask(stranger);
     await emil.call("refuse-reopen", { whose: "mine" });
     await liva.call("stop");
-    expect((await emil.read("mine")).text).toBe('{"reason":"disputed"}');
+    expect((await emil.read("mine")).text).toBe(EMIL);
+    expect((await liva.read("mine")).text).toBe(LIVA);
+    expect((await emil.read("theirs")).text).toBe('{"reason":"stopped"}');
     expect((await emil.call("remove", { round: (await emil.round()).id })).status).toBe(200);
     expect(store.count).toBe(1);
+  });
+
+  it("does not let anybody ask again and again", async () => {
+    await ask(stranger);
+    const { taking } = await emil.call("state");
+    now += 60_000;
+    expect(await ask(new Browser())).toMatchObject({ reason: "disputed" });
+    expect((await emil.call("state")).taking).toEqual(taking);
+    // Called off and made again: not before a week after
+    await liva.call("refuse-reopen", { whose: "theirs" });
+    expect((await emil.read("theirs")).text).toBe(LIVA);
+    expect(await ask(new Browser())).toMatchObject({ reason: "asked-lately" });
+    now += 7 * DAY - 60_001;
+    expect(await ask(new Browser())).toMatchObject({ reason: "asked-lately" });
+    now += 1;
+    expect(await ask(new Browser())).toEqual({});
+  });
+
+  it("does not take a yes without the key to every answer", async () => {
+    await ask(stranger);
+    now += WAIT;
+    const { keys } = await liva.call("keys-for-other");
+    expect(keys.map((k: { from: string }) => k.from).sort()).toEqual(["guest", "host"]);
+    for (const k of keys) expect(await liva.call("let-in", { card: await nameOf(note("Nyt kort")), grants: [{ ...k, grant: note("ny nøgle") }] })).toMatchObject({ reason: "answer-changed" });
+    expect(await letIn()).toMatchObject({ status: 200 });
   });
 
   it("waits longer when a browser in that place was in use within a week, and one day when it was not", async () => {
@@ -513,18 +553,19 @@ describe("letting somebody in again", () => {
     await ask(stranger);
     expect(await from()).toBe(DAY);
     await liva.call("refuse-reopen", { whose: "theirs" });
+    now += 7 * DAY;
     // He has his login and lost his keys, and asks from that very browser
     await emil.call("state");
     await ask(emil);
     expect(await emil.call("state")).toMatchObject({ seat: "asking", taking: { from: now + DAY } });
   });
 
-  it("is open two days after the wait, also after the long one", async () => {
+  it("does not run out without an answer, for then a stolen phone would open again", async () => {
     await ask(stranger);
-    now += WAIT + 2 * DAY - 1;
+    now += 40 * DAY;
     expect((await stranger.call("state")).seat).toBe("asking");
-    now += 1;
-    expect((await stranger.call("state")).status).toBe(401);
+    expect((await emil.read("theirs")).text).toBe('{"reason":"disputed"}');
+    expect(await letIn()).toMatchObject({ status: 200 });
   });
 
   it("is about the card that was compared, and needs the code", async () => {
@@ -535,7 +576,7 @@ describe("letting somebody in again", () => {
     expect(await letIn("Et andet kort")).toMatchObject({ reason: "someone-else" });
   });
 
-  it("leaves the old browser able to delete and stop, and nothing else, also after a return link", async () => {
+  it("leaves the old browser its own answer, and able to delete and stop, and nothing else, also after a return link", async () => {
     await ask(stranger);
     now += WAIT;
     expect(await letIn()).toMatchObject({ status: 200 });
@@ -544,9 +585,10 @@ describe("letting somebody in again", () => {
     const second = new Browser();
     await second.call("use-return-link", { returnLink });
     await second.call("arrived");
-    expect(await emil.call("state")).toMatchObject({ replaced: true, rounds: [], card: null });
+    expect(await emil.call("state")).toMatchObject({ replaced: true, rounds: [{ theirs: null, canAnswer: false }], card: null });
+    expect((await emil.read("mine")).text).toBe(EMIL);
     const round = (await liva.round()).id;
-    for (const call of ["key", "begin", "return-link", "reopen-link", "refuse-reopen", "trust-old"]) expect(await emil.call(call, { round, whose: "mine" }), call).toMatchObject({ reason: "replaced" });
+    for (const call of ["key", "begin", "return-link", "reopen-link", "refuse-reopen", "trust-old", "keys-for-other", "allow-again"]) expect(await emil.call(call, { round, whose: "theirs" }), call).toMatchObject({ reason: "replaced" });
     expect((await emil.raw("answer", JSON.stringify({ round, whose: "theirs" }))).text).toBe('{"reason":"replaced"}');
     expect((await emil.call("leave")).status).toBe(200);
     expect(store.count).toBe(1);

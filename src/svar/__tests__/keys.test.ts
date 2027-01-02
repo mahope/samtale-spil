@@ -650,8 +650,9 @@ describe("coming back through the other person", () => {
     await phone.confirm();
     expect(await phone.read("theirs")).toBe(LIVA);
     expect(await phone.read("mine")).toBe(EMIL);
-    // The old browser and its return link are out
-    expect(await old.state()).toMatchObject({ replaced: true, rounds: [] });
+    // The old browser and its return link are out, and it keeps what was its own
+    expect(await old.state()).toMatchObject({ replaced: true, rounds: [{ theirs: null, canAnswer: false }] });
+    expect(await old.read("mine")).toBe(EMIL);
     await expect(old.at(() => api.key(seen.rounds[0].id, "theirs"))).rejects.toMatchObject({ reason: "replaced" });
     // and what comes next is for the new keys
     await liva.at(() => api.daily());
@@ -661,7 +662,7 @@ describe("coming back through the other person", () => {
     expect(await liva.read("theirs", 1)).toBe(EMIL);
   });
 
-  it("works for the host too, and is honest about the answer nobody else could open", async () => {
+  it("works for the host too, and loses no key, not even to an answer the other person has not seen", async () => {
     await together();
     await nextDay();
     await liva.answer(NEXT, 1);
@@ -672,12 +673,13 @@ describe("coming back through the other person", () => {
     await emil.letIn();
     await phone.confirm();
     expect(await phone.read("mine", 0)).toBe(LIVA);
-    await expect(phone.read("mine", 1)).rejects.toMatchObject({ reason: "no-key" });
-    // Emil still gets it when he has answered
+    expect(await phone.read("mine", 1)).toBe(NEXT);
+    // Emil got the key along the way, and still not the answer
+    await expect(emil.read("theirs", 1)).rejects.toMatchObject({ reason: "answer-first" });
     await emil.answer(EMIL, 1);
     expect(await emil.read("theirs", 1)).toBe(NEXT);
     expect(await phone.read("theirs", 1)).toBe(EMIL);
-    // And Liva can help Emil afterwards, though one key is gone
+    // And Liva can help Emil afterwards
     const second = new Device();
     await ask(second, phone);
     await phone.code();
@@ -706,6 +708,7 @@ describe("coming back through the other person", () => {
     await liva.at(() => api.refuseReopen("theirs"));
     await expect(bo.state()).rejects.toMatchObject({ reason: "no-session" });
 
+    now += 7 * DAY;
     const late = await liva.at(async () => talk.makeReopenLink(await api.state()));
     now += 72 * 3_600_000;
     await expect(bo.at(() => talk.askReopen(late, false))).rejects.toMatchObject({ reason: "bad-link" });
@@ -716,49 +719,122 @@ describe("coming back through the other person", () => {
     expect(await emil.read("mine")).toBe(EMIL);
   });
 
-  it("shows a stolen phone nothing once its owner has asked to be let in, whatever the one who has it says", async () => {
+  it("shows a stolen phone nothing but its owner's own answer once he has asked, whatever the one who has it says", async () => {
     await together();
+    await nextDay();
     const thief = emil;
     const phone = new Device();
     await ask(phone, liva);
     const code = await liva.code();
     expect(await phone.code()).toBe(code);
+    const closed = async () => {
+      for (const who of [thief, liva]) {
+        await expect(who.read("theirs")).rejects.toMatchObject({ reason: "disputed" });
+        await expect(who.answer(NEXT, 1)).rejects.toMatchObject({ reason: "disputed" });
+      }
+      expect(await thief.read("mine")).toBe(EMIL);
+      expect(await liva.read("mine")).toBe(LIVA);
+    };
+    await closed();
+    // Nor does it open by itself when Liva stays away
+    now += WAIT + 10 * DAY;
     await expect(thief.read("theirs")).rejects.toMatchObject({ reason: "disputed" });
     await thief.at(() => api.refuseReopen("mine"));
     await expect(phone.state()).rejects.toMatchObject({ reason: "no-session" });
-    // What Liva sends from now on is not for the one with the phone either
-    await nextDay();
-    await liva.answer(NEXT, 1);
-    await expect(thief.answer(EMIL, 1)).rejects.toMatchObject({ reason: "disputed" });
-    for (const whose of ["mine", "theirs"] as const) await expect(thief.read(whose)).rejects.toMatchObject({ reason: "disputed" });
-    expect(await liva.state()).toMatchObject({ refused: { from: expect.any(Number) } });
-    expect(await liva.read("theirs")).toBe(EMIL);
+    expect(await liva.state()).toMatchObject({ refused: true });
+    await expect(thief.read("theirs")).rejects.toMatchObject({ reason: "disputed" });
     // Liva has talked with Emil, and stops
     await liva.at(() => api.stop());
-    await expect(thief.read("mine")).rejects.toMatchObject({ reason: "disputed" });
+    await expect(thief.read("theirs")).rejects.toMatchObject({ reason: "stopped" });
+    expect(await liva.read("mine")).toBe(LIVA);
   });
 
-  it("keeps two askers apart, so the one with a stolen phone cannot push its owner out by asking for the other place", async () => {
+  it("does not let the one with a stolen phone take the other place while its owner waits", async () => {
     await together();
     const thief = emil;
     const phone = new Device();
-    const helper = new Device();
     await ask(phone, liva);
-    await ask(helper, thief);
-    expect(await liva.state()).toMatchObject({ reopening: { asker: { ready: false } }, taking: { from: now + WAIT }, closed: true });
-    expect(await phone.state()).toMatchObject({ seat: "asking", me: "Emil" });
-    expect(await helper.state()).toMatchObject({ seat: "asking", me: "Liva" });
-    await liva.at(() => api.refuseReopen("mine"));
-    await expect(helper.state()).rejects.toMatchObject({ reason: "no-session" });
     const code = await liva.code();
-    expect(await phone.code()).toBe(code);
+    now += 60_000;
+    const helper = new Device();
+    await expect(ask(helper, thief)).rejects.toMatchObject({ reason: "disputed" });
     now += WAIT;
+    await expect(thief.at(async () => api.letIn("et kort", []))).rejects.toMatchObject({ reason: "bad-request" });
+    expect(await liva.state()).toMatchObject({ seat: "host", reopening: { asker: { ready: true } }, taking: null });
+    expect(await phone.code()).toBe(code);
     await liva.letIn();
     await phone.confirm();
     expect(await phone.read("theirs")).toBe(LIVA);
     expect(await liva.read("theirs")).toBe(EMIL);
-    expect(await liva.state()).not.toHaveProperty("closed");
-    expect(await thief.state()).toMatchObject({ replaced: true, rounds: [] });
+    expect(await thief.state()).toMatchObject({ replaced: true });
+    await expect(ask(helper, thief)).rejects.toMatchObject({ reason: "replaced" });
+  });
+
+  it("gives the one with a stolen phone nothing by asking for the other place first", async () => {
+    await together();
+    const thief = emil;
+    const helper = new Device();
+    await ask(helper, thief);
+    await expect(ask(new Device(), liva)).rejects.toMatchObject({ reason: "disputed" });
+    await expect(thief.read("theirs")).rejects.toMatchObject({ reason: "disputed" });
+    await liva.at(() => api.refuseReopen("mine"));
+    await expect(helper.state()).rejects.toMatchObject({ reason: "no-session" });
+    for (const by of [thief, liva]) await expect(ask(new Device(), by)).rejects.toMatchObject({ reason: "disputed" });
+    now += 30 * DAY;
+    await expect(thief.read("theirs")).rejects.toMatchObject({ reason: "disputed" });
+    expect(await liva.read("mine")).toBe(LIVA);
+  });
+
+  it("gives the owner the key to his own answers, whatever the one with the phone asked for, and also to one Liva has not seen", async () => {
+    await together();
+    await nextDay();
+    const LATER = "Emils andet svar er om en blå kaffekop";
+    await emil.answer(LATER, 1);
+    const phone = new Device();
+    await ask(phone, liva);
+    await ask(new Device(), emil).catch(() => {});
+    await liva.at(() => api.refuseReopen("mine"));
+    await liva.code();
+    now += WAIT;
+    await liva.letIn();
+    await phone.confirm();
+    expect(await phone.read("mine")).toBe(EMIL);
+    expect(await phone.read("mine", 1)).toBe(LATER);
+    await expect(liva.read("theirs", 1)).rejects.toMatchObject({ reason: "answer-first" });
+  });
+
+  it("gives an ex who asks for the other's place nothing, and takes nobody's own answer", async () => {
+    await together();
+    await ask(new Device(), emil);
+    const both = async (reason: string) => {
+      for (const [who, own] of [[liva, LIVA], [emil, EMIL]] as const) {
+        expect(await who.read("mine")).toBe(own);
+        await expect(who.read("theirs")).rejects.toMatchObject({ reason });
+      }
+    };
+    await both("disputed");
+    await liva.at(() => api.refuseReopen("mine"));
+    await both("disputed");
+    now += 30 * DAY;
+    await both("disputed");
+    await liva.at(() => api.stop());
+    await both("stopped");
+    await liva.at(() => api.leave());
+    expect((store as unknown as { files: Map<string, unknown> }).files.size).toBe(1);
+  });
+
+  it("does not let an ex make the wait longer, or begin again, with one link after the other", async () => {
+    await together();
+    await ask(new Device(), emil);
+    const { taking } = await liva.state();
+    for (let n = 0; n < 3; n++) {
+      now += 2 * DAY;
+      await expect(ask(new Device(), emil)).rejects.toMatchObject({ reason: "disputed" });
+      expect((await liva.state()).taking).toEqual(taking);
+    }
+    await emil.at(() => api.refuseReopen("theirs"));
+    await expect(ask(new Device(), emil)).rejects.toMatchObject({ reason: "asked-lately" });
+    expect(await liva.read("theirs")).toBe(EMIL);
   });
 
   it("does not let in the one who changed the link on its way, when the numbers are read aloud", async () => {

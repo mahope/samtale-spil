@@ -49,7 +49,7 @@ export type Refusal =
   | "other-has-not-answered"
   | "not-confirmed"
   | "not-host"
-  /** Two browsers say that the place is theirs (server/service.ts, "disputed") */
+  /** Two browsers say that one of the places is theirs (server/service.ts, "isDisputed") */
   | "disputed";
 
 export type Command =

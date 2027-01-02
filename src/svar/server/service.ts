@@ -36,8 +36,10 @@ export type Reason =
   | "answer-changed"
   /** Nobody is let in before the person whose place it is has had time to say no */
   | "wait"
-  /** That person said that it was not them */
+  /** That browser said no, and has not opened for a new link since */
   | "owner-said-no"
+  /** Somebody asked for that place less than a week ago */
+  | "asked-lately"
   /** Somebody was let in, in place of this browser. It can still delete and stop */
   | "replaced"
   /** Something came that is not locked */
@@ -98,23 +100,26 @@ interface Connection {
   cards: Partial<Record<Seat, Card>>;
   /** Each one's own keys, locked with a code that is only in their return link */
   bundles: Partial<Record<Seat, string>>;
-  /** Somebody lost their keys, and the other person made a link to let them in again. By the place it is for: one never touches the other */
-  reopening: Partial<Record<Seat, Reopening>>;
-  /** When a browser in that place last said no to somebody who asked for it */
-  refused: Partial<Record<Seat, number>>;
+  /** Somebody lost their keys, and the other person made a link to let them in again. One at a time */
+  reopening: Reopening | null;
+  /** When somebody last asked for that place and was not let in */
+  asked: Partial<Record<Seat, number>>;
   /**
-   * After that no. Perhaps a stranger asked, or perhaps a stranger has the old phone and said no, and the server
-   * cannot tell. The place stays closed until the other person has found out which
+   * The browser in that place said no. It is "open" until the other person has found out who was right: perhaps a
+   * stranger asked, or perhaps a stranger has the old phone, and the server cannot tell. Then it is "settled", and
+   * nobody can ask for the place before that browser opens for it
    */
-  disputed: Partial<Record<Seat, true>>;
+  refused: Partial<Record<Seat, "open" | "settled">>;
   /** Return links to a place somebody was let in to since. They open nothing, but their owner can still delete and stop */
   retired: { hash: string; seat: Seat }[];
   rounds: { id: string; round: Round }[];
 }
 
 interface Reopening {
+  place: Seat;
   hash: string;
   card: string;
+  /** Until somebody asks with it. Who asks waits for an answer, however long it takes */
   expiresAt: number;
   asker?: { session: string; card: Card; opening: string | null; /** When the other person may let them in */ from: number };
 }
@@ -131,8 +136,10 @@ interface Session {
   asking?: Seat;
   /** When this browser was last here */
   seenAt: number;
-  /** Somebody was let in instead. This browser sees nothing, but it can still delete its answers and stop */
+  /** Somebody was let in instead. This browser still sees its own answers, and can delete them and stop, and nothing else */
   replaced?: true;
+  /** The keys to those answers, by their ref. They are not locked to the new browser's key */
+  kept?: Record<string, string>;
   /** Hash of the link a guest came with. When the host makes a new one, this one is worth nothing */
   invitation: string | null;
   /** Came in with a return link, and has not said yet that it has kept its keys */
@@ -159,14 +166,24 @@ export interface StateView {
   reopening: { asker: { card: string; opening: string | null; from: number; /** The wait is over */ ready: boolean } | null } | null;
   /** Somebody asks for this person's place, or this person asks and has to wait. Nothing happens before that time */
   taking: { from: number } | null;
-  /** Somebody asked for the other person's place, and the browser that has it said no. A new link can be made from that time */
-  refused?: { from: number };
-  /** Somebody else says that this place is theirs, so nothing is shown or sent from here. Deleting and stopping still works */
+  /** Somebody asked for the other person's place, and the browser that has it said no. This person has to find out why */
+  refused?: true;
+  /** One of the places is in dispute. Neither of the two sees the other's answers or sends new ones. Their own are still theirs */
   closed?: true;
+  /** This browser said no, and that is settled. Nobody can be let in to this place before it opens for it */
+  barred?: true;
   replaced?: true;
 }
 
-const SEATS = ["host", "guest"] as const;
+/** What is left to see and do when the other person's answers are closed */
+const ownOnly = (view: RoundView): RoundView => ({
+  ...view,
+  theirs: null,
+  canAnswer: false,
+  mine: view.mine && { ...view.mine, canReplace: false },
+  locked: view.locked === "stopped" ? "stopped" : "disputed",
+});
+
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 /** Every secret starts with sv_, so filters and tests can look for it */
 export const newSecret = (kind: "i" | "r" | "g" | "s") => `sv_${kind}_${b64url(crypto.getRandomValues(new Uint8Array(32)))}`;
@@ -242,7 +259,7 @@ export class SvarService {
     const now = this.now();
     const gone: string[] = [];
     for (const connection of this.connections.values()) {
-      for (const place of SEATS) if (now >= (connection.reopening[place]?.expiresAt ?? Infinity)) this.closeReopening(connection, place);
+      if (connection.reopening && !connection.reopening.asker && now >= connection.reopening.expiresAt) connection.reopening = null;
       for (const entry of connection.rounds) if (waitedTooLong(entry.round, now)) gone.push(...this.dropGuest(connection, entry));
       const over = connection.rounds.filter(({ round }) => isExpired(round, now));
       if (!over.length) continue;
@@ -318,9 +335,9 @@ export class SvarService {
       returnLinks: {},
       cards: {},
       bundles: {},
-      reopening: {},
+      reopening: null,
+      asked: {},
       refused: {},
-      disputed: {},
       retired: [],
       rounds: [{ id: crypto.randomUUID(), round: newRound(question, this.now()) }],
     };
@@ -396,7 +413,7 @@ export class SvarService {
     const seat = this.seat(session);
     const note = checkLocked(nonce);
     const { reopening, cards } = connection;
-    const asker = reopening[other(seat)]?.asker;
+    const asker = reopening?.place === seat ? undefined : reopening?.asker;
     if (asker && asker.card.name === card) asker.opening ??= note;
     else if (seat === "host" && connection.people.guest && cards.guest && cards.guest.name === card) {
       if (connection.opening?.card !== card) connection.opening = { card: cards.guest.name, note };
@@ -407,7 +424,7 @@ export class SvarService {
 
   async begin(secret: string | null, roundId: unknown, about: { kind: AnswerKind; bytes: number; seconds: number }, invitation?: unknown): Promise<{ ref: string }> {
     const { session, connection } = await this.session(secret);
-    this.checkOpen(session, connection);
+    this.checkOpen(connection);
     // A guest answers the person whose link is open in front of them. The login alone could be from another link
     if (!session.seat && (typeof invitation !== "string" || (await hashSecret(invitation)) !== session.invitation)) throw new Refused("wrong-link");
     const entry = this.entry(connection, roundId);
@@ -471,7 +488,7 @@ export class SvarService {
     const { session, connection, upload } = await this.upload(secret, ref);
     // The reply was lost and the browser asked again
     if (upload.done) return;
-    this.checkOpen(session, connection);
+    this.checkOpen(connection);
     const seat = session.seat ?? "guest";
     const given = (grants ?? {}) as Grants;
     // Once this person has said yes the answer has to be for both, or it would never open for the other person
@@ -535,9 +552,9 @@ export class SvarService {
     const now = this.now();
     const talk = connection.id;
     const nothing = { talk, me: session.person.name, card: null, opening: null, rounds: [], reopening: null, taking: null };
-    if (session.replaced) return { ...nothing, seat: session.seat!, partner: connection.people[other(session.seat!)]!.name, replaced: true };
+    if (session.replaced) return { ...nothing, seat: session.seat!, partner: connection.people[other(session.seat!)]!.name, replaced: true, rounds: connection.rounds.flatMap(({ id, round }) => (this.keptOf(session, round) ? [{ id, ...ownOnly(viewFor(round, session.seat!, now)) }] : [])) };
     if (session.asking) {
-      const { opening, from } = connection.reopening[session.asking]!.asker!;
+      const { opening, from } = connection.reopening!.asker!;
       return { ...nothing, seat: "asking", partner: connection.people[other(session.asking)]!.name, opening, taking: { from } };
     }
     if (!session.seat) {
@@ -548,65 +565,71 @@ export class SvarService {
     }
     const them = other(session.seat);
     const partner = connection.people[them];
-    const { opening, cards } = connection;
-    const reopening = connection.reopening[them];
+    const { opening, cards, reopening, refused } = connection;
     const asker = reopening?.asker;
-    const taker = connection.reopening[session.seat]?.asker;
-    const closed = this.isClosed(connection, session.seat);
+    const made = reopening?.place === them;
+    const closed = this.isDisputed(connection);
     // The nonce was for one card: the guest's, or the one somebody was let in with
     const shown = opening && [cards.host?.name, cards.guest?.name].includes(opening.card) ? opening.note : null;
     return {
       talk,
       card: cards[them]?.note ?? null,
       opening: shown,
-      reopening: reopening ? { asker: asker ? { card: asker.card.note, opening: asker.opening, from: asker.from, ready: now >= asker.from } : null } : null,
-      taking: taker ? { from: taker.from } : null,
-      refused: connection.disputed[them] && { from: connection.refused[them]! + TIMES.afterNo },
+      reopening: made ? { asker: asker ? { card: asker.card.note, opening: asker.opening, from: asker.from, ready: now >= asker.from } : null } : null,
+      taking: asker && !made ? { from: asker.from } : null,
+      refused: refused[them] === "open" || undefined,
       closed: closed || undefined,
+      barred: refused[session.seat] === "settled" || undefined,
       seat: session.seat,
       me: session.person.name,
       partner: partner?.name ?? null,
       returning: session.returning,
       rounds: connection.rounds.map(({ id, round }) => {
         const view = viewFor(round, session.seat!, now);
-        if (!closed) return { id, ...view };
-        return { id, ...view, theirs: null, canAnswer: false, mine: view.mine && { ...view.mine, canReplace: false }, locked: round.stopped ? view.locked : "disputed" };
+        return { id, ...(closed ? ownOnly(view) : view) };
       }),
     };
   }
 
   /** The locked bytes of an answer */
   async read(secret: string | null, roundId: unknown, whose: unknown): Promise<Blob> {
-    const { session, connection } = await this.session(secret);
-    this.checkOpen(session, connection);
-    return this.options.store.read((await this.reach(secret, roundId, whose)).upload.ref);
+    return this.options.store.read((await this.reach(secret, roundId, whose)).ref);
   }
 
-  /**
-   * The key to it, locked to this person. "answer" names which answer it opens, so a yes is about that one.
-   * A closed place gets it too: it shows nothing without the answer, and letting the other person in needs it.
-   */
+  /** The key to it, locked to this person. "answer" names which answer it opens, so a yes is about that one */
   async key(secret: string | null, roundId: unknown, whose: unknown): Promise<{ grant: string; answer: string }> {
-    const { upload, seat } = await this.reach(secret, roundId, whose);
-    const grant = upload.grants[seat];
+    const { ref, grant } = await this.reach(secret, roundId, whose);
     if (!grant) throw new Refused("no-key");
-    return { grant, answer: upload.ref };
+    return { grant, answer: ref };
   }
 
   /** The rule is asked here, for the answer and for its key, whatever the screen showed */
-  private async reach(secret: string | null, roundId: unknown, whose: unknown): Promise<{ upload: Upload; seat: Seat }> {
-    const { session, connection } = await this.session(secret);
+  private async reach(secret: string | null, roundId: unknown, whose: unknown): Promise<{ ref: string; grant?: string }> {
+    const { session, connection } = await this.session(secret, { replaced: true });
     const entry = this.entry(connection, roundId);
+    if (session.replaced) {
+      const kept = whose === "mine" && this.keptOf(session, entry.round);
+      if (!kept) throw new Refused("replaced");
+      return kept;
+    }
     if (!session.seat) throw new Refused("answer-first");
     if (whose !== "mine" && whose !== "theirs") throw new Refused("bad-request");
     if (whose === "theirs") {
       const locked = lockedBecause(entry.round, session.seat, this.now());
       if (locked) throw new Refused(locked);
+      this.checkOpen(connection);
     } else if (!canReadOwn(entry.round, session.seat, this.now())) throw new Refused("no-answer");
     const ref = entry.round.answers[whose === "mine" ? session.seat : other(session.seat)]!.ref;
     // Marked as opened before anything leaves, so the owner cannot swap it while it is being watched
     if (whose === "theirs") await this.run(entry, session.seat, { type: "open" });
-    return { upload: this.uploads.get(ref)!, seat: session.seat };
+    return { ref, grant: this.uploads.get(ref)!.grants[session.seat] };
+  }
+
+  /** What a browser somebody was let in instead of may still see: the answers it had itself */
+  private keptOf(session: Session, round: Round) {
+    const ref = round.answers[session.seat!]?.ref;
+    const grant = ref && session.kept?.[ref];
+    return grant ? { ref, grant } : null;
   }
 
   // ---- decisions ----
@@ -674,7 +697,8 @@ export class SvarService {
     const { session, connection } = await this.session(secret, { replaced: true });
     const seat = this.seat(session);
     connection.invitation = null;
-    for (const place of SEATS) this.closeReopening(connection, place);
+    this.closeReopening(connection);
+    connection.refused = {};
     for (const entry of connection.rounds) if (!entry.round.stopped) await this.run(entry, seat, { type: "stop" });
   }
 
@@ -690,7 +714,7 @@ export class SvarService {
   async daily(secret: string | null): Promise<{ started: boolean; reason?: string }> {
     const { session, connection } = await this.session(secret);
     this.seat(session);
-    this.checkOpen(session, connection);
+    this.checkOpen(connection);
     if (connection.rounds.some((r) => r.round.stopped)) throw new Refused("stopped");
     const next = nextDaily(
       connection.rounds.map((r) => r.round),
@@ -720,7 +744,6 @@ export class SvarService {
   async makeReturnLink(secret: string | null, bundle: unknown): Promise<{ returnLink: string }> {
     const { session, connection } = await this.session(secret);
     const seat = this.seat(session);
-    this.checkOpen(session, connection);
     const locked = checkLocked(bundle);
     this.keep(session, connection);
     connection.bundles[seat] = locked;
@@ -741,7 +764,7 @@ export class SvarService {
     await this.sweep();
     const hash = typeof returnLink === "string" ? await hashSecret(returnLink) : "";
     for (const connection of this.connections.values()) {
-      for (const seat of SEATS) if (connection.returnLinks[seat] === hash) return { hash, connection, seat, bundle: connection.bundles[seat]! };
+      for (const seat of ["host", "guest"] as const) if (connection.returnLinks[seat] === hash) return { hash, connection, seat, bundle: connection.bundles[seat]! };
     }
     const here = await this.session(secret).catch(() => null);
     for (const connection of this.connections.values()) {
@@ -787,53 +810,51 @@ export class SvarService {
 
   // ---- let in again by the other person, with new keys ----
 
-  private closeReopening(connection: Connection, place: Seat) {
-    const asker = connection.reopening[place]?.asker;
-    delete connection.reopening[place];
+  private closeReopening(connection: Connection) {
+    const asker = connection.reopening?.asker;
+    connection.reopening = null;
     if (asker) this.closeSessions((s) => s.id === asker.session);
   }
 
   /**
-   * Two browsers say that this place is theirs: somebody asks for it, or the one who has it said no. Until it is
-   * settled the one who sits there sees no answers and sends none, for it may be the one with the stolen phone.
+   * Two browsers say that one of the places is theirs: somebody asks for it, or the one who has it said no. Until it
+   * is settled nobody gets the other's answers and nobody sends new ones, so neither a thief with a phone nor
+   * somebody who asks for the other's place wins by it. Each still has their own, and can delete and stop.
    */
-  private isClosed(connection: Connection, seat: Seat) {
-    return Boolean(connection.disputed[seat] || connection.reopening[seat]?.asker);
+  private isDisputed({ reopening, refused }: Connection) {
+    return Boolean(reopening?.asker || Object.values(refused).includes("open"));
   }
 
-  private checkOpen(session: Session, connection: Connection) {
-    if (session.seat && this.isClosed(connection, session.seat)) throw new Refused("disputed");
+  private checkOpen(connection: Connection) {
+    if (this.isDisputed(connection)) throw new Refused("disputed");
   }
 
-  /** A link for the other person, who has lost their browser and their return link. A new one closes the old */
+  /** A link for the other person, who has lost their browser and their return link. A new one closes the old, until somebody has asked */
   async makeReopenLink(secret: string | null, card: unknown): Promise<{ reopenLink: string }> {
     const { session, connection } = await this.session(secret);
     const place = other(this.seat(session));
     if (connection.rounds.some((r) => r.round.stopped)) throw new Refused("stopped");
     if (!connection.rounds.some((r) => r.round.confirmed)) throw new Refused("not-confirmed");
-    if (this.now() < (connection.refused[place] ?? -Infinity) + TIMES.afterNo) throw new Refused("owner-said-no");
     const locked = checkLocked(card);
     const reopenLink = newSecret("g");
     const hash = await hashSecret(reopenLink);
-    this.closeReopening(connection, place);
-    connection.reopening[place] = { hash, card: locked, expiresAt: this.now() + TIMES.reopen };
+    this.checkOpen(connection);
+    if (connection.refused[place]) throw new Refused("owner-said-no");
+    if (this.now() < (connection.asked[place] ?? -Infinity) + TIMES.askAgain) throw new Refused("asked-lately");
+    connection.reopening = { place, hash, card: locked, expiresAt: this.now() + TIMES.reopen };
     return { reopenLink };
   }
 
   private async byReopenLink(secret: string | null, link: unknown) {
     const here = await this.session(secret).catch(() => null);
     const hash = typeof link === "string" ? await hashSecret(link) : "";
+    const connection = [...this.connections.values()].find((c) => c.reopening?.hash === hash);
     // Pressed again by the person who is waiting, or already in
     if (here?.session.enteredBy === hash) throw new Refused("already-in");
-    for (const connection of this.connections.values()) {
-      for (const place of SEATS) {
-        const reopening = connection.reopening[place];
-        if (reopening?.hash !== hash) continue;
-        if (reopening.asker) throw new Refused("link-used");
-        return { here, connection, place, reopening };
-      }
-    }
-    throw new Refused("bad-link");
+    if (!connection) throw new Refused("bad-link");
+    const reopening = connection.reopening!;
+    if (reopening.asker) throw new Refused("link-used");
+    return { here, connection, reopening, place: reopening.place };
   }
 
   async peekReopen(secret: string | null, link: unknown): Promise<{ partner: string; me: string; seat: Seat; card: string }> {
@@ -850,7 +871,7 @@ export class SvarService {
     const session = await this.newSession(connection, null, connection.people[place]!, { asking: place, enteredBy: reopening.hash });
     const id = this.sessions.get(await hashSecret(session))!.id;
     // Somebody else was faster while we were working
-    if (reopening.asker || connection.reopening[place] !== reopening) {
+    if (reopening.asker || connection.reopening !== reopening) {
       this.closeSessions((s) => s.id === id);
       throw new Refused("link-used");
     }
@@ -858,63 +879,93 @@ export class SvarService {
     const inUse = [...this.sessions.values()].some((s) => s !== here?.session && !s.replaced && s.connectionId === connection.id && s.seat === place && this.now() < s.seenAt + TIMES.inUse);
     const from = this.now() + (inUse ? TIMES.longObjection : TIMES.objection);
     reopening.asker = { session: id, card: locked, opening: null, from };
-    reopening.expiresAt = from + TIMES.letIn;
+    connection.asked[place] = this.now();
     return { session };
+  }
+
+  /** The one who asks for the other person's place, when this person made the link */
+  private askerFor(connection: Connection, seat: Seat) {
+    const { reopening } = connection;
+    const session = reopening?.place === other(seat) && [...this.sessions.values()].find((s) => s.id === reopening.asker?.session);
+    if (!session) throw new Refused("bad-request");
+    return { asker: reopening!.asker!, session };
+  }
+
+  private allGrants(connection: Connection) {
+    return connection.rounds.flatMap(({ id, round }) =>
+      (Object.entries(round.answers) as [Seat, { ref: string }][]).map(([from, { ref }]) => ({ round: id, from, answer: ref, grants: this.uploads.get(ref)!.grants }))
+    );
+  }
+
+  /**
+   * The keys this person's browser has to lock to the other's new key, after the wait. Also to answers this person may
+   * not see: the key opens nothing without the answer, and that is handed out by the same rule as before (reach()).
+   */
+  async keysForOther(secret: string | null): Promise<{ keys: { round: string; from: Seat; answer: string; grant: string }[] }> {
+    const { session, connection } = await this.session(secret);
+    const seat = this.seat(session);
+    if (this.now() < this.askerFor(connection, seat).asker.from) throw new Refused("wait");
+    return { keys: this.allGrants(connection).flatMap(({ grants, ...about }) => (grants[seat] ? [{ ...about, grant: grants[seat] }] : [])) };
   }
 
   /**
    * "Yes, it is them", after comparing the code and after the wait. The answers get new locked keys, made by the
-   * person who still had theirs. The old browser is out, but it can still delete and stop: perhaps it was not them.
+   * person who still had theirs. The old browser is out, but it keeps its own answers and can still delete and stop:
+   * perhaps it was not them.
    */
   async letIn(secret: string | null, card: unknown, grants: unknown): Promise<void> {
     const { session, connection } = await this.session(secret);
     const seat = this.seat(session);
     const place = other(seat);
-    const reopening = connection.reopening[place];
-    const asker = reopening?.asker && [...this.sessions.values()].find((s) => s.id === reopening.asker!.session);
-    if (!reopening?.asker || !asker || !Array.isArray(grants)) throw new Refused("bad-request");
-    if (reopening.asker.card.name !== card) throw new Refused("someone-else");
-    if (!reopening.asker.opening) throw new Refused("compare-first");
-    if (this.now() < reopening.asker.from) throw new Refused("wait");
-    const given = new Map<string, string>();
-    for (const { round, from, answer: ref, grant } of grants as { round: string; from: Seat; answer: unknown; grant: unknown }[]) {
-      const answer = this.entry(connection, round).round.answers[from];
-      if (answer && answer.ref !== ref) throw new Refused("answer-changed");
-      if (answer) given.set(answer.ref, checkLocked(grant));
-    }
-    const answers = connection.rounds.flatMap(({ round }) => Object.entries(round.answers) as [Seat, { ref: string }][]);
-    // An answer that is never given to them again would look like a fault later on
-    if (answers.some(([from, { ref }]) => from === seat && this.uploads.get(ref)!.grants[seat] && !given.has(ref))) throw new Refused("bad-request");
-    for (const [, { ref }] of answers) this.uploads.get(ref)!.grants[place] = given.get(ref);
-    for (const s of this.sessions.values()) if (s !== asker && s.connectionId === connection.id && s.seat === place) s.replaced = true;
+    const { asker, session: entering } = this.askerFor(connection, seat);
+    if (!Array.isArray(grants)) throw new Refused("bad-request");
+    if (asker.card.name !== card) throw new Refused("someone-else");
+    if (!asker.opening) throw new Refused("compare-first");
+    if (this.now() < asker.from) throw new Refused("wait");
+    const given = new Map<unknown, string>();
+    for (const { answer, grant } of grants as { answer: unknown; grant: unknown }[]) given.set(answer, checkLocked(grant));
+    const answers = this.allGrants(connection);
+    // Without its key an answer is lost for the one who comes in. One of them was replaced or added in the meantime
+    if (answers.some((a) => a.grants[seat] && !given.has(a.answer))) throw new Refused("answer-changed");
+    const kept = Object.fromEntries(answers.flatMap((a) => (a.from === place && a.grants[place] ? [[a.answer, a.grants[place]] as const] : [])));
+    for (const a of answers) a.grants[place] = given.get(a.answer);
+    for (const s of this.sessions.values()) if (!s.replaced && s.connectionId === connection.id && s.seat === place) Object.assign(s, { replaced: true, kept });
     const link = connection.returnLinks[place];
     if (link) connection.retired.push({ hash: link, seat: place });
     this.forget(connection, place);
-    connection.cards[place] = reopening.asker.card;
-    connection.opening = { card: reopening.asker.card.name, note: reopening.asker.opening };
-    delete connection.reopening[place];
-    // What the browser that is out now had asked for or doubted goes with it
-    this.closeReopening(connection, seat);
-    connection.disputed = {};
-    asker.asking = undefined;
-    asker.seat = place;
+    connection.cards[place] = asker.card;
+    connection.opening = { card: asker.card.name, note: asker.opening };
+    connection.reopening = null;
+    delete connection.asked[place];
+    entering.asking = undefined;
+    entering.seat = place;
   }
 
-  /** No, from the one whose place it is ("mine") or from the one who made the link ("theirs"). Both can be there at once */
+  /**
+   * No, from the one whose place it is ("mine") or from the one who made the link ("theirs"). Either way this request is
+   * over for good. After the first nobody knows yet who was right, and the two stay closed to each other.
+   */
   async refuseReopen(secret: string | null, whose: unknown): Promise<void> {
     const { session, connection } = await this.session(secret);
     const seat = this.seat(session);
     if (whose !== "mine" && whose !== "theirs") throw new Refused("bad-request");
-    if (whose === "theirs") return this.closeReopening(connection, other(seat));
-    if (!connection.reopening[seat]?.asker) return;
-    connection.refused[seat] = this.now();
-    connection.disputed[seat] = true;
-    this.closeReopening(connection, seat);
+    const place = whose === "mine" ? seat : other(seat);
+    if (connection.reopening?.place !== place) return;
+    if (whose === "mine" && connection.reopening.asker) connection.refused[place] = "open";
+    this.closeReopening(connection);
   }
 
-  /** "It was not them who asked": the other person's browser was right to say no, and it opens again */
+  /** "It was not them who asked": the other person's browser was right to say no, and the two are open to each other again */
   async trustOld(secret: string | null): Promise<void> {
     const { session, connection } = await this.session(secret);
-    delete connection.disputed[other(this.seat(session))];
+    const place = other(this.seat(session));
+    if (connection.refused[place]) connection.refused[place] = "settled";
+  }
+
+  /** The one who said no opens for a new link, for the day they lose their browser themselves */
+  async allowAgain(secret: string | null): Promise<void> {
+    const { session, connection } = await this.session(secret);
+    const place = this.seat(session);
+    if (connection.refused[place] === "settled") delete connection.refused[place];
   }
 }

@@ -71,10 +71,13 @@ export const api = {
   reopenLink: (card: string) => call<{ reopenLink: string }>("reopen-link", { card }),
   peekReopen: (reopenLink: string) => call<{ partner: string; me: string; seat: "host" | "guest"; card: string }>("peek-reopen", { reopenLink }),
   askReopen: (reopenLink: string, card: string, replace: boolean) => call("ask-reopen", { reopenLink, card, replace }),
+  /** The key to every answer, locked to this person, so this browser can lock them to the other's new key */
+  keysForOther: () => call<{ keys: { round: string; from: "host" | "guest"; answer: string; grant: string }[] }>("keys-for-other"),
   letIn: (card: string, grants: { round: string; from: "host" | "guest"; answer: string; grant: string }[]) => call("let-in", { card, grants }),
   /** Whose place the no is about */
   refuseReopen: (whose: "mine" | "theirs") => call("refuse-reopen", { whose }),
   trustOld: () => call("trust-old"),
+  allowAgain: () => call("allow-again"),
 };
 
 export interface Draft {

@@ -209,7 +209,7 @@ check(await liva.page.getByRole("button", { name: "Ja, luk Emil ind" }).isDisabl
 // The old browser is warned
 await emil.page.reload();
 await emil.see("Er det dig, der vil ind et andet sted?");
-check((await emil.page.getByRole("button", { name: /^(Vend|Se dit svar)/ }).count()) === 0, "the old browser still shows answers while two claim the place");
+check((await emil.page.getByRole("button", { name: /^Vend/ }).count()) === 0, "the old browser still shows the other's answers while two claim the place");
 await emil.shot("21b-warned-in-the-old-browser");
 if (!process.env.SERVER_PID) throw new Error("SERVER_PID is needed for the wait");
 // Three days, because Emil's old browser was just in use
@@ -222,6 +222,7 @@ await liva.press("Ja, luk Emil ind");
 await liva.page.getByText("Nogen beder om at komme ind som Emil").waitFor({ state: "hidden" });
 await emil.page.reload();
 await emil.see("Din plads er flyttet til en anden browser");
+await emil.see("Se dit svar");
 await emil.shot("21c-the-old-browser-is-out");
 await lookAgain(phone);
 await phone.see("Er det Liva, der har lukket dig ind?");

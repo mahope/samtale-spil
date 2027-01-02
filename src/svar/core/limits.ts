@@ -22,10 +22,8 @@ export const TIMES = {
   /** And this long when a browser of theirs was here within "inUse": then it is less likely that they lost it */
   longObjection: 3 * DAY,
   inUse: 7 * DAY,
-  /** After the wait the other person has this long to let them in */
-  letIn: 2 * DAY,
-  /** After a no from that place, nobody can make a new link for it this long */
-  afterNo: 7 * DAY,
+  /** When somebody has asked for a place and was not let in, nobody can make a new link for it before this long after */
+  askAgain: 7 * DAY,
   /** A round takes answers this long */
   answerWindow: 7 * DAY,
   /** The two have this long to say yes to each other. Then the guest's answer is deleted */

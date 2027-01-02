@@ -55,9 +55,11 @@ const CALLS: Record<string, (call: Call) => Promise<object | void>> = {
   "reopen-link": ({ service, session, body }) => service.makeReopenLink(session, body.card),
   "peek-reopen": ({ service, session, body }) => service.peekReopen(session, body.reopenLink),
   "ask-reopen": ({ service, session, body }) => service.askReopen(session, body.reopenLink, body.card, body.replace),
+  "keys-for-other": ({ service, session }) => service.keysForOther(session),
   "let-in": ({ service, session, body }) => service.letIn(session, body.card, body.grants),
   "refuse-reopen": ({ service, session, body }) => service.refuseReopen(session, body.whose),
   "trust-old": ({ service, session }) => service.trustOld(session),
+  "allow-again": ({ service, session }) => service.allowAgain(session),
 };
 
 export interface HandlerOptions {

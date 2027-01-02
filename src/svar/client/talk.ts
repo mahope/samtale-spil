@@ -98,7 +98,7 @@ const asMet = (came: Came, code: string): Met => ({ ...came.maker, card: came.ca
 
 async function keysFor(state: StateView): Promise<Keys> {
   const keys = readKeys(state.talk);
-  if (!hasKeys(state)) throw new CallFailed("keys-missing");
+  if (!hasKeys(state) || (state.replaced && !keys)) throw new CallFailed("keys-missing");
   if (!keys) {
     const made = await fresh(state.talk);
     return alone(() => {
@@ -109,6 +109,7 @@ async function keysFor(state: StateView): Promise<Keys> {
   }
   // This person said yes, and the reply was lost. The server says that it went through
   const { link, came, again } = keys;
+  if (state.replaced) return keys;
   if (again?.yes && state.card && (await nameOf(state.card)) === again.met!.card) return take(state.talk, again.met!, "again");
   if (state.partner && !state.rounds.some((r) => r.waitingForYes)) {
     if (link?.yes) return take(state.talk, link.met!, "link");
@@ -257,16 +258,19 @@ export async function send(state: StateView, round: string, draft: Draft, option
 }
 
 async function grantFor(state: StateView, keys: Keys, round: string, whose: "mine" | "theirs"): Promise<{ grant: Grant; answer: string }> {
-  const { grant: sealed, answer } = await api.key(round, whose);
+  const { grant, answer } = await api.key(round, whose);
+  return { grant: await openGrant(state, keys, round, whose === "mine" ? seatOf(state) : other(seatOf(state)), grant), answer };
+}
+
+async function openGrant(state: StateView, keys: Keys, round: string, from: Seat, sealed: string): Promise<Grant> {
   const { text, by } = await openNote<{ text: string; by: string }>(sealed, { key: keys.me });
   if (!(await isFrom(keys.signers, text, by))) throw new CallFailed("wrong-key");
   const grant = JSON.parse(text) as Grant;
-  const seat = seatOf(state);
   const view = state.rounds.find((r) => r.id === round);
   // The server may not pass one answer off as another, or as the answer to another question
-  const right = grant.talk === state.talk && grant.round === round && grant.question === view?.question.text && grant.from === (whose === "mine" ? seat : other(seat));
+  const right = grant.talk === state.talk && grant.round === round && grant.question === view?.question.text && grant.from === from;
   if (!right || !Object.hasOwn(MIME, grant.kind)) throw new CallFailed("wrong-key");
-  return { grant, answer };
+  return grant;
 }
 
 export async function read(state: StateView, round: string, whose: "mine" | "theirs"): Promise<Blob> {
@@ -340,23 +344,14 @@ export async function askReopen(secret: string, replace: boolean): Promise<State
   return arriveWith(keys);
 }
 
-/** Locks every answer this browser can open to the other person's new key */
+/** Locks the key to every answer to the other person's new key, also to those this person has not seen */
 export async function letIn(state: StateView, shown: string) {
   if ((await compare(state)) !== shown) throw new CallFailed("someone-else");
   const keys = await keysFor(state);
   const met = keys.again!.met!;
-  const grants: { round: string; from: Seat; answer: string; grant: string }[] = [];
-  for (const round of state.rounds) {
-    for (const whose of ["mine", "theirs"] as const) {
-      if (!round[whose]) continue;
-      try {
-        const { grant, answer } = await grantFor(state, keys, round.id, whose);
-        grants.push({ round: round.id, from: grant.from, answer, grant: await sealGrant(grant, keys, met.publicKey) });
-      } catch (error) {
-        // This person has been let in once themselves, and that answer was already lost
-        if (!(error instanceof CallFailed) || error.reason !== "no-key") throw error;
-      }
-    }
+  const grants = [];
+  for (const { round, from, answer, grant } of (await api.keysForOther()).keys) {
+    grants.push({ round, from, answer, grant: await sealGrant(await openGrant(state, keys, round, from, grant), keys, met.publicKey) });
   }
   await save(state.talk, (now) => ({ again: { ...now.again!, yes: true } }));
   await api.letIn(met.card, grants);

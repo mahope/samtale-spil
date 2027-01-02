@@ -365,6 +365,7 @@ describe("keys that are gone", () => {
     server.state = () => asks(false);
     server.reveal = () => ({});
     server.key = (body) => ({ answer: "a", grant: JSON.stringify({ text: JSON.stringify({ talk: "t1", round: "r1", question: "Det første spørgsmål?", from: body.whose === "mine" ? "guest" : "host", kind: "text", size: 1, key: "k" }), by: "s" }) });
+    server["keys-for-other"] = () => ({ keys: (["mine", "theirs"] as const).map((whose) => ({ round: "r1", from: whose === "mine" ? "guest" : "host", ...server.key({ whose }) })) });
     server["let-in"] = () => {
       server.state = () => state();
       return {};
@@ -374,6 +375,7 @@ describe("keys that are gone", () => {
     expect(await screen.findByText("1234 5678 9012")).toBeTruthy();
     expect(screen.getByText(/Ring til Liva, eller mød Liva\. Skriv ikke/)).toBeTruthy();
     expect(screen.getByText(/Du kan lukke Liva ind fra lørdag/)).toBeTruthy();
+    expect(screen.getByText(/Kig forbi hver dag.*åbner svarene igen for jer begge, også i Livas gamle browser/)).toBeTruthy();
     fireEvent.click(screen.getByRole("checkbox"));
     const yes = () => screen.getByRole("button", { name: "Ja, luk Liva ind" }) as HTMLButtonElement;
     expect(yes().disabled).toBe(true);
@@ -398,7 +400,7 @@ describe("keys that are gone", () => {
     expect(calls.filter((c) => c.name === "refuse-reopen").map((c) => c.body)).toEqual([{ whose: "mine" }]);
   });
 
-  const refused = (more: object = {}) => state({ refused: { from: Date.parse("2027-01-09T10:00:00") }, ...more });
+  const refused = () => state({ refused: true, closed: true, rounds: [round("r1", "Det første spørgsmål?", { theirs: null, locked: "disputed" })] });
 
   it("says both things a no can mean, and offers to stop", async () => {
     server.state = () => refused();
@@ -406,7 +408,9 @@ describe("keys that are gone", () => {
     open();
     await screen.findByRole("heading", { name: "Er det Liva, der sidder i den gamle browser?" });
     expect(screen.getByText(/Enten var det ikke Liva, der bad om det, eller også har en anden Livas gamle telefon/)).toBeTruthy();
-    expect(screen.getByText(/Er telefonen stjålet, så stop forbindelsen/)).toBeTruthy();
+    expect(screen.getByText(/Er telefonen stjålet, så stop forbindelsen.*kan stadig vise Livas eget svar/)).toBeTruthy();
+    // Said once, and not as if this person had said no
+    expect(screen.queryByText(/Der er sagt nej herfra/)).toBeNull();
     expect(screen.getByText(/Ring til Liva, eller mød Liva\. Skriv ikke/)).toBeTruthy();
     press("Telefonen er stjålet");
     press("Stop, telefonen er stjålet");
@@ -422,23 +426,54 @@ describe("keys that are gone", () => {
     open();
     fireEvent.click(await screen.findByRole("button", { name: "Liva har selv sagt nej" }));
     expect(count("trust-old")).toBe(0);
-    press("Ja, åbn den gamle browser");
+    press("Ja, åbn svarene igen");
     await waitFor(() => expect(screen.queryByRole("heading", { name: /den gamle browser/ })).toBeNull());
     expect(count("trust-old")).toBe(1);
   });
 
-  it("offers no card while the place is claimed by two, and still lets the person delete and stop", async () => {
+  it("closes only the other person's card after a no, and does not say that the other can open it when their phone is gone", async () => {
     server.state = () => state({ closed: true, rounds: [round("r1", "Det første spørgsmål?", { theirs: null, locked: "disputed" })] });
     open();
-    await screen.findByRole("heading", { name: "Svarene er lukket her" });
-    for (const name of [/^Vend/, /^Se dit svar/, "Gem returlink", "Næste spørgsmål"]) expect(screen.queryByRole("button", { name })).toBeNull();
-    for (const name of ["Slet mit svar", "Stop forbindelsen"]) expect(screen.getByRole("button", { name })).toBeTruthy();
+    await screen.findByRole("heading", { name: "I er lukket for hinandens svar" });
+    expect(screen.getByText(/Har en anden Livas telefon, kan Liva ikke gøre det/)).toBeTruthy();
+    for (const name of [/^Vend/, "Næste spørgsmål", "Lav dit svar om", "Luk Liva ind igen"]) expect(screen.queryByRole("button", { name })).toBeNull();
+    for (const name of [/^Se dit svar/, "Slet mit svar", "Stop forbindelsen", "Gem returlink"]) expect(screen.getByRole("button", { name })).toBeTruthy();
+  });
+
+  it("lets the one who said no open for a new link later", async () => {
+    server.state = () => state({ barred: true });
+    server["allow-again"] = () => {
+      server.state = () => state();
+      return {};
+    };
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: "Tillad nye links" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Tillad nye links" })).toBeNull());
+    expect(count("allow-again")).toBe(1);
+  });
+
+  it("warns also a browser that has lost its keys that somebody asks for the place, and lets it say no, delete and stop", async () => {
+    localStorage.clear();
+    server.state = () => state({ talk: "t-other", closed: true, taking: { from: Date.parse("2027-01-02T10:00:00") } });
+    server["refuse-reopen"] = () => {
+      server.state = () => state({ talk: "t-other", closed: true });
+      return {};
+    };
+    server.leave = () => ({});
+    open();
+    await screen.findByRole("heading", { name: "Nøglen til jeres svar er ikke her længere" });
+    press("Nej, det er ikke mig");
+    await screen.findByRole("heading", { name: "I er lukket for hinandens svar" });
+    expect(screen.getByRole("heading", { name: "Nøglen til jeres svar er ikke her længere" })).toBeTruthy();
+    press("Slet mine svar, og stop");
+    press("Slet og stop");
+    await waitFor(() => expect(count("leave")).toBe(1));
   });
 
   it("says before anybody answers that the answers are lost when both lose their way in, and again by the return link", async () => {
     open();
     await screen.findByRole("button", { name: "Gem returlink" });
-    expect(screen.getByText(/Mister I begge adgangen, er svarene tabt/)).toBeTruthy();
+    expect(screen.getByText(/Mister I begge adgangen, er svarene tabt\. Før den anden har sagt ja, og efter et stop, er dit eget svar tabt, hvis bare du selv/)).toBeTruthy();
     cleanup();
     server.state = () => ({ refuse: "no-session" });
     open();
@@ -446,11 +481,13 @@ describe("keys that are gone", () => {
     expect(screen.getByText(/Mister I begge adgangen, er svarene tabt/)).toBeTruthy();
   });
 
-  it("lets a browser that was replaced delete and stop", async () => {
-    server.state = () => state({ replaced: true, rounds: [] });
+  it("lets a browser that was replaced see its own answer, delete and stop", async () => {
+    server.state = () => state({ replaced: true, rounds: [round("r1", "Det første spørgsmål?", { theirs: null, locked: "disputed" })] });
     server.leave = () => ({});
     open();
     await screen.findByRole("heading", { name: "Din plads er flyttet til en anden browser" });
+    expect(screen.getByRole("button", { name: /^Se dit svar/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Vend/ })).toBeNull();
     press("Slet mine svar, og stop");
     press("Slet og stop");
     await waitFor(() => expect(count("leave")).toBe(1));
